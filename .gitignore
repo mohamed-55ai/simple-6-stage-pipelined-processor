@@ -1,0 +1,41 @@
+# Quartus generated files
+**/db/
+**/incremental_db/
+**/output_files/
+**/greybox_tmp/
+*.qws
+*.qdf
+*.qip.tmp
+
+# ModelSim / Questa generated files
+**/work/
+**/modelsim_work/
+**/questa_work/
+**/vsim.wlf
+**/transcript
+*.wlf
+*.vcd
+*.fst
+*.vstf
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Local files and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+~$*
+*.tmp
+*.bak
+Thumbs.db
+.DS_Store
+
+# Keep source-controlled tool configs, scripts and RAM images:
+# .qpf .qsf .sdc .do .mif .hex .mem
