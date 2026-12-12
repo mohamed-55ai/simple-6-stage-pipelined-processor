@@ -52,6 +52,8 @@ end entity ex1_stage;
 architecture structural of ex1_stage is
   signal select_a_i, select_b_i : std_logic_vector(1 downto 0);
   signal ready_a_i, ready_b_i : std_logic;
+  signal fwd_a_i, fwd_b_i : std_logic_vector(31 downto 0);
+  signal phase1_use_i : std_logic;
   signal alu_b_i : std_logic_vector(31 downto 0);
   signal alu_a_i : std_logic_vector(31 downto 0);
   signal temp_i : std_logic_vector(31 downto 0);
@@ -65,22 +67,26 @@ begin
       ex1_valid, ex1_regwrite, ex1_rd, ex1_ready, ex1_data,
       ex2_valid, ex2_regwrite, ex2_rd, ex2_ready, ex2_data,
       wb_valid, wb_regwrite, wb_rd, wb_ready, wb_data,
-      fwd_a, fwd_b, select_a_i, select_b_i, ready_a_i, ready_b_i);
+      fwd_a_i, fwd_b_i, select_a_i, select_b_i, ready_a_i, ready_b_i);
 
   decoder : entity work.alu_control port map (alu_op, alu_fn_i);
+  fwd_a <= fwd_a_i;
+  fwd_b <= fwd_b_i;
   temp_capture_i <= temp_capture and is_swap and (not swap_phase);
+  phase1_use_i <= is_swap and swap_phase;
   temp_reg : entity work.swap_temp
-    port map (clk, rst, temp_capture_i, is_swap and swap_phase,
-              temp_phase1_fire, older_kill, fwd_a, temp_i, temp_valid_i);
+    port map (clk, rst, temp_capture_i, phase1_use_i,
+              temp_phase1_fire, older_kill, fwd_a_i, temp_i, temp_valid_i);
   alu_a_i <= temp_i when is_swap = '1' and swap_phase = '1' and temp_valid_i = '1'
-             else fwd_a;
-  alu_b_i <= w2 when alu_src2_imm = '1' else fwd_b;
+             else fwd_a_i;
+  alu_b_i <= w2 when alu_src2_imm = '1' else fwd_b_i;
   arithmetic : entity work.alu port map (alu_a_i, alu_b_i, alu_fn_i,
                                          alu_result, z_i, n_i, c_i);
-  base <= fwd_a(11 downto 0);
-  store_data <= fwd_b;
+  base <= fwd_a_i(11 downto 0);
+  store_data <= fwd_b_i;
   alu_flags <= c_i & n_i & z_i;
   en_c_eff <= en_c when (is_shift = '0' or w2 /= x"00000000") else '0';
   operands_ready <= ready_a_i and ready_b_i and
     (not (is_swap and swap_phase) or temp_valid_i);
 end architecture structural;
+
