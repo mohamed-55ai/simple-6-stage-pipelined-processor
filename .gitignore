@@ -39,3 +39,6 @@ Thumbs.db
 
 # Keep source-controlled tool configs, scripts and RAM images:
 # .qpf .qsf .sdc .do .mif .hex .mem
+
+# Local simulation and synthesis checks
+/build/member1/

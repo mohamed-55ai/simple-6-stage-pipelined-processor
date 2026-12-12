@@ -1,0 +1,14 @@
+set_global_assignment -name FAMILY "Cyclone V"
+set_global_assignment -name DEVICE 5CSEMA5F31C6
+set_global_assignment -name TOP_LEVEL_ENTITY processor
+set_global_assignment -name PROJECT_OUTPUT_DIRECTORY ../build/processor
+set_global_assignment -name VHDL_INPUT_VERSION VHDL_2008
+set_global_assignment -name SDC_FILE processor.sdc
+set_global_assignment -name VHDL_FILE ../src/common/isa_pkg.vhd
+set_global_assignment -name VHDL_FILE ../src/memory/unified_ram.vhd
+set_global_assignment -name VHDL_FILE ../src/memory/memory_controller.vhd
+set_global_assignment -name VHDL_FILE ../src/if/pc_controller.vhd
+set_global_assignment -name VHDL_FILE ../src/if/fetch_unit.vhd
+set_global_assignment -name VHDL_FILE ../src/pipeline/if_id_register.vhd
+# Add peer sources before the real processor top during system integration.
+set_global_assignment -name VHDL_FILE ../src/processor.vhd
