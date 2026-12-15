@@ -22,7 +22,8 @@ architecture rtl of fetch_unit is
     value : word_t;
     addr : addr_t;
   end record;
-  signal first, second, arriving, head, header : entry_t;
+  signal first, arriving, head, header : entry_t;
+  signal second : word_t;  -- consecutive words share the head address
   signal count : natural range 0 to 2;
   signal have_header, available, long_start, save_header, pop : std_logic;
   signal squash, ready_packet, fire, redirect, issue : std_logic;
@@ -43,8 +44,8 @@ begin
   fetch_w1 <= header.value when have_header = '1' else head.value;
   fetch_w2 <= head.value when have_header = '1' else (others => '0');
   start_pc <= header.addr when have_header = '1' else head.addr;
-  sequential <= std_logic_vector(unsigned(start_pc) + 2) when have_header = '1'
-                else std_logic_vector(unsigned(start_pc) + 1);
+  -- The head is W2 for a long packet, W1 otherwise.
+  sequential <= std_logic_vector(unsigned(head.addr) + 1);
   fetch_pc <= start_pc;
   seq_pc <= sequential;
   admitted_next_pc <= pred_pc when redirect = '1' else sequential;
@@ -97,13 +98,13 @@ begin
               else count <= 0;
               end if;
             elsif fetchresp_valid = '1' then
-              second <= arriving;
+              second <= arriving.value;
               count <= 2;
             end if;
           when 2 =>
             if pop = '1' then
-              first <= second;
-              if fetchresp_valid = '1' then second <= arriving;
+              first <= (second, sequential);
+              if fetchresp_valid = '1' then second <= arriving.value;
               else count <= 1;
               end if;
             end if;
@@ -111,6 +112,9 @@ begin
       end if;
       -- synthesis translate_off
       if squash = '0' then
+        if count = 1 and pop = '0' and fetchresp_valid = '1' then
+          assert resp_address = sequential report "Non-sequential FIFO reply" severity failure;
+        end if;
         assert not (count = 2 and fetchresp_valid = '1') report "Unreserved reply" severity failure;
         if have_header = '1' and available = '1' then
           assert unsigned(head.addr) = unsigned(header.addr) + 1 report "Wrong W2 address" severity failure;
