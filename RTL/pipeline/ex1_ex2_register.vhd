@@ -20,13 +20,13 @@ begin
   begin
     if rising_edge(clk) then
       if rst = '1' or flush = '1' then
-        q <= EX1_EX2_BUBBLE;
+        q.valid <= '0';
       elsif load = '1' then
         next_q := data_in;
         next_q.valid := valid_in;
         q <= next_q;
       elsif consume = '1' then
-        q <= EX1_EX2_BUBBLE;
+        q.valid <= '0';
       end if;
     end if;
   end process;

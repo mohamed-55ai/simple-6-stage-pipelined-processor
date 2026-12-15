@@ -16,7 +16,7 @@ begin
   begin
     if rising_edge(clk) then
       if reset = '1' or ifid_flush = '1' then
-        packet <= IF_ID_BUBBLE;
+        packet.valid <= '0';
       elsif packet_fire = '1' then
         -- synthesis translate_off
         assert candidate.valid = '1' report "Incomplete packet on admission" severity failure;

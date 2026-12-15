@@ -30,7 +30,7 @@ begin
     begin
         if rising_edge(clk) then
             if reset = '1' then
-                r    <= MEM_WB_BUBBLE;
+                r.valid <= '0';
                 done <= '0';
             elsif flush = '1' then
                 r.valid <= '0';
