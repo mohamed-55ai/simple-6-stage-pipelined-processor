@@ -1,6 +1,6 @@
 # Member 1 verification and wiring
 
-Run from the project root in PowerShell. ModelSim needs VHDL-2008. The standalone commands use the minimal [package contract](standalone/isa_pkg.vhd) until src/common/isa_pkg.vhd exists. Compile only one package. Never add the standalone package to the final project.
+Run from the repository root in PowerShell. Both benches use RTL/Common/isa_pkg.vhd. Compile RTL in VHDL-93 mode and testbenches in VHDL-2008 mode.
 
 ```powershell
 New-Item -ItemType Directory -Force build/member1 | Out-Null
@@ -28,9 +28,6 @@ The PC map warns about constant upper output bits and unused upper vector inputs
 
 After reset release, boot loads 100 hex from F8000100. The first Fetch accepts address 100 at E4. E5 delivers ADD, E6 saves the LDM header and E7 delivers LDM with W2=08000000. E10 admits JMP and suppresses sequential issue. E11 requests 300. HLT enters IF/ID at E13 and blocks refill at E14.
 
-## Connecting the team design
+## Integrated tests
 
-- Follow [tb_fetch](tb_fetch.vhd) for wiring. Connect candidate.valid to Complete and packet_fire to the register enable. Use the selected older recovery for recovery_kill. Keep the predictor independent of fire. Send admitted_next_pc to the IRQ checkpoint only on packet_fire.
-- Pass SIM_HEX relative to the simulator working directory and INIT_MIF relative to the Quartus project. Use the assembled program for both. The fixtures in programs test Fetch behavior only.
-- Replace the testbench readiness, early halt, prediction, IRQ and MEM stimuli with real peer logic. Joint SWAP, final halt, stack, branch resolution, IRQ service/return and architectural results are unverified.
-- Add peer sources and the real processor top to the system project as they become available. Confirm the provisional 20 ns SDC period, clock port and shared types. Run the required 16.1.0.196 flow for delivery. Standalone analysis does not establish full-system timing or resource totals.
+The member1 image is a fetch fixture. The integrated core uses separate assembled programs. See [the integration notes](../docs/INTEGRATION.md) for the test suite and Quartus build.

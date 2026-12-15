@@ -9,10 +9,7 @@ Push-Location $dir
 try {
     $source = Get-Content ../../quartus/processor.qsf |
         Where-Object {$_ -notmatch 'SDC_FILE|processor.vhd|PROJECT_OUTPUT_DIRECTORY'} |
-        ForEach-Object {$_ -replace ' ../src/', ' ../../src/'}
-    if (!(Test-Path ../../src/common/isa_pkg.vhd)) {
-        $source = $source -replace 'src/common/isa_pkg', 'tb/standalone/isa_pkg'
-    }
+        ForEach-Object {$_ -replace ' \.\./RTL/', ' ../../RTL/'}
     foreach ($unit in $Units) {
         if ($unit -notmatch '^[a-z0-9_]+$') {throw 'Invalid unit name'}
         $project = "check_$unit"

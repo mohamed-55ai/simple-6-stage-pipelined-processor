@@ -1,3 +1,5 @@
+> Original Member 1 plan. The [integrated processor](INTEGRATION.md) uses the shared ISA package and the static predictor.
+
 # Member 1: Fetch, bootstrap, and shared-memory transport
 
 Revised 2026-12-12, Africa/Cairo. The five RTL units and two benches now have [standalone results and run instructions](../tb/MEMBER_1.md). The system-level scenarios below remain integration requirements.
@@ -6,11 +8,11 @@ Revised 2026-12-12, Africa/Cairo. The five RTL units and two benches now have [s
 
 | Proposed file | Responsibility |
 | --- | --- |
-| `src/memory/unified_ram.vhd` | Single-port synchronous RAM, image initialization and registered output |
-| `src/memory/memory_controller.vhd` | Arbitration, acceptance, response tracking and routing |
-| `src/if/pc_controller.vhd` | Bootstrap FSM, request PC, increment and selected redirects |
-| `src/if/fetch_unit.vhd` | IF wrapper, CU Fetch sequencing, FIFO, credits, assembly and predictor interface |
-| `src/pipeline/if_id_register.vhd` | Complete packet storage and Valid control |
+| `RTL/memory/unified_ram.vhd` | Single-port synchronous RAM, image initialization and registered output |
+| `RTL/memory/memory_controller.vhd` | Arbitration, acceptance, response tracking and routing |
+| `RTL/if/pc_controller.vhd` | Bootstrap FSM, request PC, increment and selected redirects |
+| `RTL/if/fetch_unit.vhd` | IF wrapper, CU Fetch sequencing, FIFO, credits, assembly and predictor interface |
+| `RTL/pipeline/if_id_register.vhd` | Complete packet storage and Valid control |
 | `quartus/processor.qpf`, `quartus/processor.qsf`, `quartus/processor.sdc` | Quartus target/project, clock constraints, resource evidence |
 
 Also deliver the two testbenches below, memory images, repeatable commands, traces and synthesis evidence.
@@ -31,7 +33,7 @@ Use the five files above for all eight component plans, the IF wrapper and IF/ID
 
 ### Signal conventions
 
-All five entities use rising-edge CLK. Reset is active high and sampled on rising edges by control state. Inhibit RAM access while Reset is high. All unmarked controls are one bit. Addresses are 12 bits, words are 32 bits. Use the package definitions for opcodes, has_w2, owner and packet fields. The following names define the Member 1 wiring contract. Peers must map their package and top-level names before integration.
+All five entities use rising-edge CLK. Reset is active high and sampled on rising edges by control state. Inhibit RAM access while Reset is high. All unmarked controls are one bit. Addresses are 12 bits, words are 32 bits. Use the package definitions for opcodes, is_two_word_instruction and packet fields. The owner type is private to memory_controller. The following names define the Member 1 wiring contract. Peers must map their package and top-level names before integration.
 
 ## 1. Unified RAM
 

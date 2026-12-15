@@ -33,7 +33,7 @@ begin
   arriving <= (resp_data, resp_address);
   head <= first when count > 0 else arriving;
   available <= '1' when count > 0 else fetchresp_valid;
-  long_start <= '1' when have_header = '0' and has_w2(head.value(31 downto 27)) else '0';
+  long_start <= '1' when have_header = '0' and is_two_word_instruction(head.value(31 downto 27)) else '0';
   save_header <= available and long_start and not squash;
   ready_packet <= available and not long_start and not squash;
   fire <= ready_packet and (not ifid_valid or id_consumes);
@@ -55,7 +55,7 @@ begin
   fetch_idle <= '1' when count = 0 and have_header = '0' and fetchresp_valid = '0' else '0';
 
   -- One registered reply slot. The current acceptance reserves space NEXT cycle.
-  credits : process(all)
+  credits : process(count, fetchresp_valid, pop, squash, redirect, irq_fence, have_header, available)
     variable used : integer range -1 to 3;
   begin
     used := count;

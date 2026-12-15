@@ -25,6 +25,10 @@ __pycache__/
 venv/
 .pytest_cache/
 
+/build/
+/modelsim.ini
+/quartus/c5_pin_model_dump.txt
+
 # Local files and credentials
 .env
 .env.*
@@ -39,6 +43,3 @@ Thumbs.db
 
 # Keep source-controlled tool configs, scripts and RAM images:
 # .qpf .qsf .sdc .do .mif .hex .mem
-
-# Local simulation and synthesis checks
-/build/member1/

@@ -24,11 +24,13 @@ entity memory_controller is
 end entity;
 
 architecture rtl of memory_controller is
+  type memory_owner_t is (FETCH, DATA, BOOT, INT);
   signal owner, tag : memory_owner_t;
   signal rd, wr, valid : std_logic;
   signal addr : addr_t;
 begin
-  arbitrate : process(all)
+  arbitrate : process(reset, run_enable, boot_req, data_read_req, data_write_req,
+                      int_active, data_address, recovery_kill, fetch_address, fetch_req)
   begin
     rd <= '0';
     wr <= '0';

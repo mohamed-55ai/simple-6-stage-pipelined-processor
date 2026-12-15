@@ -4,7 +4,23 @@ CMPS 301, Cairo University, Fall 2026. Team project to implement a 32-bit, six-s
 
 ## Project status
 
-Repository setup and architecture planning. Processor implementation and validation have not started.
+The static-prediction processor integrates all six stages in [RTL/processor.vhd](RTL/processor.vhd). The [integration notes](docs/INTEGRATION.md) describe interface choices, tests and remaining checks.
+
+### Run from the repository root
+
+```sh
+python -m unittest discover -s verification/tests
+vsim -c -do "do sim/run_all_available.do"
+```
+
+The ModelSim script reads the RTL file order from quartus/processor.qsf. It compiles VHDL-93 RTL and VHDL-2008 testbenches. Look for both tb_processor and tb_logic_program PASS messages. For waveform inspection, use `do sim/processor_wave.do` in the ModelSim GUI after compilation.
+
+Regenerate the integration images after editing assembly.
+
+```sh
+python assembler/assembler.py programs/integration.asm -o programs/integration.hex --mif programs/integration.mif
+python assembler/assembler.py programs/logic.asm -o programs/logic.hex
+```
 
 ## Requirements
 
@@ -21,7 +37,8 @@ The authoritative specification is [Architecture_Project_F26.pdf](Architecture_P
 
 | Path | Purpose |
 | --- | --- |
-| `src/` | Synthesizable VHDL components and processor integration |
+| `RTL/` | Canonical synthesizable VHDL components, grouped by shared package, pipeline stage, and owner |
+| `src/` | Legacy placeholder area; new RTL belongs under `RTL/` |
 | `tb/` | VHDL testbenches |
 | `assembler/` | Assembly to machine-code conversion |
 | `programs/` | Assembly tests and required memory initialization files |
@@ -31,7 +48,7 @@ The authoritative specification is [Architecture_Project_F26.pdf](Architecture_P
 
 ## Required toolchain
 
-Quartus Prime Lite 16.1 (16.1.0.196), Cyclone V support, device `5CSEMA5F31C6`, default compiler settings. Simulation commands and the assembler interface will be documented when implemented.
+Quartus Prime Lite 16.1 (16.1.0.196), Cyclone V support, device `5CSEMA5F31C6`, default compiler settings.
 
 ## Team workflow
 
