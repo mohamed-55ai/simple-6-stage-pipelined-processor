@@ -158,6 +158,7 @@ begin
         -- RET / RTI / HLT one-shot events (V37, V49 local part)
         ----------------------------------------------------------------
         run_occupant(rec(Z32, x"00000ABC", 0, '0', '0', '1', '0', '0', '1'), 4);
+        chk(ret_pc = x"ABC", "RET uses stack word even when MemToReg is low");
         chk(n_ret = 1 and n_rti = 0, "RET fires once while held (n=" & integer'image(n_ret) & ")");
         run_occupant(rec(Z32, x"0000A123", 0, '0', '1', '1', '1', '0', '1'), 0);
         chk(ret_ev = '1' and rti_ev = '1' and ret_pc = x"123" and rti_flags = "1010",

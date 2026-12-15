@@ -4,6 +4,8 @@ CMPS 301, Cairo University, Fall 2026. Team project to implement a 32-bit, six-s
 
 ## Project status
 
+See the [area and timing comparison](docs/AREA_RESULTS.md) for the optimization trials and their verification results. To repeat the full regression and Quartus build in a fresh directory, run `python verification/measure_area.py trial_name`. Add `--jobs 0` for project defaults. Choose a new name for each run.
+
 The static-prediction processor integrates all six stages in [RTL/processor.vhd](RTL/processor.vhd). The [integration notes](docs/INTEGRATION.md) describe interface choices, tests and remaining checks.
 
 ### Run from the repository root

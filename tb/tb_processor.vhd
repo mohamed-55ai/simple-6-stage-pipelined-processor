@@ -25,8 +25,8 @@ begin
       clk <= '0';
     end procedure;
   begin
-    -- Baseline, then shift the external interrupt across fetch, stalls and recoveries.
-    for injection in 0 to 50 loop
+    -- Baseline, 50 interrupt positions, then restart during each of 80 cycles.
+    for injection in 0 to 130 loop
       reset <= '1';
       intr <= '0';
       tick;
@@ -34,9 +34,23 @@ begin
       reset <= '0';
       writes := 0;
       outputs := 0;
-      if injection = 0 then irq_count := 0; else irq_count := 1; end if;
+      irq_count := 0;
+      if injection > 50 then
+        for warmup in 1 to injection - 50 loop
+          tick;
+        end loop;
+        reset <= '1';
+        tick;
+        assert halted = '0' and sp = x"00000FFF" and flags = "0000" and
+               regs = reg_array_t'(others => x"00000000") and out_port = x"00000000"
+          report "Reset state mismatch after cycle " & integer'image(injection - 50)
+          severity failure;
+        reset <= '0';
+      elsif injection > 0 then
+        irq_count := 1;
+      end if;
       for cycle in 1 to 200 loop
-        if cycle = injection then intr <= '1'; else intr <= '0'; end if;
+        if irq_count = 1 and cycle = injection then intr <= '1'; else intr <= '0'; end if;
         if store_commit = '1' then writes := writes + 1; end if;
         if out_commit = '1' then
           tick;
@@ -53,12 +67,12 @@ begin
         " injection " & integer'image(injection) severity failure;
       assert regs = reg_array_t'(x"00000003", x"0000004D", x"00000064", x"0000009A",
         x"0000009A", x"0000004D", x"0000002A", std_logic_vector(to_unsigned(irq_count, 32)))
-        report "Register mismatch at IRQ cycle " & integer'image(injection) &
+        report "Register mismatch at test index " & integer'image(injection) &
         " R0=" & to_hstring(regs(0)) & " R3=" & to_hstring(regs(3)) &
         " R4=" & to_hstring(regs(4)) & " R5=" & to_hstring(regs(5)) &
         " R7=" & to_hstring(regs(7)) severity failure;
       assert sp = x"00000FFF" and flags = "0000" and writes = 5 + irq_count and outputs = 2
-        report "Stack, flags or commit count mismatch at IRQ cycle " & integer'image(injection) severity failure;
+        report "Stack, flags or commit count mismatch at test index " & integer'image(injection) severity failure;
       frozen_pc := pc;
       for i in 1 to 4 loop
         tick;
@@ -66,7 +80,7 @@ begin
           report "Side effect after HLT" severity failure;
       end loop;
     end loop;
-    report "PASS tb_processor: baseline plus 50 IRQ timings" severity note;
+    report "PASS tb_processor: baseline, 50 IRQ timings and 80 reset timings" severity note;
     wait;
   end process;
 end architecture;

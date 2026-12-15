@@ -52,9 +52,14 @@ def label(value):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("label", type=label)
-    parser.add_argument("--jobs", type=int, default=1)
+    parser.add_argument("--jobs", type=int, default=1,
+                        help="Quartus parallel processors. Use 0 for project defaults.")
     args = parser.parse_args()
+    if args.jobs < 0:
+        parser.error("--jobs cannot be negative")
     folder = ROOT / "build/area" / args.label
+    if folder.exists():
+        parser.error("Choose a new label to avoid overwriting an existing run")
     snapshot(ROOT, folder)
     measure(folder, args.jobs)
 
@@ -69,8 +74,9 @@ def snapshot(source, folder):
 
 def measure(folder, jobs):
     qsf = folder / "quartus/processor.qsf"
-    with qsf.open("a") as f:
-        f.write(f"\nset_global_assignment -name NUM_PARALLEL_PROCESSORS {jobs}\n")
+    if jobs:
+        with qsf.open("a") as f:
+            f.write(f"\nset_global_assignment -name NUM_PARALLEL_PROCESSORS {jobs}\n")
     sources = sorted((folder / "RTL").rglob("*.vhd")) + [qsf, folder / "quartus/processor.sdc",
                                                          folder / "programs/integration.mif"]
     files = {p.relative_to(folder).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sources}

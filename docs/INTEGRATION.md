@@ -1,5 +1,7 @@
 # Static processor integration | 15 December 2026
 
+This document records the integration baseline. See the [optimization results](AREA_RESULTS.md) for the current datapath, source layout and measurements.
+
 This local design combines the team tree at `mergefiles/d25d527` with the fetch and memory modules from `M.REDA/df96313`. The source root is RTL. [Build commands](../README.md) use the Quartus file list for ModelSim as well.
 
 ## Interfaces
