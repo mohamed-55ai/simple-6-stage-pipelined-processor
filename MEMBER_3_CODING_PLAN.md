@@ -23,7 +23,7 @@ Member 3 does **not** own the global PC, global oldest-recovery selector, Decode
 
 ### Execution snapshot
 
-The first implementation slice now exists under `src/ex/`, `src/predict/`, `src/pipeline/`, and `verification/`, with initial benches in `tb/`. ALU, forwarding, Temp, EX1/EX2 combinational paths, CCR, predictors, and frame-aware sequential behavior have been started. The repository still has no `isa_pkg`/Member 2 record declarations, so the two named execution-register entities currently use width-generic payload shells instead of typed shared records. The frame sample mismatch and `Pred_Valid`/`Is_Uncond` choice are marked in the source where they affect behavior. These are integration gates, not claims of a complete or validated processor.
+The M3 implementation is merged under `RTL/execution/`, `RTL/predict/`, and `RTL/pipeline/`, with the Python model and benches under `verification/` and `tb/`. The EX1/EX2 and EX2/MEM registers now use typed shared records. `input_data` is carried through those boundaries for Member 4 Option B, and EX1/EX2 retains full 32-bit W2. Unconditional branch identity is derived from `Pred_Valid` and `Branch_Type`. V41's frame example is consistent when address 200 is read as decimal. These edits have not yet been compiled or jointly verified; a Member 1/top-level source is still absent. See [the merged integration plan](INTEGRATION_MERGE_PLAN.md).
 
 ## 2. Contract to freeze before coding
 
@@ -33,11 +33,11 @@ Confirm these with the named owners and record any change in the shared contract
 |---|---|---|
 | Types and records | Import `work.isa_pkg`; use `word_t`=32, `addr_t`=12, `reg_id_t`=3, CCR=4. Do not duplicate declarations. | M2 |
 | Event qualification | `EX2_Fire` means a valid EX2 instruction advances/resolves once and is not killed by an older event. `EX1_Fire` similarly qualifies Temp capture. | M2 + M4 |
-| Branch identity | `Branch_Type`: 00 none, 01 JZ, 10 JN, 11 JC. Identify JMP/CALL either with an explicit `Is_Uncond` bit or derive it only under the invariant `Pred_Valid=1` for all five branches. Prefer the derivation if M2 confirms prediction-valid remains identity, even with dynamic prediction disabled. | M2 |
+| Branch identity | **Frozen by `isa_pkg`:** `Branch_Type` is 00 none, 01 JZ, 10 JN, 11 JC; `Pred_Valid=1` identifies JZ/JN/JC/JMP/CALL. Derive unconditional as `Pred_Valid AND Branch_Type=BR_NONE`; no extra record bit. | M2 package |
 | Recovery interface | EX2 outputs a live correction proposal and correct next PC. M2 selects the oldest recovery; Member 3 never directly writes Fetch PC. | M2 |
 | Prediction interface | Combinational lookup for a complete candidate. `Pred_Valid/Taken/PC` belong to that candidate; M1 associates them with the accepted packet and redirects only on `packet_fire`. | M1 |
-| IRQ observation | Expose `branch_resolved` and `actual_next_pc` on every surviving resolved control-flow instruction, including correct predictions, if M4 adopts the proposed drain scheme. | M4 |
-| Register widths | Use the published record declarations as authoritative; do not independently adjust the 614-bit total. Optional `Is_Uncond` changes ID/EX1 and EX1/EX2 by one bit each. | M2 |
+| IRQ observation | Expose `branch_resolved` and the 12-bit correct/actual next PC on every surviving resolved control-flow instruction, including correct predictions, for M4 resume tracking. | M4 + top |
+| Register widths | Shared records now carry M4's 32-bit Option B input payload through EX1/EX2 and EX2/MEM. W2 remains full width through EX1, then its low 12 bits are carried across EX1/EX2 for target/address use; current record widths are 187 and 141 bits respectively. The total declared pipeline payload is 678 bits. | M2 + M4 |
 | ALU and source encodings | One shared package mapping for ALU operations and operand selectors; use the control table proposal only after M2 freezes it. | M2 |
 | Reference-model API | Agree on image format, step/run API, and how sampled IN/IRQ boundaries are supplied. | M4 + assembler owner |
 
@@ -47,17 +47,17 @@ These paths follow the Member 3 handoff and may be renamed once with the team. K
 
 | Planned file | Responsibility |
 |---|---|
-| `src/ex/alu_control.vhd` | Translate package ALU op encodings into safe ALU modes. |
-| `src/ex/alu.vhd` | Combinational arithmetic, logic, shifts, result and raw flags. |
-| `src/ex/forwarding_unit.vhd` | Producer match priority, readiness, and A/B selection. |
-| `src/ex/swap_temp.vhd` | Capture original forwarded A on live SWAP phase 0 and expose phase 1 Temp. |
-| `src/ex/ex1_stage.vhd` | Operand muxing, ALU, forwarded Base/ST_Data extraction, EX1 result payload. |
-| `src/ex/effective_address.vhd` | 12-bit word-address addition for LDD/STD. |
-| `src/ex/ccr.vhd` | Masked Z/N/C writes, taken-branch flag clear, RTI restore priority. |
-| `src/ex/branch_resolution.vhd` | Actual branch outcome, correct next PC, mismatch proposal. |
-| `src/ex/ex2_stage.vhd` | EX2 result/side-effect qualification and output payload assembly. |
-| `src/predict/static_predictor.vhd` | Required baseline policy for complete instruction candidates. |
-| `src/predict/dynamic_predictor.vhd` | Optional BHT, behind a static-disable generic. |
+| `RTL/execution/alu_control.vhd` | Translate package ALU op encodings into safe ALU modes. |
+| `RTL/execution/alu.vhd` | Combinational arithmetic, logic, shifts, result and raw flags. |
+| `RTL/execution/forwarding_unit.vhd` | Producer match priority, readiness, and A/B selection. |
+| `RTL/execution/swap_temp.vhd` | Capture original forwarded A on live SWAP phase 0 and expose phase 1 Temp. |
+| `RTL/execution/ex1_stage.vhd` | Operand muxing, ALU, forwarded Base/ST_Data extraction, EX1 result payload. |
+| `RTL/execution/effective_address.vhd` | 12-bit word-address addition for LDD/STD. |
+| `RTL/execution/ccr.vhd` | Masked Z/N/C writes, taken-branch flag clear, RTI restore priority. |
+| `RTL/execution/branch_resolution.vhd` | Actual branch outcome, correct next PC, mismatch proposal. |
+| `RTL/execution/ex2_stage.vhd` | EX2 result/side-effect qualification and output payload assembly. |
+| `RTL/predict/static_predictor.vhd` | Required baseline policy for complete instruction candidates. |
+| `RTL/predict/dynamic_predictor.vhd` | Optional BHT, behind a static-disable generic. |
 | `src/pipeline/ex1_ex2_register.vhd` | Capture/hold/flush EX1 output using shared record. |
 | `src/pipeline/ex2_mem_register.vhd` | Capture/hold/flush EX2 output using shared record. |
 | `verification/reference_model.py` | Independent sequential ISA behavior and public step/run API. |
@@ -97,7 +97,7 @@ The drawing contains misspellings/legacy labels (for example “Fliush”) and i
 
 ## 5. Detailed logic by component
 
-### 4.1 ALU control and ALU
+### 5.1 ALU control and ALU
 
 The ALU is combinational. It receives A and selected B as 32-bit words and a package-defined operation. Give every output a safe default before the operation case; unused encodings become NOP, never inferred latches. Keep raw flags separate from architectural CCR writes.
 
@@ -122,7 +122,7 @@ Shift count must be classified from all 32 bits before conversion or shifting:
 
 Do not mask the count to five bits. EX1 forms `En_C_eff = En_C AND (NOT Is_Shift OR W2 /= 0)`. The shift unit must not itself update CCR.
 
-### 4.2 Forwarding and operand selection
+### 5.2 Forwarding and operand selection
 
 Resolve A and B independently using each operand's actual source ID and `Use_A/Use_B` bit. Search in age order (youngest first):
 
@@ -141,7 +141,7 @@ After choosing `FwdA/FwdB`, derive independent values before the ALU B mux:
 
 This separation is essential: selecting W2 for ALU B must not replace the forwarded store data. `Use_A/B=0` suppresses false dependencies. Return both selected data and readiness/forward source so HDU integration can stall on late producers.
 
-### 4.3 SWAP Temp and EX1
+### 5.3 SWAP Temp and EX1
 
 SWAP is issued as two Decode micro-operations but remains architecturally atomic. Phase 0 reads both original operands: it writes original B to destination 1 and captures original forwarded A in Temp. Phase 1 writes Temp (the original A) to destination 2. Neither phase updates CCR.
 
@@ -153,7 +153,7 @@ SWAP is issued as two Decode micro-operations but remains architecturally atomic
 
 EX1 should be a thin combinational datapath around forwarding, SWAP selection, ALU control/ALU, and result packing. It does not commit flags. It forwards unchanged metadata/controls needed by EX2 and records Base, ST_Data, full raw ALU result/flags, and the branch/prediction metadata. Only truncate W2 to 12 bits when creating the EX1/EX2 address-offset field; immediate and shift logic use full W2.
 
-### 4.4 EX1/EX2 and EX2/MEM registers
+### 5.4 EX1/EX2 and EX2/MEM registers
 
 Use Member 2's package records and named fields. Do not make a private record copy. Implement synchronous reset and explicit priority:
 
@@ -164,7 +164,7 @@ Use Member 2's package records and named fields. Do not make a private record co
 
 Do not assume one global advance equation fits every register; use the stage-specific load/consume permissions from the integration contract. Keep payload stable across holds, and ensure the resolving branch itself can advance to EX2/MEM while younger work is flushed. Retain enough valid producer data during a downstream hold for older/younger forwarding as agreed with M4. Prevent repeated architectural effects with one-shot fire/completion events rather than clearing data needed for forwarding.
 
-### 4.5 Effective address and EX2
+### 5.5 Effective address and EX2
 
 For LDD/STD, calculate `EA = (Base[11:0] + W2[11:0]) mod 4096`. This is a word address; do not shift it. The calculation does not write flags and is independent from ST_Data. Stack, vector, and interrupt addresses are selected by their owning MEM/controller logic, not this adder.
 
@@ -172,7 +172,7 @@ Resolve branch control from the pre-update CCR. For JZ/JN/JC, read only the sele
 
 Qualify branch resolution, correction, predictor training, and branch flag clearing with a live `EX2_Fire` and no older kill. On a correct prediction there is no redirect, but the surviving branch still resolves and trains/clears as specified. A branch correction flushes younger work while the branch itself advances; a winning older RET/RTI suppresses the younger branch's flags, training, and proposal. A CALL's `Seq_PC` remains available to MEM as its return address even when its predicted path redirects early.
 
-### 4.6 CCR
+### 5.6 CCR
 
 Store CCR as four bits with `CCR(3)=0`. Reset to zero under the shared reset convention. Next-state priority:
 
@@ -183,7 +183,7 @@ Store CCR as four bits with `CCR(3)=0`. Reset to zero under the shared reset con
 
 For ALU operations, independently update Z/N/C only where their enables are asserted. A taken JZ/JN/JC clears only the tested bit after using its old value to decide the branch; this clear happens even when prediction was correct. Untaken branches preserve flags. A branch held in EX2 must not clear repeatedly. RTI's older restore wins over and kills younger flag effects.
 
-### 4.7 Static and optional dynamic prediction
+### 5.7 Static and optional dynamic prediction
 
 Static prediction is the required first implementation and has no table state:
 
@@ -197,7 +197,7 @@ For incomplete candidates, drive both flags low and a defined address (Seq_PC wh
 
 Dynamic prediction is bonus work after the static regression is stable. Keep the public packet format unchanged and provide a generic that disables/removes table state for the ranking build. The current proposal is a 16-entry, 2-bit saturating counter table indexed by PC(3:0), initialized weakly not-taken (`01`), with MSB as direction. Freeze size/reset/read-old behavior with the team before coding. Train only surviving conditional branches on one-shot EX2 fire, using the resolved branch's instruction PC, not the live Fetch PC. Aliasing may affect prediction quality, never architectural results.
 
-### 4.8 Sequential reference model
+### 5.8 Sequential reference model
 
 Implement an ISA-level model independent of RTL control-unit wiring. State includes PC, SP, R0–R7, CCR, OUT, and word-addressed RAM/image. Provide a documented `step()` and `run()` API with deterministic stop/fault behavior. Model architectural SWAP atomically; apply branch next-PC, CALL return address A+2, INT return address A+1, packed frames, RTI restore, stack updates, memory, and I/O according to the shared contract. The harness supplies recorded IN samples and IRQ acceptance boundaries from M4. Keep instruction decoding and arithmetic separate from RTL signal encodings so the model can serve as an independent oracle.
 

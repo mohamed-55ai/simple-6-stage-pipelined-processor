@@ -7,7 +7,6 @@ entity ex2_stage is
     base              : in  std_logic_vector(11 downto 0);
     offset            : in  std_logic_vector(11 downto 0);
     branch_type       : in  std_logic_vector(1 downto 0);
-    is_uncond         : in  std_logic;
     target_pc         : in  std_logic_vector(11 downto 0);
     seq_pc            : in  std_logic_vector(11 downto 0);
     pred_pc           : in  std_logic_vector(11 downto 0);
@@ -28,7 +27,7 @@ architecture structural of ex2_stage is
 begin
   ea : entity work.effective_address port map (base, offset, effective_address);
   br : entity work.branch_resolution
-    port map (branch_type, is_uncond, target_pc, seq_pc, pred_pc,
+    port map (branch_type, target_pc, seq_pc, pred_pc,
       pred_valid, ccr_value, ex2_fire, older_kill, correct_next_pc,
       actual_taken, branch_resolved, redirect_valid, redirect_pc);
 end architecture structural;
