@@ -1,3 +1,5 @@
+> Historical plan for the partial merge at d25d527. See [current integration results](docs/INTEGRATION.md) for the combined design.
+
 # Member 2 + Member 3 + Member 4 Integration and Merge Plan
 
 **Purpose:** merge the available member deliverables against the V8 plan, identify remaining blockers, and define an ordered path to one compilable processor.  

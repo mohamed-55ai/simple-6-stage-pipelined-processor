@@ -38,8 +38,14 @@ begin
 
     -- write-through bypass: a write at this edge is visible to ID now
     rdata_a <= wdata when (we = '1' and waddr = raddr_a)
+               -- synthesis translate_off
+               else (others => 'X') when is_x(raddr_a)
+               -- synthesis translate_on
                else r(to_integer(unsigned(raddr_a)));
     rdata_b <= wdata when (we = '1' and waddr = raddr_b)
+               -- synthesis translate_off
+               else (others => 'X') when is_x(raddr_b)
+               -- synthesis translate_on
                else r(to_integer(unsigned(raddr_b)));
 
     regs <= r;

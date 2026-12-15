@@ -1,9 +1,9 @@
 library ieee;
 use ieee.std_logic_1164.all;
 
--- Master regression harness for all current self-checking member benches.
+-- Master regression harness for the member 2, 3 and 4 benches.
 -- Each child bench owns its own local DUT wiring, clock and assertions. This
--- runs them concurrently; it is not a substitute for the missing processor top.
+-- runs them concurrently. tb_processor checks the integrated core separately.
 entity tb_member2_3_4_regression is
 end entity tb_member2_3_4_regression;
 

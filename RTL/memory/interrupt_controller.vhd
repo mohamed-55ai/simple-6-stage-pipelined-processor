@@ -157,7 +157,11 @@ begin
                     admission_frontier_pc <= candidate_next_pc;
                 end if;
 
-                if irq_drain_int = '1' then
+                -- A software INT can redirect the PC while an IRQ is draining.
+                -- Restart drain from the new admission frontier after vector fetch.
+                if sw_int_start = '1' or irq_service_start = '1' or irq_pending_int = '0' then
+                    drain_active <= '0';
+                elsif irq_drain_int = '1' then
                     drain_active <= '1';
                     if older_recovery_valid = '1' then
                         drain_resume_pc_reg <= older_recovery_pc;
@@ -170,8 +174,6 @@ begin
                             drain_resume_pc_reg <= admission_frontier_pc;
                         end if;
                     end if;
-                elsif irq_service_start = '1' or irq_pending_int = '0' then
-                    drain_active <= '0';
                 end if;
             end if;
         end if;

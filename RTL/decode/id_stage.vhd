@@ -115,6 +115,8 @@ begin
         read_data2    => rdata_b,
         w2            => if_id.w2,                 -- full 32 bits
         int_idx       => get_int_index(if_id.w1),
+        use_a         => uses1,
+        use_b         => uses2,
         rsrc1         => rsrc1,
         rsrc2         => rsrc2,
         rdst          => rdst,
