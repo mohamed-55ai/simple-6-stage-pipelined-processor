@@ -25,6 +25,10 @@ __pycache__/
 venv/
 .pytest_cache/
 
+/build/
+/modelsim.ini
+/quartus/c5_pin_model_dump.txt
+
 # Local files and credentials
 .env
 .env.*

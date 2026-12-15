@@ -4,7 +4,23 @@ CMPS 301, Cairo University, Fall 2026. Team project to implement a 32-bit, six-s
 
 ## Project status
 
-Member 2, Member 3, and Member 4 RTL is being integrated under `RTL/`. The shared package and execution/MEM boundary work are in progress; the processor top and Member 1 Fetch/memory transport are not present yet, so a full processor build is not available.
+The static-prediction processor integrates all six stages in [RTL/processor.vhd](RTL/processor.vhd). The [integration notes](docs/INTEGRATION.md) describe interface choices, tests and remaining checks.
+
+### Run from the repository root
+
+```sh
+python -m unittest discover -s verification/tests
+vsim -c -do "do sim/run_all_available.do"
+```
+
+The ModelSim script reads the RTL file order from quartus/processor.qsf. It compiles VHDL-93 RTL and VHDL-2008 testbenches. Look for both tb_processor and tb_logic_program PASS messages. For waveform inspection, use `do sim/processor_wave.do` in the ModelSim GUI after compilation.
+
+Regenerate the integration images after editing assembly.
+
+```sh
+python assembler/assembler.py programs/integration.asm -o programs/integration.hex --mif programs/integration.mif
+python assembler/assembler.py programs/logic.asm -o programs/logic.hex
+```
 
 ## Requirements
 
@@ -32,7 +48,7 @@ The authoritative specification is [Architecture_Project_F26.pdf](Architecture_P
 
 ## Required toolchain
 
-Quartus Prime Lite 16.1 (16.1.0.196), Cyclone V support, device `5CSEMA5F31C6`, default compiler settings. Simulation commands and the assembler interface will be documented when implemented.
+Quartus Prime Lite 16.1 (16.1.0.196), Cyclone V support, device `5CSEMA5F31C6`, default compiler settings.
 
 ## Team workflow
 

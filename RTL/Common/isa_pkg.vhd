@@ -198,9 +198,7 @@ package isa_pkg is
         valid      : std_logic;
     end record;
 
-    -- ID/EX1 (producer: Member 2, consumer: Member 3): retain the report's
-    -- 174-bit inventory. is_uncond is derived from pred_valid/branch_type;
-    -- use_a/use_b remain combinational ID outputs for the HDU, not stored bits.
+    -- ID/EX1 keeps source use flags aligned with the forwarding inputs.
     type id_ex1_t is record
         pc            : addr_t;
         seq_pc        : addr_t;
@@ -211,6 +209,7 @@ package isa_pkg is
         read_data2    : word_t;
         w2            : word_t;      -- FULL 32 bits; shortened only after EX1
         int_idx       : std_logic;
+        use_a, use_b  : std_logic;
         rsrc1         : reg_id_t;    -- ACTUAL selected source ids
         rsrc2         : reg_id_t;
         rdst          : reg_id_t;
@@ -340,6 +339,7 @@ package isa_pkg is
 	read_data2 => (others => '0'),
         w2 => (others => '0'), 
 	int_idx => '0',
+        use_a => '0', use_b => '0',
         rsrc1 => "000", 
 	rsrc2 => "000", 
 	rdst => "000",
@@ -427,23 +427,31 @@ end package isa_pkg;
 package body isa_pkg is
 
     function get_opcode(instruction : word_t) return opcode_t is
+        variable field : opcode_t;
     begin
-        return instruction(OPCODE_MSB downto OPCODE_LSB);
+        field := instruction(OPCODE_MSB downto OPCODE_LSB);
+        return field;
     end function;
 
     function get_reg_field_26_24(instruction : word_t) return reg_id_t is
+        variable field : reg_id_t;
     begin
-        return instruction(REG_FIELD_26_24_MSB downto REG_FIELD_26_24_LSB);
+        field := instruction(REG_FIELD_26_24_MSB downto REG_FIELD_26_24_LSB);
+        return field;
     end function;
 
     function get_reg_field_23_21(instruction : word_t) return reg_id_t is
+        variable field : reg_id_t;
     begin
-        return instruction(REG_FIELD_23_21_MSB downto REG_FIELD_23_21_LSB);
+        field := instruction(REG_FIELD_23_21_MSB downto REG_FIELD_23_21_LSB);
+        return field;
     end function;
 
     function get_reg_field_20_18(instruction : word_t) return reg_id_t is
+        variable field : reg_id_t;
     begin
-        return instruction(REG_FIELD_20_18_MSB downto REG_FIELD_20_18_LSB);
+        field := instruction(REG_FIELD_20_18_MSB downto REG_FIELD_20_18_LSB);
+        return field;
     end function;
 
     function get_int_index(instruction : word_t) return std_logic is
