@@ -21,7 +21,7 @@ begin
         if rising_edge(clk) then
             if reset = '1' then
                 r.valid <= '0';
-                r.reg_write <= '0';  -- preserve the reset contract
+                r.ctrl.reg_write <= '0';  -- preserve the reset contract
             elsif flush = '1' then
                 r.valid <= '0';
             elsif load = '1' then

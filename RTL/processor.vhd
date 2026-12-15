@@ -46,7 +46,7 @@ begin
   flags <= ccr_value;
   halted <= final_halt;
   store_commit <= data_wr_ok or int_wr_ok;
-  out_commit <= mem_done and xm.io_write;
+  out_commit <= mem_done and xm.ctrl.io_write;
 
   -- Only an accepted read owns the next cycle's reply.
   bus_read <= int_read when int_active = '1' else data_read;
@@ -97,22 +97,22 @@ begin
     reset, returning, ret_pc, mem_redirect, mem_pc, branch_redirect, branch_pc,
     recovery, recovery_pc, open, open, open);
 
-  id_serial <= dx_next.is_int or dx_next.is_ret_rti or dx_next.is_hlt;
-  dx_serial <= dx.is_int or dx.is_ret_rti or dx.is_hlt;
-  xx_serial <= xx.is_int or xx.is_ret_rti or xx.is_hlt;
-  xm_serial <= xm.is_int or xm.is_ret_rti or xm.is_hlt;
+  id_serial <= dx_next.ctrl.is_int or dx_next.ctrl.is_ret_rti or dx_next.ctrl.is_hlt;
+  dx_serial <= dx.ctrl.is_int or dx.ctrl.is_ret_rti or dx.ctrl.is_hlt;
+  xx_serial <= xx.ctrl.is_int or xx.ctrl.is_ret_rti or xx.ctrl.is_hlt;
+  xm_serial <= xm.ctrl.is_int or xm.ctrl.is_ret_rti or xm.ctrl.is_hlt;
   hazards : entity work.hazard_control port map (
     if_id_valid => fd.valid, if_id_rsrc1 => src_a, if_id_rsrc2 => src_b,
     if_id_use_a => use_a, if_id_use_b => use_b, id_is_serializing => id_serial,
     id_is_swap => dx_next.is_swap, swap_phase => phase, id_micro_ready => '1',
-    id_ex1_valid => dx.valid, id_ex1_rd => dx.rdst, id_ex1_regwrite => dx.reg_write,
-    id_ex1_is_mem_read => dx.is_mem_read, id_ex1_io_read => dx.io_read,
+    id_ex1_valid => dx.valid, id_ex1_rd => dx.rdst, id_ex1_regwrite => dx.ctrl.reg_write,
+    id_ex1_is_mem_read => dx.ctrl.is_mem_read, id_ex1_io_read => dx.ctrl.io_read,
     id_ex1_is_serializing => dx_serial,
-    ex1_ex2_valid => xx.valid, ex1_ex2_rd => xx.rd, ex1_ex2_regwrite => xx.reg_write,
-    ex1_ex2_is_mem_read => xx.is_mem_read, ex1_ex2_io_read => xx.io_read,
+    ex1_ex2_valid => xx.valid, ex1_ex2_rd => xx.rd, ex1_ex2_regwrite => xx.ctrl.reg_write,
+    ex1_ex2_is_mem_read => xx.ctrl.is_mem_read, ex1_ex2_io_read => xx.ctrl.io_read,
     ex1_ex2_is_serializing => xx_serial,
-    ex2_mem_valid => xm.valid, ex2_mem_rd => xm.rd, ex2_mem_regwrite => xm.reg_write,
-    ex2_mem_is_mem_read => xm.is_mem_read, ex2_mem_io_read => xm.io_read,
+    ex2_mem_valid => xm.valid, ex2_mem_rd => xm.rd, ex2_mem_regwrite => xm.ctrl.reg_write,
+    ex2_mem_is_mem_read => xm.ctrl.is_mem_read, ex2_mem_io_read => xm.ctrl.io_read,
     ex2_mem_result_ready => mem_done, ex2_mem_is_serializing => xm_serial,
     mem_data_stall => mem_hold, int_busy => int_busy, stop_if => stop_if,
     wb_return_commit => returning, mem_int_recovery => mem_redirect,
@@ -124,18 +124,18 @@ begin
     id_consumes => open, id_insert_bubble => open, hazard_stall => open);
 
   ex1_fire <= dx.valid and load_xx and not flush_dx and not reset;
-  xx_ready <= not (xx.is_mem_read or xx.io_read);
-  mw_next.data <= select_wb_data(xm.payload, mem_data, xm.mem_to_reg, xm.is_ret_rti);
+  xx_ready <= not (xx.ctrl.is_mem_read or xx.ctrl.io_read);
+  mw_next.data <= select_wb_data(xm.payload, mem_data, xm.ctrl.mem_to_reg, xm.ctrl.is_ret_rti);
   sample_input : entity work.input_interface port map (
-    clk, reset, dx.valid, dx.io_read, flush_dx, load_xx, in_port, input_sample);
+    clk, reset, dx.valid, dx.ctrl.io_read, flush_dx, load_xx, in_port, input_sample);
   execute1 : entity work.ex1_stage port map (
     clk => clk, rst => reset, is_swap => dx.is_swap, swap_phase => dx.swap_phase,
     temp_capture => ex1_fire, temp_phase1_fire => ex1_fire, older_kill => flush_dx,
     src_a_id => dx.rsrc1, src_b_id => dx.rsrc2, use_a => dx.use_a, use_b => dx.use_b,
     rf_a => dx.read_data1, rf_b => dx.read_data2,
-    ex1_valid => xx.valid, ex1_regwrite => xx.reg_write, ex1_rd => xx.rd,
+    ex1_valid => xx.valid, ex1_regwrite => xx.ctrl.reg_write, ex1_rd => xx.rd,
     ex1_ready => xx_ready, ex1_data => xx.payload,
-    ex2_valid => xm.valid, ex2_regwrite => xm.reg_write, ex2_rd => xm.rd,
+    ex2_valid => xm.valid, ex2_regwrite => xm.ctrl.reg_write, ex2_rd => xm.rd,
     ex2_ready => mem_done, ex2_data => mw_next.data,
     wb_valid => wb_forward, wb_regwrite => mw.reg_write, wb_rd => wb_rd,
     wb_ready => '1', wb_data => wb_data, alu_op => dx.alu_op, alu_src2_imm => dx.alu_src2,
@@ -154,8 +154,8 @@ begin
   -- synthesis translate_on
   -- CALL uses seq_pc separately. No writing instruction needs both
   -- the ALU result and the forwarded store or output word.
-  xx_next.payload <= input_sample when dx.io_read = '1' else
-                     store_value when dx.io_write = '1' or dx.is_mem_write = '1' else
+  xx_next.payload <= input_sample when dx.ctrl.io_read = '1' else
+                     store_value when dx.ctrl.io_write = '1' or dx.ctrl.is_mem_write = '1' else
                      alu_result;
   xx_next.valid <= ex1_fire;
   xx_next.rd <= dx.rdst;
@@ -168,21 +168,7 @@ begin
   xx_next.en_n <= dx.en_n;
   xx_next.branch_type <= dx.branch_type;
   xx_next.int_idx <= dx.int_idx;
-  xx_next.is_mem_read <= dx.is_mem_read;
-  xx_next.is_mem_write <= dx.is_mem_write;
-  xx_next.io_read <= dx.io_read;
-  xx_next.io_write <= dx.io_write;
-  xx_next.mem_addr_sel <= dx.mem_addr_sel;
-  xx_next.mem_wdata_sel <= dx.mem_wdata_sel;
-  xx_next.sp_we <= dx.sp_we;
-  xx_next.sp_addr_sel <= dx.sp_addr_sel;
-  xx_next.sp_update_sel <= dx.sp_update_sel;
-  xx_next.is_int <= dx.is_int;
-  xx_next.is_ret_rti <= dx.is_ret_rti;
-  xx_next.is_rti <= dx.is_rti;
-  xx_next.is_hlt <= dx.is_hlt;
-  xx_next.reg_write <= dx.reg_write;
-  xx_next.mem_to_reg <= dx.mem_to_reg;
+  xx_next.ctrl <= dx.ctrl;
   xx_next.seq_pc <= dx.seq_pc;
   ex1_ex2 : entity work.ex1_ex2_register port map (
     clk, reset, flush_xx, load_xx, '0', ex1_fire, xx_next, xx);
@@ -198,21 +184,7 @@ begin
   xm_next.payload <= xx.payload;
   xm_next.rd <= xx.rd;
   xm_next.int_idx <= xx.int_idx;
-  xm_next.is_mem_read <= xx.is_mem_read;
-  xm_next.is_mem_write <= xx.is_mem_write;
-  xm_next.io_read <= xx.io_read;
-  xm_next.io_write <= xx.io_write;
-  xm_next.mem_addr_sel <= xx.mem_addr_sel;
-  xm_next.mem_wdata_sel <= xx.mem_wdata_sel;
-  xm_next.sp_we <= xx.sp_we;
-  xm_next.sp_addr_sel <= xx.sp_addr_sel;
-  xm_next.sp_update_sel <= xx.sp_update_sel;
-  xm_next.is_int <= xx.is_int;
-  xm_next.is_ret_rti <= xx.is_ret_rti;
-  xm_next.is_rti <= xx.is_rti;
-  xm_next.is_hlt <= xx.is_hlt;
-  xm_next.reg_write <= xx.reg_write;
-  xm_next.mem_to_reg <= xx.mem_to_reg;
+  xm_next.ctrl <= xx.ctrl;
   xm_next.seq_pc <= xx.seq_pc;
   -- INT completes while the pipeline is held. Consume its slot exactly once.
   ex2_mem : entity work.ex2_mem_register port map (
@@ -223,12 +195,12 @@ begin
     clk => clk, reset => reset, mem_valid => xm.valid, mem_advance => load_xm,
     older_kill => returning, l_s_addr => xm.ls_addr, alu_result => xm.payload,
     st_data => xm.payload, seq_pc => xm.seq_pc, int_idx => xm.int_idx, rd => xm.rd,
-    is_mem_read => xm.is_mem_read, is_mem_write => xm.is_mem_write,
-    io_read => xm.io_read, io_write => xm.io_write, mem_addr_sel => xm.mem_addr_sel,
-    mem_wdata_sel => xm.mem_wdata_sel, sp_we => xm.sp_we, sp_addr_sel => xm.sp_addr_sel,
-    sp_update_sel => xm.sp_update_sel, is_int => xm.is_int, is_ret_rti => xm.is_ret_rti,
-    is_rti => xm.is_rti, is_hlt => xm.is_hlt, regwrite => xm.reg_write,
-    memtoreg => xm.mem_to_reg, ex2_mem_input_data => xm.payload,
+    is_mem_read => xm.ctrl.is_mem_read, is_mem_write => xm.ctrl.is_mem_write,
+    io_read => xm.ctrl.io_read, io_write => xm.ctrl.io_write, mem_addr_sel => xm.ctrl.mem_addr_sel,
+    mem_wdata_sel => xm.ctrl.mem_wdata_sel, sp_we => xm.ctrl.sp_we, sp_addr_sel => xm.ctrl.sp_addr_sel,
+    sp_update_sel => xm.ctrl.sp_update_sel, is_int => xm.ctrl.is_int, is_ret_rti => xm.ctrl.is_ret_rti,
+    is_rti => xm.ctrl.is_rti, is_hlt => xm.ctrl.is_hlt, regwrite => xm.ctrl.reg_write,
+    memtoreg => xm.ctrl.mem_to_reg, ex2_mem_input_data => xm.payload,
     current_ccr => ccr_value, intr => intr, final_halted => final_halt,
     data_read_accepted => data_rd_ok, write_accepted => data_wr_ok,
     resp_valid => mem_response, resp_owner => owner_code,

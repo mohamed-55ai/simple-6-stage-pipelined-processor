@@ -43,7 +43,7 @@ begin
   begin
     v := EX1_EX2_BUBBLE;
     v.payload := input_data;
-    v.io_read := ex1_io_read;
+    v.ctrl.io_read := ex1_io_read;
     v.valid := ex1_valid;
     ex1_d <= v;
   end process;
@@ -61,7 +61,7 @@ begin
   begin
     v := EX2_MEM_BUBBLE;
     v.payload := ex1_q.payload;
-    v.io_read := ex1_q.io_read;
+    v.ctrl.io_read := ex1_q.ctrl.io_read;
     v.valid := ex1_q.valid;
     ex2_d <= v;
   end process;
@@ -79,7 +79,7 @@ begin
       mem_valid => ex2_q.valid, mem_advance => '0', older_kill => '0',
       l_s_addr => x"123", alu_result => (others => '0'),
       st_data => (others => '0'), seq_pc => x"456", int_idx => '0', rd => "001",
-      is_mem_read => '1', is_mem_write => '0', io_read => ex2_q.io_read,
+      is_mem_read => '1', is_mem_write => '0', io_read => ex2_q.ctrl.io_read,
       io_write => '0', mem_addr_sel => '0', mem_wdata_sel => '0',
       sp_we => '0', sp_addr_sel => '0', sp_update_sel => "00",
       is_int => '0', is_ret_rti => '0', is_rti => '0', is_hlt => '0',
@@ -134,7 +134,7 @@ begin
     ex1_advance <= '1'; ex1_load <= '1';
     wait until clk = '1'; wait for 1 ns;
     ex1_load <= '0'; ex1_valid <= '0'; ex1_io_read <= '0'; ex1_advance <= '0';
-    assert ex1_q.valid = '1' and ex1_q.io_read = '1' and
+    assert ex1_q.valid = '1' and ex1_q.ctrl.io_read = '1' and
            ex1_q.payload = C_IN_SAMPLE
       report "EX1/EX2 record did not carry the captured IN value and control" severity failure;
 
@@ -142,7 +142,7 @@ begin
     ex2_load <= '1';
     wait until clk = '1'; wait for 1 ns;
     ex2_load <= '0';
-    assert ex2_q.valid = '1' and ex2_q.io_read = '1' and
+    assert ex2_q.valid = '1' and ex2_q.ctrl.io_read = '1' and
            ex2_q.payload = C_IN_SAMPLE
       report "EX2/MEM record did not preserve the EX1 IN sample" severity failure;
 

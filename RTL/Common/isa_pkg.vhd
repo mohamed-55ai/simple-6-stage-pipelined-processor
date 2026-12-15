@@ -198,6 +198,32 @@ package isa_pkg is
         valid      : std_logic;
     end record;
 
+    -- These controls travel unchanged between decode and MEM.
+    type downstream_ctrl_t is record
+        is_mem_read   : std_logic;
+        is_mem_write  : std_logic;
+        io_read       : std_logic;
+        io_write      : std_logic;
+        mem_addr_sel  : std_logic;
+        mem_wdata_sel : std_logic;
+        sp_we         : std_logic;
+        sp_addr_sel   : std_logic;
+        sp_update_sel : sp_update_t;
+        is_int        : std_logic;
+        is_ret_rti    : std_logic;
+        is_rti        : std_logic;
+        is_hlt        : std_logic;
+        reg_write     : std_logic;
+        mem_to_reg    : std_logic;
+    end record;
+
+    constant CTRL_IDLE : downstream_ctrl_t := (
+        is_mem_read => '0', is_mem_write => '0', io_read => '0', io_write => '0',
+        mem_addr_sel => MEM_ADDR_LS, mem_wdata_sel => MEM_WDATA_ST,
+        sp_we => '0', sp_addr_sel => SP_ADDR_SP, sp_update_sel => SP_UPD_HOLD,
+        is_int => '0', is_ret_rti => '0', is_rti => '0', is_hlt => '0',
+        reg_write => '0', mem_to_reg => WB_SELECT_ALU);
+
     -- ID/EX1 keeps source use flags aligned with the forwarding inputs.
     type id_ex1_t is record
         pc            : addr_t;
@@ -222,21 +248,7 @@ package isa_pkg is
         is_swap       : std_logic;
         swap_phase    : std_logic;
         branch_type   : branch_type_t;
-        is_mem_read   : std_logic;
-        is_mem_write  : std_logic;
-        io_read       : std_logic;
-        io_write      : std_logic;
-        mem_addr_sel  : std_logic;
-        mem_wdata_sel : std_logic;
-        sp_we         : std_logic;
-        sp_addr_sel   : std_logic;
-        sp_update_sel : sp_update_t;
-        is_int        : std_logic;
-        is_ret_rti    : std_logic;
-        is_rti        : std_logic;
-        is_hlt        : std_logic;
-        reg_write     : std_logic;
-        mem_to_reg    : std_logic;
+        ctrl          : downstream_ctrl_t;
         valid         : std_logic;
     end record;
 
@@ -258,21 +270,7 @@ package isa_pkg is
         en_n          : std_logic;
         en_c_eff      : std_logic;
         branch_type   : branch_type_t;
-        is_mem_read   : std_logic;
-        is_mem_write  : std_logic;
-        io_read       : std_logic;
-        io_write      : std_logic;
-        mem_addr_sel  : std_logic;
-        mem_wdata_sel : std_logic;
-        sp_we         : std_logic;
-        sp_addr_sel   : std_logic;
-        sp_update_sel : sp_update_t;
-        is_int        : std_logic;
-        is_ret_rti    : std_logic;
-        is_rti        : std_logic;
-        is_hlt        : std_logic;
-        reg_write     : std_logic;
-        mem_to_reg    : std_logic;
+        ctrl          : downstream_ctrl_t;
         valid         : std_logic;
     end record;
 
@@ -283,21 +281,7 @@ package isa_pkg is
         seq_pc        : addr_t;
         int_idx       : std_logic;
         rd            : reg_id_t;
-        is_mem_read   : std_logic;
-        is_mem_write  : std_logic;
-        io_read       : std_logic;
-        io_write      : std_logic;
-        mem_addr_sel  : std_logic;
-        mem_wdata_sel : std_logic;
-        sp_we         : std_logic;
-        sp_addr_sel   : std_logic;
-        sp_update_sel : sp_update_t;
-        is_int        : std_logic;
-        is_ret_rti    : std_logic;
-        is_rti        : std_logic;
-        is_hlt        : std_logic;
-        reg_write     : std_logic;
-        mem_to_reg    : std_logic;
+        ctrl          : downstream_ctrl_t;
         valid         : std_logic;
     end record;
 
@@ -348,22 +332,7 @@ package isa_pkg is
 	is_swap => '0', 
 	swap_phase => '0',
         branch_type => BR_NONE,
-        is_mem_read => '0', 
-	is_mem_write => '0',
-        io_read => '0', 
-	io_write => '0',
-        mem_addr_sel => MEM_ADDR_LS, 
-	mem_wdata_sel => MEM_WDATA_ST,
-        sp_we => '0', 
-	sp_addr_sel => SP_ADDR_SP, 
-	sp_update_sel => SP_UPD_HOLD,
-        is_int => '0', 
-	is_ret_rti => '0', 
-	is_rti => '0', 
-	is_hlt => '0',
-        reg_write => '0', 
-	mem_to_reg => WB_SELECT_ALU, 
-	valid => '0');
+        ctrl => CTRL_IDLE, valid => '0');
 
     constant MEM_WB_BUBBLE : mem_wb_t := (
         data => (others => '0'), rd => "000", reg_write => '0',
@@ -375,20 +344,12 @@ package isa_pkg is
         pc => (others => '0'), seq_pc => (others => '0'), pred_pc => (others => '0'),
         pred_taken => '0', pred_valid => '0', alu_flags => (others => '0'), int_idx => '0',
         rd => "000", en_z => '0', en_n => '0', en_c_eff => '0', branch_type => BR_NONE,
-        is_mem_read => '0', is_mem_write => '0', io_read => '0', io_write => '0',
-        mem_addr_sel => MEM_ADDR_LS, mem_wdata_sel => MEM_WDATA_ST, sp_we => '0',
-        sp_addr_sel => SP_ADDR_SP, sp_update_sel => SP_UPD_HOLD, is_int => '0',
-        is_ret_rti => '0', is_rti => '0', is_hlt => '0', reg_write => '0',
-        mem_to_reg => WB_SELECT_ALU, valid => '0');
+        ctrl => CTRL_IDLE, valid => '0');
 
     constant EX2_MEM_BUBBLE : ex2_mem_t := (
         ls_addr => (others => '0'), payload => (others => '0'),
         seq_pc => (others => '0'), int_idx => '0', rd => "000",
-        is_mem_read => '0', is_mem_write => '0', io_read => '0', io_write => '0',
-        mem_addr_sel => MEM_ADDR_LS, mem_wdata_sel => MEM_WDATA_ST, sp_we => '0',
-        sp_addr_sel => SP_ADDR_SP, sp_update_sel => SP_UPD_HOLD, is_int => '0',
-        is_ret_rti => '0', is_rti => '0', is_hlt => '0', reg_write => '0',
-        mem_to_reg => WB_SELECT_ALU, valid => '0');
+        ctrl => CTRL_IDLE, valid => '0');
 
     ----------------------------------------------------------------
     -- 15. HELPER FUNCTIONS
