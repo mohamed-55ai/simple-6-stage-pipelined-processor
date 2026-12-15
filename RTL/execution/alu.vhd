@@ -17,6 +17,14 @@ entity alu is
 end entity alu;
 
 architecture rtl of alu is
+  function reverse_bits(value : word_t) return word_t is
+    variable reversed : word_t;
+  begin
+    for i in value'range loop
+      reversed(i) := value(value'high - i);
+    end loop;
+    return reversed;
+  end function;
 begin
   process (operand_a, operand_b, operation)
     variable a_u       : unsigned(31 downto 0);
@@ -26,8 +34,8 @@ begin
     variable wide_sum  : unsigned(32 downto 0);
     variable r         : std_logic_vector(31 downto 0);
     variable c         : std_logic;
-    variable count_u   : unsigned(31 downto 0);
-    variable count_n   : natural;
+    variable shift_input : word_t;
+    variable shifted     : unsigned(32 downto 0);
   begin
     a_u := unsigned(operand_a);
     b_u := unsigned(operand_b);
@@ -53,31 +61,16 @@ begin
         c := wide_sum(32);
         if operation = ALU_SUB then c := not c; end if; -- C denotes borrow
       when ALU_AND => r := operand_a and operand_b;           -- AND
-      when ALU_SHL =>                                         -- logical SHL
-        count_u := unsigned(operand_b);
-        if count_u = to_unsigned(0, 32) then
-          r := operand_a;
-        elsif count_u < to_unsigned(32, 32) then
-          count_n := to_integer(count_u(4 downto 0));
-          r := std_logic_vector(shift_left(a_u, count_n));
-          c := operand_a(32 - count_n);
-        elsif count_u = to_unsigned(32, 32) then
-          r := (others => '0'); c := operand_a(0);
-        else
-          r := (others => '0'); c := '0';
-        end if;
-      when ALU_SHR =>                                         -- logical SHR
-        count_u := unsigned(operand_b);
-        if count_u = to_unsigned(0, 32) then
-          r := operand_a;
-        elsif count_u < to_unsigned(32, 32) then
-          count_n := to_integer(count_u(4 downto 0));
-          r := std_logic_vector(shift_right(a_u, count_n));
-          c := operand_a(count_n - 1);
-        elsif count_u = to_unsigned(32, 32) then
-          r := (others => '0'); c := operand_a(31);
-        else
-          r := (others => '0'); c := '0';
+      when ALU_SHL | ALU_SHR =>
+        -- Shift the extra low zero along with the word. Bit 0 catches
+        -- the last bit shifted out, including for a count of exactly 32.
+        if b_u <= 32 then
+          shift_input := operand_a;
+          if operation = ALU_SHL then shift_input := reverse_bits(operand_a); end if;
+          shifted := shift_right(unsigned(shift_input & '0'), to_integer(b_u(5 downto 0)));
+          r := std_logic_vector(shifted(32 downto 1));
+          if operation = ALU_SHL then r := reverse_bits(r); end if;
+          c := shifted(0);
         end if;
       when ALU_SETC =>                                         -- SETC
         r := operand_a; c := '1';

@@ -43,20 +43,34 @@ def metrics(folder):
                 setup=slack("Setup"), hold=slack("Hold"))
 
 
+def label(value):
+    if not re.fullmatch(r"[a-z0-9_-]+", value):
+        raise argparse.ArgumentTypeError("Use lowercase letters, digits, underscores or hyphens")
+    return value
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("label", type=lambda x: re.fullmatch(r"[a-z0-9_-]+", x)[0])
+    parser.add_argument("label", type=label)
     parser.add_argument("--jobs", type=int, default=1)
     args = parser.parse_args()
     folder = ROOT / "build/area" / args.label
+    snapshot(ROOT, folder)
+    measure(folder, args.jobs)
+
+
+def snapshot(source, folder):
     folder.mkdir(parents=True)
     for name in ("RTL", "tb", "programs", "sim", "assembler", "verification", "quartus"):
-        shutil.copytree(ROOT / name, folder / name,
+        shutil.copytree(source / name, folder / name,
                         ignore=shutil.ignore_patterns("db", "incremental_db", "__pycache__",
                                                       "*.qws", "*.qdf", "*.wlf", "c5_pin_model_dump.txt"))
+
+
+def measure(folder, jobs):
     qsf = folder / "quartus/processor.qsf"
     with qsf.open("a") as f:
-        f.write(f"\nset_global_assignment -name NUM_PARALLEL_PROCESSORS {args.jobs}\n")
+        f.write(f"\nset_global_assignment -name NUM_PARALLEL_PROCESSORS {jobs}\n")
     sources = sorted((folder / "RTL").rglob("*.vhd")) + [qsf, folder / "quartus/processor.sdc",
                                                          folder / "programs/integration.mif"]
     files = {p.relative_to(folder).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sources}
@@ -76,6 +90,7 @@ def main():
     (folder / "result.json").write_text(json.dumps(result, indent=2))
     if min(result["setup"], result["hold"]) < 0 or result["bits"] != 131072 or result["blocks"] != 16:
         raise SystemExit("Timing or memory check failed")
+    return result
 
 
 if __name__ == "__main__":
