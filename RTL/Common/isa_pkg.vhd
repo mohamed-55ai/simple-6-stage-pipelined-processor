@@ -305,20 +305,20 @@ package isa_pkg is
         valid         : std_logic;
     end record;
 
-    -- MEM/WB (producer: Member 4 MEM stage, consumer: Member 2 WB). 73 bits.
-    -- The one-shot "committed" state is NOT part of this record: it lives
-    -- in mem_wb_register as a separate output.
+    -- MEM selects the final word before this 40-bit boundary.
+    -- For RET/RTI the word carries the popped PC and flags.
     type mem_wb_t is record
-        ld_data    : word_t;
-        alu_result : word_t;
+        data       : word_t;
         rd         : reg_id_t;
         reg_write  : std_logic;
-        mem_to_reg : std_logic;
         is_ret_rti : std_logic;
         is_rti     : std_logic;
         is_hlt     : std_logic;
         valid      : std_logic;
     end record;
+
+    function select_wb_data(alu_value, load_value : word_t;
+                            mem_to_reg, is_return : std_logic) return word_t;
 
     constant IF_ID_BUBBLE : if_id_t := (
         w1 => (others => '0'), 
@@ -370,15 +370,8 @@ package isa_pkg is
 	valid => '0');
 
     constant MEM_WB_BUBBLE : mem_wb_t := (
-        ld_data => (others => '0'), 
-	alu_result => (others => '0'),
-        rd => "000", 
-	reg_write => '0', 
-	mem_to_reg => WB_SELECT_ALU,
-        is_ret_rti => '0', 
-	is_rti => '0', 
-	is_hlt => '0', 
-	valid => '0');
+        data => (others => '0'), rd => "000", reg_write => '0',
+        is_ret_rti => '0', is_rti => '0', is_hlt => '0', valid => '0');
 
     constant EX1_EX2_BUBBLE : ex1_ex2_t := (
         alu_result => (others => '0'), input_data => (others => '0'),
@@ -425,6 +418,15 @@ end package isa_pkg;
 
 
 package body isa_pkg is
+    function select_wb_data(alu_value, load_value : word_t;
+                            mem_to_reg, is_return : std_logic) return word_t is
+    begin
+        if mem_to_reg = WB_SELECT_MEM or is_return = '1' then
+            return load_value;
+        end if;
+        return alu_value;
+    end function;
+
 
     function get_opcode(instruction : word_t) return opcode_t is
         variable field : opcode_t;

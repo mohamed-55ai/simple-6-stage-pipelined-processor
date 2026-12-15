@@ -38,7 +38,7 @@ architecture structural of processor_core is
   signal id_serial, dx_serial, xx_serial, xm_serial, issue, consume, id_hlt, phase : std_logic;
   signal use_a, use_b, rf_we, wb_forward, operands_ready, ex1_fire, ex2_fire, taken : std_logic;
   signal src_a, src_b, wb_rd : reg_id_t;
-  signal wb_data, mem_forward : word_t;
+  signal wb_data, mem_data : word_t;
   signal ccr_value, restored : ccr_t;
   signal xx_ready, fd_busy, irq_fence : std_logic;
 begin
@@ -124,7 +124,7 @@ begin
 
   ex1_fire <= dx.valid and load_xx and not flush_dx and not reset;
   xx_ready <= not (xx.is_mem_read or xx.io_read);
-  mem_forward <= mw_next.ld_data when xm.mem_to_reg = WB_SELECT_MEM else xm.alu_result;
+  mw_next.data <= select_wb_data(xm.alu_result, mem_data, xm.mem_to_reg, xm.is_ret_rti);
   sample_input : entity work.input_interface port map (
     clk, reset, dx.valid, dx.io_read, flush_dx, load_xx, in_port, xx_next.input_data);
   execute1 : entity work.ex1_stage port map (
@@ -135,7 +135,7 @@ begin
     ex1_valid => xx.valid, ex1_regwrite => xx.reg_write, ex1_rd => xx.rd,
     ex1_ready => xx_ready, ex1_data => xx.alu_result,
     ex2_valid => xm.valid, ex2_regwrite => xm.reg_write, ex2_rd => xm.rd,
-    ex2_ready => mem_done, ex2_data => mem_forward,
+    ex2_ready => mem_done, ex2_data => mw_next.data,
     wb_valid => wb_forward, wb_regwrite => mw.reg_write, wb_rd => wb_rd,
     wb_ready => '1', wb_data => wb_data, alu_op => dx.alu_op, alu_src2_imm => dx.alu_src2,
     en_c => dx.en_c, is_shift => dx.is_shift, w2 => dx.w2, fwd_a => open, fwd_b => open,
@@ -242,9 +242,9 @@ begin
     int_recovery_valid => mem_redirect, int_recovery_pc => mem_pc,
     sw_int_consume => int_consume, sp_value => sp, out_port => out_port,
     mem_data_stall => mem_hold, mem_stall => open, mem_done => mem_done, mem_load_data => open,
-    ld_data => mw_next.ld_data, rti_pc => open, rti_ccr => open,
-    wb_alu_result => mw_next.alu_result, wb_rd => mw_next.rd, wb_regwrite => mw_next.reg_write,
-    wb_memtoreg => mw_next.mem_to_reg, wb_is_ret_rti => mw_next.is_ret_rti,
+    ld_data => mem_data, rti_pc => open, rti_ccr => open,
+    wb_alu_result => open, wb_rd => mw_next.rd, wb_regwrite => mw_next.reg_write,
+    wb_memtoreg => open, wb_is_ret_rti => mw_next.is_ret_rti,
     wb_is_rti => mw_next.is_rti, wb_is_hlt => mw_next.is_hlt, wb_valid => mw_next.valid);
 
   write_back : entity work.wb_stage port map (

@@ -27,8 +27,7 @@ architecture rtl of writeback is
 begin
     commit <= mem_wb.valid and (not committed) and (not reset) and (not kill_wb);
 
-    wb_data <= mem_wb.ld_data when mem_wb.mem_to_reg = WB_SELECT_MEM
-               else mem_wb.alu_result;
+    wb_data <= mem_wb.data;
     wb_rd        <= mem_wb.rd;
     wb_commit    <= commit;
     rf_we        <= commit and mem_wb.reg_write;
@@ -37,6 +36,6 @@ begin
     ret_event <= commit and mem_wb.is_ret_rti;
     rti_event <= commit and mem_wb.is_rti;
     hlt_event <= commit and mem_wb.is_hlt;
-    ret_pc    <= mem_wb.ld_data(ADDR_WIDTH-1 downto 0);
-    rti_flags <= mem_wb.ld_data(ADDR_WIDTH+CCR_WIDTH-1 downto ADDR_WIDTH);
+    ret_pc    <= mem_wb.data(ADDR_WIDTH-1 downto 0);
+    rti_flags <= mem_wb.data(ADDR_WIDTH+CCR_WIDTH-1 downto ADDR_WIDTH);
 end architecture rtl;

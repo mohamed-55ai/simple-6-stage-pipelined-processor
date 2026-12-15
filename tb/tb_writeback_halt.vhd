@@ -41,9 +41,9 @@ architecture sim of tb_writeback_halt is
     function rec(alu, ld : word_t; rd : natural; rw, m2r, rr, rti, hlt, v : std_logic)
         return mem_wb_t is
     begin
-        return (ld_data => ld, alu_result => alu,
+        return (data => select_wb_data(alu, ld, m2r, rr),
                 rd => std_logic_vector(to_unsigned(rd, 3)),
-                reg_write => rw, mem_to_reg => m2r, is_ret_rti => rr,
+                reg_write => rw, is_ret_rti => rr,
                 is_rti => rti, is_hlt => hlt, valid => v);
     end function;
 begin
@@ -157,7 +157,7 @@ begin
         ----------------------------------------------------------------
         -- RET / RTI / HLT one-shot events (V37, V49 local part)
         ----------------------------------------------------------------
-        run_occupant(rec(Z32, x"00000ABC", 0, '0', '1', '1', '0', '0', '1'), 4);
+        run_occupant(rec(Z32, x"00000ABC", 0, '0', '0', '1', '0', '0', '1'), 4);
         chk(n_ret = 1 and n_rti = 0, "RET fires once while held (n=" & integer'image(n_ret) & ")");
         run_occupant(rec(Z32, x"0000A123", 0, '0', '1', '1', '1', '0', '1'), 0);
         chk(ret_ev = '1' and rti_ev = '1' and ret_pc = x"123" and rti_flags = "1010",
