@@ -42,7 +42,7 @@ begin
     variable v : ex1_ex2_t;
   begin
     v := EX1_EX2_BUBBLE;
-    v.input_data := input_data;
+    v.payload := input_data;
     v.io_read := ex1_io_read;
     v.valid := ex1_valid;
     ex1_d <= v;
@@ -60,7 +60,7 @@ begin
     variable v : ex2_mem_t;
   begin
     v := EX2_MEM_BUBBLE;
-    v.input_data := ex1_q.input_data;
+    v.payload := ex1_q.payload;
     v.io_read := ex1_q.io_read;
     v.valid := ex1_q.valid;
     ex2_d <= v;
@@ -83,7 +83,7 @@ begin
       io_write => '0', mem_addr_sel => '0', mem_wdata_sel => '0',
       sp_we => '0', sp_addr_sel => '0', sp_update_sel => "00",
       is_int => '0', is_ret_rti => '0', is_rti => '0', is_hlt => '0',
-      regwrite => '1', memtoreg => '1', ex2_mem_input_data => ex2_q.input_data,
+      regwrite => '1', memtoreg => '1', ex2_mem_input_data => ex2_q.payload,
       current_ccr => "0000", intr => '0', final_halted => '1',
       data_read_accepted => data_read_accepted, write_accepted => '0',
       resp_valid => resp_valid, resp_owner => resp_owner,
@@ -135,7 +135,7 @@ begin
     wait until clk = '1'; wait for 1 ns;
     ex1_load <= '0'; ex1_valid <= '0'; ex1_io_read <= '0'; ex1_advance <= '0';
     assert ex1_q.valid = '1' and ex1_q.io_read = '1' and
-           ex1_q.input_data = C_IN_SAMPLE
+           ex1_q.payload = C_IN_SAMPLE
       report "EX1/EX2 record did not carry the captured IN value and control" severity failure;
 
     -- Transfer the same instruction payload through the EX2/MEM register.
@@ -143,7 +143,7 @@ begin
     wait until clk = '1'; wait for 1 ns;
     ex2_load <= '0';
     assert ex2_q.valid = '1' and ex2_q.io_read = '1' and
-           ex2_q.input_data = C_IN_SAMPLE
+           ex2_q.payload = C_IN_SAMPLE
       report "EX2/MEM record did not preserve the EX1 IN sample" severity failure;
 
     -- Ask the real MEM wrapper to accept a different RAM value for this

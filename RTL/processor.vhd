@@ -40,6 +40,7 @@ architecture structural of processor_core is
   signal src_a, src_b, wb_rd : reg_id_t;
   signal wb_data, mem_data : word_t;
   signal ccr_value, restored : ccr_t;
+  signal alu_result, input_sample, store_value : word_t;
   signal xx_ready, fd_busy, irq_fence : std_logic;
 begin
   flags <= ccr_value;
@@ -124,22 +125,22 @@ begin
 
   ex1_fire <= dx.valid and load_xx and not flush_dx and not reset;
   xx_ready <= not (xx.is_mem_read or xx.io_read);
-  mw_next.data <= select_wb_data(xm.alu_result, mem_data, xm.mem_to_reg, xm.is_ret_rti);
+  mw_next.data <= select_wb_data(xm.payload, mem_data, xm.mem_to_reg, xm.is_ret_rti);
   sample_input : entity work.input_interface port map (
-    clk, reset, dx.valid, dx.io_read, flush_dx, load_xx, in_port, xx_next.input_data);
+    clk, reset, dx.valid, dx.io_read, flush_dx, load_xx, in_port, input_sample);
   execute1 : entity work.ex1_stage port map (
     clk => clk, rst => reset, is_swap => dx.is_swap, swap_phase => dx.swap_phase,
     temp_capture => ex1_fire, temp_phase1_fire => ex1_fire, older_kill => flush_dx,
     src_a_id => dx.rsrc1, src_b_id => dx.rsrc2, use_a => dx.use_a, use_b => dx.use_b,
     rf_a => dx.read_data1, rf_b => dx.read_data2,
     ex1_valid => xx.valid, ex1_regwrite => xx.reg_write, ex1_rd => xx.rd,
-    ex1_ready => xx_ready, ex1_data => xx.alu_result,
+    ex1_ready => xx_ready, ex1_data => xx.payload,
     ex2_valid => xm.valid, ex2_regwrite => xm.reg_write, ex2_rd => xm.rd,
     ex2_ready => mem_done, ex2_data => mw_next.data,
     wb_valid => wb_forward, wb_regwrite => mw.reg_write, wb_rd => wb_rd,
     wb_ready => '1', wb_data => wb_data, alu_op => dx.alu_op, alu_src2_imm => dx.alu_src2,
     en_c => dx.en_c, is_shift => dx.is_shift, w2 => dx.w2, fwd_a => open, fwd_b => open,
-    base => xx_next.base, store_data => xx_next.st_data, alu_result => xx_next.alu_result,
+    base => xx_next.base, store_data => store_value, alu_result => alu_result,
     alu_flags => xx_next.alu_flags, en_c_eff => xx_next.en_c_eff, operands_ready => operands_ready);
 
   -- synthesis translate_off
@@ -151,6 +152,11 @@ begin
     end if;
   end process;
   -- synthesis translate_on
+  -- CALL uses seq_pc separately. No writing instruction needs both
+  -- the ALU result and the forwarded store or output word.
+  xx_next.payload <= input_sample when dx.io_read = '1' else
+                     store_value when dx.io_write = '1' or dx.is_mem_write = '1' else
+                     alu_result;
   xx_next.valid <= ex1_fire;
   xx_next.rd <= dx.rdst;
   xx_next.w2 <= dx.w2(11 downto 0);
@@ -189,9 +195,7 @@ begin
     clk, reset, ex2_fire, flush_xx, xx.alu_flags, xx.en_z, xx.en_n, xx.en_c_eff,
     xx.branch_type, taken, rti, restored, ccr_value);
   xm_next.valid <= ex2_fire;
-  xm_next.alu_result <= xx.alu_result;
-  xm_next.input_data <= xx.input_data;
-  xm_next.st_data <= xx.st_data;
+  xm_next.payload <= xx.payload;
   xm_next.rd <= xx.rd;
   xm_next.int_idx <= xx.int_idx;
   xm_next.is_mem_read <= xx.is_mem_read;
@@ -217,14 +221,14 @@ begin
   empty <= running and not (fd.valid or dx.valid or xx.valid or xm.valid or mw.valid);
   memory_stage : entity work.mem_stage port map (
     clk => clk, reset => reset, mem_valid => xm.valid, mem_advance => load_xm,
-    older_kill => returning, l_s_addr => xm.ls_addr, alu_result => xm.alu_result,
-    st_data => xm.st_data, seq_pc => xm.seq_pc, int_idx => xm.int_idx, rd => xm.rd,
+    older_kill => returning, l_s_addr => xm.ls_addr, alu_result => xm.payload,
+    st_data => xm.payload, seq_pc => xm.seq_pc, int_idx => xm.int_idx, rd => xm.rd,
     is_mem_read => xm.is_mem_read, is_mem_write => xm.is_mem_write,
     io_read => xm.io_read, io_write => xm.io_write, mem_addr_sel => xm.mem_addr_sel,
     mem_wdata_sel => xm.mem_wdata_sel, sp_we => xm.sp_we, sp_addr_sel => xm.sp_addr_sel,
     sp_update_sel => xm.sp_update_sel, is_int => xm.is_int, is_ret_rti => xm.is_ret_rti,
     is_rti => xm.is_rti, is_hlt => xm.is_hlt, regwrite => xm.reg_write,
-    memtoreg => xm.mem_to_reg, ex2_mem_input_data => xm.input_data,
+    memtoreg => xm.mem_to_reg, ex2_mem_input_data => xm.payload,
     current_ccr => ccr_value, intr => intr, final_halted => final_halt,
     data_read_accepted => data_rd_ok, write_accepted => data_wr_ok,
     resp_valid => mem_response, resp_owner => owner_code,
