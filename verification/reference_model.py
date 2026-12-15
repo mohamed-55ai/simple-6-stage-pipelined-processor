@@ -123,7 +123,7 @@ class Machine:
             self._write_reg(f1, self.inputs[self.input_index])
             self.input_index += 1
         elif name == "OUT":
-            self.out = a
+            self.out = b
         elif name == "NOT":
             result = (~a) & MASK32; self._write_reg(f1, result); self._flags(result)
         elif name == "INC":
@@ -151,8 +151,8 @@ class Machine:
         elif name == "LDD":
             address = (b + w2) & MASK12; self._write_reg(f1, self.memory[address])
         elif name == "STD":
-            address = (b + w2) & MASK12; self.memory[address] = a & MASK32
-            self.writes.append((address, a & MASK32))
+            address = (b + w2) & MASK12; self.memory[address] = c & MASK32
+            self.writes.append((address, c & MASK32))
         elif name == "JZ":
             taken = (self.ccr & 1) != 0
             if taken: next_pc = w2 & MASK12; self.ccr &= ~1
@@ -169,7 +169,7 @@ class Machine:
             self.sp = (self.sp - 1) & MASK12; next_pc = w2 & MASK12
         elif name in ("PUSH", "POP", "RET"):
             if name == "PUSH":
-                self.memory[self.sp] = a; self.writes.append((self.sp, a & MASK32))
+                self.memory[self.sp] = b; self.writes.append((self.sp, b & MASK32))
                 self.sp = (self.sp - 1) & MASK12
             else:
                 address = (self.sp + 1) & MASK12

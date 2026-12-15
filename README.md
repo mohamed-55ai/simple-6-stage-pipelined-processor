@@ -4,7 +4,7 @@ CMPS 301, Cairo University, Fall 2026. Team project to implement a 32-bit, six-s
 
 ## Project status
 
-Repository setup and architecture planning. Processor implementation and validation have not started.
+Member 2, Member 3, and Member 4 RTL is being integrated under `RTL/`. The shared package and execution/MEM boundary work are in progress; the processor top and Member 1 Fetch/memory transport are not present yet, so a full processor build is not available.
 
 ## Requirements
 
@@ -21,7 +21,8 @@ The authoritative specification is [Architecture_Project_F26.pdf](Architecture_P
 
 | Path | Purpose |
 | --- | --- |
-| `src/` | Synthesizable VHDL components and processor integration |
+| `RTL/` | Canonical synthesizable VHDL components, grouped by shared package, pipeline stage, and owner |
+| `src/` | Legacy placeholder area; new RTL belongs under `RTL/` |
 | `tb/` | VHDL testbenches |
 | `assembler/` | Assembly to machine-code conversion |
 | `programs/` | Assembly tests and required memory initialization files |

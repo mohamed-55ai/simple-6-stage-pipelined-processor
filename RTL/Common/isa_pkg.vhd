@@ -241,11 +241,12 @@ package isa_pkg is
         valid         : std_logic;
     end record;
 
-    -- EX1/EX2 retains the report's 155-bit inventory; derive is_uncond from
+    -- EX1/EX2 is 187 bits including Member 4's Option B IN payload; derive is_uncond from
     -- pred_valid and branch_type at branch resolution.
     type ex1_ex2_t is record
         alu_result    : word_t;
-        w2            : addr_t;      -- truncated to 12 only after EX1
+        input_data    : word_t;      -- Option B IN sample captured in EX1
+        w2            : addr_t;      -- low 12 bits retained for EX2 target path
         base          : addr_t;
         st_data       : word_t;
         pc            : addr_t;
@@ -278,10 +279,11 @@ package isa_pkg is
         valid         : std_logic;
     end record;
 
-    -- EX2/MEM (Member 3 implements the register; consumer Member 4)
+    -- EX2/MEM is 141 bits including Member 4's carried Option B IN payload.
     type ex2_mem_t is record
         ls_addr       : addr_t;
         alu_result    : word_t;
+        input_data    : word_t;      -- Option B IN sample forwarded to MEM
         st_data       : word_t;
         seq_pc        : addr_t;
         int_idx       : std_logic;
@@ -377,6 +379,27 @@ package isa_pkg is
 	is_rti => '0', 
 	is_hlt => '0', 
 	valid => '0');
+
+    constant EX1_EX2_BUBBLE : ex1_ex2_t := (
+        alu_result => (others => '0'), input_data => (others => '0'),
+        w2 => (others => '0'), base => (others => '0'), st_data => (others => '0'),
+        pc => (others => '0'), seq_pc => (others => '0'), pred_pc => (others => '0'),
+        pred_taken => '0', pred_valid => '0', alu_flags => (others => '0'), int_idx => '0',
+        rd => "000", en_z => '0', en_n => '0', en_c_eff => '0', branch_type => BR_NONE,
+        is_mem_read => '0', is_mem_write => '0', io_read => '0', io_write => '0',
+        mem_addr_sel => MEM_ADDR_LS, mem_wdata_sel => MEM_WDATA_ST, sp_we => '0',
+        sp_addr_sel => SP_ADDR_SP, sp_update_sel => SP_UPD_HOLD, is_int => '0',
+        is_ret_rti => '0', is_rti => '0', is_hlt => '0', reg_write => '0',
+        mem_to_reg => WB_SELECT_ALU, valid => '0');
+
+    constant EX2_MEM_BUBBLE : ex2_mem_t := (
+        ls_addr => (others => '0'), alu_result => (others => '0'), input_data => (others => '0'),
+        st_data => (others => '0'), seq_pc => (others => '0'), int_idx => '0', rd => "000",
+        is_mem_read => '0', is_mem_write => '0', io_read => '0', io_write => '0',
+        mem_addr_sel => MEM_ADDR_LS, mem_wdata_sel => MEM_WDATA_ST, sp_we => '0',
+        sp_addr_sel => SP_ADDR_SP, sp_update_sel => SP_UPD_HOLD, is_int => '0',
+        is_ret_rti => '0', is_rti => '0', is_hlt => '0', reg_write => '0',
+        mem_to_reg => WB_SELECT_ALU, valid => '0');
 
     ----------------------------------------------------------------
     -- 15. HELPER FUNCTIONS
