@@ -23,8 +23,8 @@ set tb_files [list \
     tb/tb_member4_opt_b.vhd \
     tb/tb_in_ex1_to_mem.vhd \
     tb/tb_member2_3_4_regression.vhd]
-vcom -2008 -work $lib {*}$tb_files tb/tb_ram_tracker.vhd tb/tb_fetch.vhd tb/tb_processor.vhd tb/tb_logic_program.vhd
-foreach bench {tb_ram_tracker tb_fetch tb_member2_3_4_regression tb_processor tb_logic_program} {
+vcom -2008 -work $lib {*}$tb_files tb/tb_ram_tracker.vhd tb/tb_fetch.vhd tb/tb_processor.vhd tb/tb_logic_program.vhd tb/tb_alu_equivalence.vhd
+foreach bench {tb_ram_tracker tb_fetch tb_member2_3_4_regression tb_processor tb_logic_program tb_alu_equivalence} {
     vsim -wlf build/regression/$bench.wlf -lib $lib $bench
     if {$bench eq "tb_member2_3_4_regression"} {run 10 us} else {run -all}
     quit -sim
