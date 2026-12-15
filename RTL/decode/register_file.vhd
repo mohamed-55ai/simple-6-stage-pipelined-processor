@@ -25,16 +25,19 @@ end entity register_file;
 architecture rtl of register_file is
     signal r : reg_array_t := (others => (others => '0'));
 begin
-    process (clk)
-    begin
-        if rising_edge(clk) then
-            if reset = '1' then
-                r <= (others => (others => '0'));
-            elsif we = '1' then
-                r(to_integer(unsigned(waddr))) <= wdata;
+    -- Each register has a one-hot write enable and shares the WB data bus.
+    bank : for i in r'range generate
+        process (clk)
+        begin
+            if rising_edge(clk) then
+                if reset = '1' then
+                    r(i) <= (others => '0');
+                elsif we = '1' and waddr = std_logic_vector(to_unsigned(i, REG_ID_WIDTH)) then
+                    r(i) <= wdata;
+                end if;
             end if;
-        end if;
-    end process;
+        end process;
+    end generate;
 
     -- write-through bypass: a write at this edge is visible to ID now
     rdata_a <= wdata when (we = '1' and waddr = raddr_a)
