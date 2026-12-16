@@ -11,7 +11,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 MARKERS = (
     "PASS tb_ram_tracker", "PASS tb_fetch", "tb_ex2_branch completed",
-    "tb_predictor completed", "tb_alu_forward completed", "PASS: EX1 IN sample",
+    "tb_predictor completed", "tb_alu_forward completed", "PASS forwarding 110592 cases", "PASS: EX1 IN sample",
     "TB_DECODE_RF: ALL CHECKS PASSED", "TB_WRITEBACK_HALT: ALL CHECKS PASSED",
     "PASS: Option B Member 4", "PASS tb_processor:", "PASS tb_logic_program",
     "PASS tb_alu_equivalence", "PASS tb_register_file 2048",
