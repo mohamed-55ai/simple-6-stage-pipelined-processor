@@ -273,9 +273,8 @@ package isa_pkg is
 
     -- EX2/MEM preserves the selected data word through stalls.
     type ex2_mem_t is record
-        ls_addr       : addr_t;
+        address       : addr_t;  -- Return PC for CALL/INT, effective address for LDD/STD
         payload       : word_t;      -- ALU result, IN sample or forwarded store value
-        seq_pc        : addr_t;
         int_idx       : std_logic;
         rd            : reg_id_t;
         ctrl          : downstream_ctrl_t;
@@ -342,8 +341,8 @@ package isa_pkg is
         ctrl => CTRL_IDLE, valid => '0');
 
     constant EX2_MEM_BUBBLE : ex2_mem_t := (
-        ls_addr => (others => '0'), payload => (others => '0'),
-        seq_pc => (others => '0'), int_idx => '0', rd => "000",
+        address => (others => '0'), payload => (others => '0'),
+        int_idx => '0', rd => "000",
         ctrl => CTRL_IDLE, valid => '0');
 
     ----------------------------------------------------------------
