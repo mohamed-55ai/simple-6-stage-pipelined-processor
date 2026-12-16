@@ -93,6 +93,7 @@ architecture structural of ex1_stage is
   signal ready_a_i, ready_b_i : std_logic;
   signal fwd_a_i, fwd_b_i : std_logic_vector(31 downto 0);
   signal phase1_use_i : std_logic;
+  signal alu_b_sel : std_logic_vector(2 downto 0);
   signal alu_b_i : std_logic_vector(31 downto 0);
   signal alu_a_i : std_logic_vector(31 downto 0);
   signal temp_i : std_logic_vector(31 downto 0);
@@ -118,7 +119,14 @@ begin
               temp_phase1_fire, older_kill, fwd_a_i, temp_i, temp_valid_i);
   alu_a_i <= temp_i when is_swap = '1' and swap_phase = '1' and temp_valid_i = '1'
              else fwd_a_i;
-  alu_b_i <= w2 when alu_src2_imm = '1' else fwd_b_i;
+  -- Select the ALU input directly. Store data still uses forwarded B.
+  alu_b_sel <= alu_src2_imm & select_b_i;
+  with alu_b_sel select alu_b_i <=
+    rf_b     when "000",
+    ex1_data when "001",
+    ex2_data when "010",
+    wb_data  when "011",
+    w2       when others;
   arithmetic : entity work.alu port map (alu_a_i, alu_b_i, alu_fn_i,
                                          alu_result, z_i, n_i, c_i);
   base <= fwd_a_i(11 downto 0);

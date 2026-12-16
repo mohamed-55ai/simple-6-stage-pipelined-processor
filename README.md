@@ -4,7 +4,7 @@ CMPS 301, Cairo University, Fall 2026. Team project to implement a 32-bit, six-s
 
 ## Project status
 
-The latest static build uses 748 ALMs, 750 registers, 3 DSP blocks and 16 M10Ks. See the [opcode and decoder trials](docs/OPCODE_RESULTS.md), [interrupt and fetch comparison](docs/IRQ_FETCH_RESULTS.md), [ALU and forwarding comparison](docs/ALU_FORWARDING.md), [MLAB and DSP results](docs/MLAB_DSP_RESULTS.md) and [pipeline address trials](docs/PIPELINE_AREA.md).
+The latest static build uses 733 ALMs, 750 registers, 3 DSP blocks and 16 M10Ks. See the [shift and forwarding results](docs/SHIFT_MUX_RESULTS.md), [opcode and decoder trials](docs/OPCODE_RESULTS.md), [interrupt and fetch comparison](docs/IRQ_FETCH_RESULTS.md), [ALU and forwarding comparison](docs/ALU_FORWARDING.md), [MLAB and DSP results](docs/MLAB_DSP_RESULTS.md) and [pipeline address trials](docs/PIPELINE_AREA.md).
 
 See the [area and timing comparison](docs/AREA_RESULTS.md) for the optimization trials and their verification results. To repeat the full regression and Quartus build in a fresh directory, run `python verification/measure_area.py trial_name`. Add `--jobs 0` for project defaults. Choose a new name for each run.
 
