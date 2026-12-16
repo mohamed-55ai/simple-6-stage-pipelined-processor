@@ -89,10 +89,6 @@ begin
         Is_Reserved      <= '0';
 
         if valid = '1' then
-            if not is_legal_opcode(opcode) then
-                Is_Reserved <= '1';
-            end if;
-
             case opcode is
                 when OP_NOP => null;
 
@@ -230,9 +226,8 @@ begin
                     B_Select     <= B_SEL_F3;
                     Is_MEM_Write <= '1';
 
-                when OP_JZ  => Branch_Type <= BR_JZ;
-                when OP_JN  => Branch_Type <= BR_JN;
-                when OP_JC  => Branch_Type <= BR_JC;
+                when OP_JZ | OP_JN | OP_JC =>
+                    Branch_Type <= branch_type_of(opcode);
                 when OP_JMP => Is_Uncond   <= '1';
 
                 when OP_CALL =>
@@ -244,27 +239,17 @@ begin
                     SP_Addr_Sel   <= SP_ADDR_SP;
                     Is_MEM_Write  <= '1';
 
-                when OP_RET =>
+                when OP_RET | OP_RTI =>
                     Mem_Addr_Sel  <= MEM_ADDR_SP;
                     SP_WE         <= '1';
                     SP_Update_Sel <= SP_UPD_INC;
                     SP_Addr_Sel   <= SP_ADDR_SP_INC;
                     Is_RET_RTI    <= '1';
                     Is_MEM_Read   <= '1';
+                    if opcode = OP_RTI then Is_RTI <= '1'; end if;
 
-                when OP_INT =>                       -- controller-owned: no pipeline
-                    Is_INT <= '1';                   -- read/write/SP controls
-
-                when OP_RTI =>
-                    Mem_Addr_Sel  <= MEM_ADDR_SP;
-                    Is_RTI        <= '1';
-                    SP_WE         <= '1';
-                    SP_Update_Sel <= SP_UPD_INC;
-                    SP_Addr_Sel   <= SP_ADDR_SP_INC;
-                    Is_RET_RTI    <= '1';
-                    Is_MEM_Read   <= '1';
-
-                when others => null;                 -- reserved == NOP
+                when OP_INT => Is_INT <= '1';  -- controller owns the memory transaction
+                when others => Is_Reserved <= '1';
             end case;
         end if;
     end process decode;
