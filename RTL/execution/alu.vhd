@@ -1,9 +1,7 @@
 library ieee;
 use ieee.std_logic_1164.all;
 
--- Member 3 ALU decoder. The numeric op encodings below mirror the current
--- CONTROL_TABLE.md proposal; replace this port with isa_pkg.alu_op_t once M2
--- publishes the shared package. See the package/encoding coordination note.
+-- Illegal opcodes select NOP.
 entity alu_control is
   port (
     alu_op       : in  std_logic_vector(3 downto 0);
@@ -60,7 +58,7 @@ begin
   process (operand_a, operand_b, operation)
     variable a_u       : unsigned(31 downto 0);
     variable b_u       : unsigned(31 downto 0);
-    variable rhs       : unsigned(31 downto 0);
+    variable lhs, rhs : unsigned(31 downto 0);
     variable carry_in  : unsigned(0 downto 0);
     variable wide_sum  : unsigned(32 downto 0);
     variable r         : std_logic_vector(31 downto 0);
@@ -74,25 +72,6 @@ begin
     r := (others => '0');
     c := '0';
     case operation is
-      when ALU_PASS_A => r := operand_a;                         -- PASS_A
-      when ALU_PASS_B => r := operand_b;                         -- PASS_B
-      when ALU_NOT => r := not operand_a;                    -- NOT_A
-      when ALU_INC | ALU_ADD | ALU_SUB =>
-        -- INC = A + 0 + 1. SUB/CMP = A + not B + 1.
-        rhs := b_u;
-        carry_in := "0";
-        if operation = ALU_INC then
-          rhs := (others => '0');
-          carry_in := "1";
-        elsif operation = ALU_SUB then
-          rhs := not b_u;
-          carry_in := "1";
-        end if;
-        wide_sum := ('0' & a_u) + ('0' & rhs) + carry_in;
-        r := std_logic_vector(wide_sum(31 downto 0));
-        c := wide_sum(32);
-        if operation = ALU_SUB then c := not c; end if; -- C denotes borrow
-      when ALU_AND => r := operand_a and operand_b;           -- AND
       when ALU_SHL | ALU_SHR =>
         -- For n in 1..32, use A * 2**(n-1) or A * 2**(32-n).
         -- Adjacent product bits give carry, including n = 32.
@@ -113,9 +92,26 @@ begin
           end if;
           c := product(31);
         end if;
-      when ALU_SETC =>                                         -- SETC
-        r := operand_a; c := '1';
-      when others => null;                                  -- NOP/illegal
+      when others =>
+        -- The adder passes a logic result unchanged when RHS and carry are zero.
+        lhs := a_u;
+        rhs := (others => '0');
+        carry_in := "0";
+        case operation is
+          when ALU_PASS_A | ALU_SETC => null;
+          when ALU_PASS_B => lhs := b_u;
+          when ALU_NOT => lhs := not a_u;
+          when ALU_AND => lhs := a_u and b_u;
+          when ALU_INC => carry_in := "1";
+          when ALU_ADD => rhs := b_u;
+          when ALU_SUB => rhs := not b_u; carry_in := "1";
+          when others => lhs := (others => '0');
+        end case;
+        wide_sum := ('0' & lhs) + ('0' & rhs) + carry_in;
+        r := std_logic_vector(wide_sum(31 downto 0));
+        c := wide_sum(32);
+        if operation = ALU_SUB then c := not c; end if;
+        if operation = ALU_SETC then c := '1'; end if;
     end case;
     result <= r;
     if r = x"00000000" then flag_z <= '1'; else flag_z <= '0'; end if;
