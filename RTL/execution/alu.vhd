@@ -71,48 +71,46 @@ begin
     b_u := unsigned(operand_b);
     r := (others => '0');
     c := '0';
-    case operation is
-      when ALU_SHL | ALU_SHR =>
-        -- For n in 1..32, use A * 2**(n-1) or A * 2**(32-n).
-        -- Adjacent product bits give carry, including n = 32.
-        if b_u = 0 then
-          r := operand_a;
-        elsif b_u <= 32 then
-          -- The low five bits wrap 32 to zero. Subtracting one
-          -- gives 0..31 for SHL. Its five-bit complement is 32-n.
-          index := b_u(4 downto 0) - 1;
-          if operation = ALU_SHR then index := not index; end if;
-          factor := (others => '0');
-          factor(to_integer(index)) := '1';
-          product := a_u * factor;
-          if operation = ALU_SHL then
-            r := std_logic_vector(product(30 downto 0)) & '0';
-          else
-            r := std_logic_vector(product(63 downto 32));
-          end if;
-          c := product(31);
+    -- Zero-distance shifts use the same unchanged A path as PASS_A.
+    if (operation = ALU_SHL or operation = ALU_SHR) and b_u /= 0 then
+      -- For n in 1..32, use A * 2**(n-1) or A * 2**(32-n).
+      -- Adjacent product bits give carry, including n = 32.
+      if b_u <= 32 then
+        -- The low five bits wrap 32 to zero. Subtracting one
+        -- gives 0..31 for SHL. Its five-bit complement is 32-n.
+        index := b_u(4 downto 0) - 1;
+        if operation = ALU_SHR then index := not index; end if;
+        factor := (others => '0');
+        factor(to_integer(index)) := '1';
+        product := a_u * factor;
+        if operation = ALU_SHL then
+          r := std_logic_vector(product(30 downto 0)) & '0';
+        else
+          r := std_logic_vector(product(63 downto 32));
         end if;
-      when others =>
-        -- The adder passes a logic result unchanged when RHS and carry are zero.
-        lhs := a_u;
-        rhs := (others => '0');
-        carry_in := "0";
-        case operation is
-          when ALU_PASS_A | ALU_SETC => null;
-          when ALU_PASS_B => lhs := b_u;
-          when ALU_NOT => lhs := not a_u;
-          when ALU_AND => lhs := a_u and b_u;
-          when ALU_INC => carry_in := "1";
-          when ALU_ADD => rhs := b_u;
-          when ALU_SUB => rhs := not b_u; carry_in := "1";
-          when others => lhs := (others => '0');
-        end case;
-        wide_sum := ('0' & lhs) + ('0' & rhs) + carry_in;
-        r := std_logic_vector(wide_sum(31 downto 0));
-        c := wide_sum(32);
-        if operation = ALU_SUB then c := not c; end if;
-        if operation = ALU_SETC then c := '1'; end if;
-    end case;
+        c := product(31);
+      end if;
+    else
+      -- The adder passes a logic result unchanged when RHS and carry are zero.
+      lhs := a_u;
+      rhs := (others => '0');
+      carry_in := "0";
+      case operation is
+        when ALU_PASS_A | ALU_SETC | ALU_SHL | ALU_SHR => null;
+        when ALU_PASS_B => lhs := b_u;
+        when ALU_NOT => lhs := not a_u;
+        when ALU_AND => lhs := a_u and b_u;
+        when ALU_INC => carry_in := "1";
+        when ALU_ADD => rhs := b_u;
+        when ALU_SUB => rhs := not b_u; carry_in := "1";
+        when others => lhs := (others => '0');
+      end case;
+      wide_sum := ('0' & lhs) + ('0' & rhs) + carry_in;
+      r := std_logic_vector(wide_sum(31 downto 0));
+      c := wide_sum(32);
+      if operation = ALU_SUB then c := not c; end if;
+      if operation = ALU_SETC then c := '1'; end if;
+    end if;
     result <= r;
     if r = x"00000000" then flag_z <= '1'; else flag_z <= '0'; end if;
     flag_n <= r(31);
