@@ -192,7 +192,6 @@ package isa_pkg is
         w2         : word_t;
         pc         : addr_t;
         seq_pc     : addr_t;
-        pred_pc    : addr_t;
         pred_taken : std_logic;
         pred_valid : std_logic;
         valid      : std_logic;
@@ -228,7 +227,6 @@ package isa_pkg is
     type id_ex1_t is record
         pc            : addr_t;
         seq_pc        : addr_t;
-        pred_pc       : addr_t;
         pred_taken    : std_logic;
         pred_valid    : std_logic;
         read_data1    : word_t;
@@ -260,7 +258,6 @@ package isa_pkg is
         base          : addr_t;
         pc            : addr_t;
         seq_pc        : addr_t;
-        pred_pc       : addr_t;
         pred_taken    : std_logic;
         pred_valid    : std_logic;
         alu_flags     : std_logic_vector(2 downto 0);  -- {C,N,Z}
@@ -305,7 +302,6 @@ package isa_pkg is
 	w2 => (others => '0'),
         pc => (others => '0'), 
 	seq_pc => (others => '0'),
-        pred_pc => (others => '0'),
         pred_taken => '0', 
 	pred_valid => '0', 
 	valid => '0');
@@ -313,7 +309,6 @@ package isa_pkg is
     constant ID_EX1_BUBBLE : id_ex1_t := (
         pc => (others => '0'),
 	seq_pc => (others => '0'),
-        pred_pc => (others => '0'), 
 	pred_taken => '0', pred_valid => '0',
         read_data1 => (others => '0'), 
 	read_data2 => (others => '0'),
@@ -341,7 +336,7 @@ package isa_pkg is
     constant EX1_EX2_BUBBLE : ex1_ex2_t := (
         payload => (others => '0'),
         w2 => (others => '0'), base => (others => '0'),
-        pc => (others => '0'), seq_pc => (others => '0'), pred_pc => (others => '0'),
+        pc => (others => '0'), seq_pc => (others => '0'),
         pred_taken => '0', pred_valid => '0', alu_flags => (others => '0'), int_idx => '0',
         rd => "000", en_z => '0', en_n => '0', en_c_eff => '0', branch_type => BR_NONE,
         ctrl => CTRL_IDLE, valid => '0');

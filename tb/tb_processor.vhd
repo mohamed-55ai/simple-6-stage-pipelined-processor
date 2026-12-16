@@ -49,6 +49,7 @@ begin
       elsif injection > 0 then
         irq_count := 1;
       end if;
+      report "PERF_CASE " & integer'image(injection);
       for cycle in 1 to 200 loop
         if irq_count = 1 and cycle = injection then intr <= '1'; else intr <= '0'; end if;
         if store_commit = '1' then writes := writes + 1; end if;

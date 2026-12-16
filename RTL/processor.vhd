@@ -17,6 +17,7 @@ entity processor_core is
 end entity;
 
 architecture structural of processor_core is
+  signal hazard_stall : std_logic;
   signal candidate, fd : if_id_t;
   signal dx_next, dx : id_ex1_t;
   signal xx_next, xx : ex1_ex2_t;
@@ -32,6 +33,7 @@ architecture structural of processor_core is
   signal packet_fire, redirect, fetch_idle, partial, drain, stop_if, final_halt : std_logic;
   signal mem_hold, int_active, int_busy, int_consume, empty, mem_done : std_logic;
   signal mem_redirect, branch_redirect, returning, recovery, rti, halt_event : std_logic;
+  signal fetch_prediction, ex2_prediction : addr_t;
   signal mem_pc, branch_pc, ret_pc, recovery_pc : addr_t;
   signal load_fd, load_dx, load_xx, load_xm, load_mw : std_logic;
   signal flush_fd, flush_dx, flush_xx, flush_xm, flush_mw : std_logic;
@@ -70,20 +72,20 @@ begin
 
   counter : entity work.pc_controller port map (
     clk, reset, boot_ok, boot_response, response, fetch_ok, recovery, recovery_pc,
-    redirect, candidate.pred_pc, pc, fetch_addr, boot_req, running);
+    redirect, fetch_prediction, pc, fetch_addr, boot_req, running);
 
   -- An IF prediction discards younger buffered words inside fetch_unit only.
   fd_busy <= not load_fd;
   irq_fence <= drain or int_busy;
   fetch : entity work.fetch_unit port map (
     clk, reset, running, fetch_response, response, response_addr, fd_busy,
-    consume, stop_if, recovery, flush_fd, irq_fence, candidate.pred_pc,
+    consume, stop_if, recovery, flush_fd, irq_fence, fetch_prediction,
     candidate.pred_taken, candidate.pred_valid, fetch_req, candidate.valid,
     packet_fire, redirect, fetch_idle, partial, candidate.w1, candidate.w2,
     candidate.pc, candidate.seq_pc, open);
   predictor : entity work.static_predictor port map (
     candidate.valid, candidate.w1(31 downto 27), candidate.seq_pc,
-    candidate.w2(11 downto 0), candidate.pred_valid, candidate.pred_taken, candidate.pred_pc);
+    candidate.w2(11 downto 0), candidate.pred_valid, candidate.pred_taken, fetch_prediction);
   if_id : entity work.if_id_register port map (
     clk, reset, flush_fd, packet_fire, consume, candidate, fd);
 
@@ -121,7 +123,7 @@ begin
     ex2_mem_advance => load_xm, mem_wb_advance => load_mw, if_id_flush => flush_fd,
     id_ex1_flush => flush_dx, ex1_ex2_flush => flush_xx, ex2_mem_flush => flush_xm,
     mem_wb_flush => flush_mw, fetch_flush => open, id_micro_fire => issue,
-    id_consumes => open, id_insert_bubble => open, hazard_stall => open);
+    id_consumes => open, id_insert_bubble => open, hazard_stall => hazard_stall);
 
   ex1_fire <= dx.valid and load_xx and not flush_dx and not reset;
   xx_ready <= not (xx.ctrl.is_mem_read or xx.ctrl.io_read);
@@ -152,6 +154,29 @@ begin
     end if;
   end process;
   -- synthesis translate_on
+  -- synthesis translate_off
+  -- Count each stalled edge once, even if multiple causes overlap.
+  performance : process(clk)
+    variable cycles, stalls, hazards_seen, holds, flushes : natural := 0;
+  begin
+    if rising_edge(clk) then
+      if reset = '1' then
+        cycles := 0; stalls := 0; hazards_seen := 0; holds := 0; flushes := 0;
+      elsif final_halt = '0' then
+        cycles := cycles + 1;
+        if hazard_stall = '1' then hazards_seen := hazards_seen + 1; end if;
+        if load_dx = '0' then holds := holds + 1; end if;
+        if hazard_stall = '1' or load_dx = '0' then stalls := stalls + 1; end if;
+        if flush_fd = '1' then flushes := flushes + 1; end if;
+        if halt_event = '1' then
+          report "PERF " & SIM_HEX & " cycles=" & integer'image(cycles) &
+            " stalls=" & integer'image(stalls) & " hazards=" & integer'image(hazards_seen) &
+            " holds=" & integer'image(holds) & " flushes=" & integer'image(flushes);
+        end if;
+      end if;
+    end if;
+  end process;
+  -- synthesis translate_on
   -- CALL uses seq_pc separately. No writing instruction needs both
   -- the ALU result and the forwarded store or output word.
   xx_next.payload <= input_sample when dx.ctrl.io_read = '1' else
@@ -161,7 +186,6 @@ begin
   xx_next.rd <= dx.rdst;
   xx_next.w2 <= dx.w2(11 downto 0);
   xx_next.pc <= dx.pc;
-  xx_next.pred_pc <= dx.pred_pc;
   xx_next.pred_taken <= dx.pred_taken;
   xx_next.pred_valid <= dx.pred_valid;
   xx_next.en_z <= dx.en_z;
@@ -174,8 +198,10 @@ begin
     clk, reset, flush_xx, load_xx, '0', ex1_fire, xx_next, xx);
 
   ex2_fire <= xx.valid and load_xm and not flush_xx and not reset;
+  -- Both predictors choose only the W2 target or the sequential PC.
+  ex2_prediction <= xx.w2 when xx.pred_taken = '1' else xx.seq_pc;
   execute2 : entity work.ex2_stage port map (
-    xx.base, xx.w2, xx.branch_type, xx.w2, xx.seq_pc, xx.pred_pc, xx.pred_valid,
+    xx.base, xx.w2, xx.branch_type, xx.w2, xx.seq_pc, ex2_prediction, xx.pred_valid,
     ccr_value, ex2_fire, flush_xx, xm_next.ls_addr, taken, open, open, branch_redirect, branch_pc);
   status : entity work.ccr port map (
     clk, reset, ex2_fire, flush_xx, xx.alu_flags, xx.en_z, xx.en_n, xx.en_c_eff,
@@ -210,7 +236,7 @@ begin
     w1_outstanding => fetch_response, boot_pc_load => boot_response,
     boot_pc => response(11 downto 0), packet_fire => packet_fire,
     candidate_seq_pc => candidate.seq_pc, pred_taken => candidate.pred_taken,
-    pred_pc => candidate.pred_pc, recovery_valid => recovery, recovery_pc => recovery_pc,
+    pred_pc => fetch_prediction, recovery_valid => recovery, recovery_pc => recovery_pc,
     data_read_req => data_read, data_write_req => data_write, data_addr => data_addr,
     data_wdata => data_wdata, int_read_req => int_read, int_write_req => int_write,
     int_addr => int_addr, int_wdata => int_wdata, int_busy => int_busy, int_active => int_active,

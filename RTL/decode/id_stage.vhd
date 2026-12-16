@@ -196,7 +196,6 @@ begin
     id_ex1_next <= (
         pc            => if_id.pc,
         seq_pc        => if_id.seq_pc,
-        pred_pc       => if_id.pred_pc,
         pred_taken    => if_id.pred_taken,
         pred_valid    => if_id.pred_valid,
         read_data1    => rdata_a,

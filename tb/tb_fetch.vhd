@@ -26,7 +26,7 @@ begin
     clk, reset, running, fv, reply, ra, q.valid, consume, halt,
     recovery, recovery, fence, pred_pc, taken, pred_valid, req, complete, fire,
     redirect, idle, partial, w1, w2, pc, seq_pc, resume);
-  candidate <= (w1, w2, pc, seq_pc, pred_pc, taken, pred_valid, complete);
+  candidate <= (w1, w2, pc, seq_pc, taken, pred_valid, complete);
   boundary : entity work.if_id_register port map (clk, reset, recovery, fire, consume, candidate, q);
 
   -- Stand-ins for Decode readiness, live HLT detection and the static predictor.
@@ -75,7 +75,7 @@ begin
     tick; expect(x"103",x"104",x"50000000",x"00000000");
     tick; assert partial = '1' and redirect = '1' and req = '0' and resume = x"300" severity failure;
     tick; expect(x"104",x"106",x"C0000000",x"00000300");
-    assert q.pred_pc = x"300" and q.pred_valid = '1' and q.pred_taken = '1' and fa = x"300" severity failure;
+    assert q.w2(11 downto 0) = x"300" and q.pred_valid = '1' and q.pred_taken = '1' and fa = x"300" severity failure;
     tick; tick; expect(x"300",x"301",x"38000000",x"00000000");
     tick; assert halt = '1' and fire = '0' and req = '0' severity failure;
     tick; assert q.valid = '0' and idle = '1' severity failure;
