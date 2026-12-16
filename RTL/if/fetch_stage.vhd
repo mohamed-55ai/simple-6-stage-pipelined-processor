@@ -84,16 +84,17 @@ architecture rtl of fetch_unit is
   end record;
   signal first, arriving, head, header : entry_t;
   signal second : word_t;  -- consecutive words share the head address
-  signal count : natural range 0 to 2;
+  signal buffered, full : std_logic;  -- at least one word, both slots occupied
   signal have_header, available, long_start, save_header, pop : std_logic;
   signal squash, ready_packet, fire, redirect, issue : std_logic;
   signal start_pc, sequential : addr_t;
+  signal room, need_w2 : std_logic;
 begin
   -- Never let the local prediction suppress the word that produced it.
   squash <= reset or not run_enable or stop_if or recovery_valid or ifid_flush;
   arriving <= (resp_data, resp_address);
-  head <= first when count > 0 else arriving;
-  available <= '1' when count > 0 else fetchresp_valid;
+  head <= first when buffered = '1' else arriving;
+  available <= '1' when buffered = '1' else fetchresp_valid;
   long_start <= '1' when have_header = '0' and is_two_word_instruction(head.value(31 downto 27)) else '0';
   save_header <= available and long_start and not squash;
   ready_packet <= available and not long_start and not squash;
@@ -113,29 +114,22 @@ begin
   packet_fire <= fire;
   pred_redirect <= redirect;
   partial_header <= have_header;
-  fetch_idle <= '1' when count = 0 and have_header = '0' and fetchresp_valid = '0' else '0';
+  fetch_idle <= '1' when buffered = '0' and have_header = '0' and fetchresp_valid = '0' else '0';
 
-  -- One registered reply slot. The current acceptance reserves space NEXT cycle.
-  credits : process(count, fetchresp_valid, pop, squash, redirect, irq_fence, have_header, available)
-    variable used : integer range -1 to 3;
-  begin
-    used := count;
-    if fetchresp_valid = '1' then used := used + 1; end if;
-    if pop = '1' then used := used - 1; end if;
-    issue <= '0';
-    if squash = '0' and redirect = '0' and used < 2 then
-      if irq_fence = '0' or (have_header = '1' and available = '0') then
-        issue <= '1';
-      end if;
-    end if;
-  end process;
+  -- A pop frees a slot immediately. With one queued word, a returning
+  -- reply occupies the last slot unless that pop happens this cycle.
+  room <= '1' when buffered = '0' or pop = '1' or
+                   (full = '0' and fetchresp_valid = '0') else '0';
+  need_w2 <= have_header and not available;
+  issue <= room and not squash and not redirect and (not irq_fence or need_w2);
   fetch_req <= issue;
 
   storage : process(clk)
   begin
     if rising_edge(clk) then
       if squash = '1' or redirect = '1' then
-        count <= 0;
+        buffered <= '0';
+        full <= '0';
         have_header <= '0';
       else
         if save_header = '1' then
@@ -145,37 +139,31 @@ begin
           have_header <= '0';
         end if;
 
-        case count is
-          when 0 =>
-            -- A simultaneous pop consumes the bypassed word directly.
-            if fetchresp_valid = '1' and pop = '0' then
-              first <= arriving;
-              count <= 1;
-            end if;
-          when 1 =>
-            if pop = '1' then
-              if fetchresp_valid = '1' then first <= arriving;
-              else count <= 0;
-              end if;
-            elsif fetchresp_valid = '1' then
-              second <= arriving.value;
-              count <= 2;
-            end if;
-          when 2 =>
-            if pop = '1' then
-              first <= (second, sequential);
-              if fetchresp_valid = '1' then second <= arriving.value;
-              else count <= 1;
-              end if;
-            end if;
-        end case;
+        if full = '1' then
+          -- The credit rule excludes a simultaneous reply here.
+          if pop = '1' then
+            first <= (second, sequential);
+            full <= '0';
+          end if;
+        elsif buffered = '1' and pop = '0' then
+          if fetchresp_valid = '1' then
+            second <= arriving.value;
+            full <= '1';
+          end if;
+        elsif fetchresp_valid = '1' and (buffered = '1' or pop = '0') then
+          -- Replace a consumed head or save a blocked bypass word.
+          first <= arriving;
+          buffered <= '1';
+        else
+          buffered <= '0';
+        end if;
       end if;
       -- synthesis translate_off
       if squash = '0' then
-        if count = 1 and pop = '0' and fetchresp_valid = '1' then
+        if buffered = '1' and full = '0' and pop = '0' and fetchresp_valid = '1' then
           assert resp_address = sequential report "Non-sequential FIFO reply" severity failure;
         end if;
-        assert not (count = 2 and fetchresp_valid = '1') report "Unreserved reply" severity failure;
+        assert not (full = '1' and fetchresp_valid = '1') report "Unreserved reply" severity failure;
         if have_header = '1' and available = '1' then
           assert unsigned(head.addr) = unsigned(header.addr) + 1 report "Wrong W2 address" severity failure;
         end if;
