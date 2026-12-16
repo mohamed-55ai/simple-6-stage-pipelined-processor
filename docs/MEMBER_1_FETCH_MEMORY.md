@@ -10,9 +10,8 @@ Revised 2026-12-12, Africa/Cairo. The five RTL units and two benches now have [s
 | --- | --- |
 | `RTL/memory/unified_ram.vhd` | Single-port synchronous RAM, image initialization and registered output |
 | `RTL/memory/memory_controller.vhd` | Arbitration, acceptance, response tracking and routing |
-| `RTL/if/pc_controller.vhd` | Bootstrap FSM, request PC, increment and selected redirects |
-| `RTL/if/fetch_unit.vhd` | IF wrapper, CU Fetch sequencing, FIFO, credits, assembly and predictor interface |
-| `RTL/pipeline/if_id_register.vhd` | Complete packet storage and Valid control |
+| `RTL/if/fetch_stage.vhd` | PC controller, fetch sequencing, FIFO, credits, assembly and predictor interface |
+| `RTL/pipeline/pipeline_registers.vhd` | Complete packet storage and Valid control |
 | `quartus/processor.qpf`, `quartus/processor.qsf`, `quartus/processor.sdc` | Quartus target/project, clock constraints, resource evidence |
 
 Also deliver the two testbenches below, memory images, repeatable commands, traces and synthesis evidence.
@@ -110,7 +109,9 @@ Zero-extend every loaded address. Member 2 selects the oldest live recovery, inc
 
 ### FIFO and credits
 
-Use two 44-bit shift entries (word and accepted address) and a 2-bit count. Entry 0 is oldest. If empty, bypass the returning live Fetch word directly. Save it in entry 0 when blocked. Header storage is separate. For ordinary operation, Push means a live returning word and Pop consumes the oldest available word.
+The optimized FIFO retains both slots and stores only the head address. The second address follows the head by one word modulo 4096. Redirects clear stale entries. See the [measured results](AREA_RESULTS.md) for the resulting register count.
+
+Use a 44-bit head (word and accepted address), a 32-bit second word and a 2-bit count. Entry 0 is oldest. If empty, bypass the returning live Fetch word directly. Save it in entry 0 when blocked. Header storage is separate. For ordinary operation, Push means a live returning word and Pop consumes the oldest available word.
 
 | Count | Neither | Push only | Pop only | Push and pop |
 | --- | --- | --- | --- | --- |
@@ -224,7 +225,7 @@ Addresses are hexadecimal. Rows show accepted requests and replies sampled at th
 | RAM output | 32 |
 | Memory controller tag, address and valid | 15 |
 | PC and four-state bootstrap with binary encoding | 34 |
-| FIFO, count and header including Have_Header | 135 |
+| FIFO, count and header including Have_Header (original estimate before address sharing) | 135 |
 | IF/ID | 103 |
 | Total | 319 |
 

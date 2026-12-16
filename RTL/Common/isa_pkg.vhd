@@ -192,17 +192,41 @@ package isa_pkg is
         w2         : word_t;
         pc         : addr_t;
         seq_pc     : addr_t;
-        pred_pc    : addr_t;
         pred_taken : std_logic;
         pred_valid : std_logic;
         valid      : std_logic;
     end record;
 
+    -- These controls travel unchanged between decode and MEM.
+    type downstream_ctrl_t is record
+        is_mem_read   : std_logic;
+        is_mem_write  : std_logic;
+        io_read       : std_logic;
+        io_write      : std_logic;
+        mem_addr_sel  : std_logic;
+        mem_wdata_sel : std_logic;
+        sp_we         : std_logic;
+        sp_addr_sel   : std_logic;
+        sp_update_sel : sp_update_t;
+        is_int        : std_logic;
+        is_ret_rti    : std_logic;
+        is_rti        : std_logic;
+        is_hlt        : std_logic;
+        reg_write     : std_logic;
+        mem_to_reg    : std_logic;
+    end record;
+
+    constant CTRL_IDLE : downstream_ctrl_t := (
+        is_mem_read => '0', is_mem_write => '0', io_read => '0', io_write => '0',
+        mem_addr_sel => MEM_ADDR_LS, mem_wdata_sel => MEM_WDATA_ST,
+        sp_we => '0', sp_addr_sel => SP_ADDR_SP, sp_update_sel => SP_UPD_HOLD,
+        is_int => '0', is_ret_rti => '0', is_rti => '0', is_hlt => '0',
+        reg_write => '0', mem_to_reg => WB_SELECT_ALU);
+
     -- ID/EX1 keeps source use flags aligned with the forwarding inputs.
     type id_ex1_t is record
         pc            : addr_t;
         seq_pc        : addr_t;
-        pred_pc       : addr_t;
         pred_taken    : std_logic;
         pred_valid    : std_logic;
         read_data1    : word_t;
@@ -222,35 +246,18 @@ package isa_pkg is
         is_swap       : std_logic;
         swap_phase    : std_logic;
         branch_type   : branch_type_t;
-        is_mem_read   : std_logic;
-        is_mem_write  : std_logic;
-        io_read       : std_logic;
-        io_write      : std_logic;
-        mem_addr_sel  : std_logic;
-        mem_wdata_sel : std_logic;
-        sp_we         : std_logic;
-        sp_addr_sel   : std_logic;
-        sp_update_sel : sp_update_t;
-        is_int        : std_logic;
-        is_ret_rti    : std_logic;
-        is_rti        : std_logic;
-        is_hlt        : std_logic;
-        reg_write     : std_logic;
-        mem_to_reg    : std_logic;
+        ctrl          : downstream_ctrl_t;
         valid         : std_logic;
     end record;
 
-    -- EX1/EX2 is 187 bits including Member 4's Option B IN payload; derive is_uncond from
+    -- EX1/EX2 carries one shared data word; derive is_uncond from
     -- pred_valid and branch_type at branch resolution.
     type ex1_ex2_t is record
-        alu_result    : word_t;
-        input_data    : word_t;      -- Option B IN sample captured in EX1
+        payload       : word_t;      -- ALU result, IN sample or forwarded store value
         w2            : addr_t;      -- low 12 bits retained for EX2 target path
         base          : addr_t;
-        st_data       : word_t;
         pc            : addr_t;
         seq_pc        : addr_t;
-        pred_pc       : addr_t;
         pred_taken    : std_logic;
         pred_valid    : std_logic;
         alu_flags     : std_logic_vector(2 downto 0);  -- {C,N,Z}
@@ -260,72 +267,41 @@ package isa_pkg is
         en_n          : std_logic;
         en_c_eff      : std_logic;
         branch_type   : branch_type_t;
-        is_mem_read   : std_logic;
-        is_mem_write  : std_logic;
-        io_read       : std_logic;
-        io_write      : std_logic;
-        mem_addr_sel  : std_logic;
-        mem_wdata_sel : std_logic;
-        sp_we         : std_logic;
-        sp_addr_sel   : std_logic;
-        sp_update_sel : sp_update_t;
-        is_int        : std_logic;
-        is_ret_rti    : std_logic;
-        is_rti        : std_logic;
-        is_hlt        : std_logic;
-        reg_write     : std_logic;
-        mem_to_reg    : std_logic;
+        ctrl          : downstream_ctrl_t;
         valid         : std_logic;
     end record;
 
-    -- EX2/MEM is 141 bits including Member 4's carried Option B IN payload.
+    -- EX2/MEM preserves the selected data word through stalls.
     type ex2_mem_t is record
         ls_addr       : addr_t;
-        alu_result    : word_t;
-        input_data    : word_t;      -- Option B IN sample forwarded to MEM
-        st_data       : word_t;
+        payload       : word_t;      -- ALU result, IN sample or forwarded store value
         seq_pc        : addr_t;
         int_idx       : std_logic;
         rd            : reg_id_t;
-        is_mem_read   : std_logic;
-        is_mem_write  : std_logic;
-        io_read       : std_logic;
-        io_write      : std_logic;
-        mem_addr_sel  : std_logic;
-        mem_wdata_sel : std_logic;
-        sp_we         : std_logic;
-        sp_addr_sel   : std_logic;
-        sp_update_sel : sp_update_t;
-        is_int        : std_logic;
-        is_ret_rti    : std_logic;
-        is_rti        : std_logic;
-        is_hlt        : std_logic;
-        reg_write     : std_logic;
-        mem_to_reg    : std_logic;
+        ctrl          : downstream_ctrl_t;
         valid         : std_logic;
     end record;
 
-    -- MEM/WB (producer: Member 4 MEM stage, consumer: Member 2 WB). 73 bits.
-    -- The one-shot "committed" state is NOT part of this record: it lives
-    -- in mem_wb_register as a separate output.
+    -- MEM selects the final word before this 40-bit boundary.
+    -- For RET/RTI the word carries the popped PC and flags.
     type mem_wb_t is record
-        ld_data    : word_t;
-        alu_result : word_t;
+        data       : word_t;
         rd         : reg_id_t;
         reg_write  : std_logic;
-        mem_to_reg : std_logic;
         is_ret_rti : std_logic;
         is_rti     : std_logic;
         is_hlt     : std_logic;
         valid      : std_logic;
     end record;
 
+    function select_wb_data(alu_value, load_value : word_t;
+                            mem_to_reg, is_return : std_logic) return word_t;
+
     constant IF_ID_BUBBLE : if_id_t := (
         w1 => (others => '0'), 
 	w2 => (others => '0'),
         pc => (others => '0'), 
 	seq_pc => (others => '0'),
-        pred_pc => (others => '0'),
         pred_taken => '0', 
 	pred_valid => '0', 
 	valid => '0');
@@ -333,7 +309,6 @@ package isa_pkg is
     constant ID_EX1_BUBBLE : id_ex1_t := (
         pc => (others => '0'),
 	seq_pc => (others => '0'),
-        pred_pc => (others => '0'), 
 	pred_taken => '0', pred_valid => '0',
         read_data1 => (others => '0'), 
 	read_data2 => (others => '0'),
@@ -352,54 +327,24 @@ package isa_pkg is
 	is_swap => '0', 
 	swap_phase => '0',
         branch_type => BR_NONE,
-        is_mem_read => '0', 
-	is_mem_write => '0',
-        io_read => '0', 
-	io_write => '0',
-        mem_addr_sel => MEM_ADDR_LS, 
-	mem_wdata_sel => MEM_WDATA_ST,
-        sp_we => '0', 
-	sp_addr_sel => SP_ADDR_SP, 
-	sp_update_sel => SP_UPD_HOLD,
-        is_int => '0', 
-	is_ret_rti => '0', 
-	is_rti => '0', 
-	is_hlt => '0',
-        reg_write => '0', 
-	mem_to_reg => WB_SELECT_ALU, 
-	valid => '0');
+        ctrl => CTRL_IDLE, valid => '0');
 
     constant MEM_WB_BUBBLE : mem_wb_t := (
-        ld_data => (others => '0'), 
-	alu_result => (others => '0'),
-        rd => "000", 
-	reg_write => '0', 
-	mem_to_reg => WB_SELECT_ALU,
-        is_ret_rti => '0', 
-	is_rti => '0', 
-	is_hlt => '0', 
-	valid => '0');
+        data => (others => '0'), rd => "000", reg_write => '0',
+        is_ret_rti => '0', is_rti => '0', is_hlt => '0', valid => '0');
 
     constant EX1_EX2_BUBBLE : ex1_ex2_t := (
-        alu_result => (others => '0'), input_data => (others => '0'),
-        w2 => (others => '0'), base => (others => '0'), st_data => (others => '0'),
-        pc => (others => '0'), seq_pc => (others => '0'), pred_pc => (others => '0'),
+        payload => (others => '0'),
+        w2 => (others => '0'), base => (others => '0'),
+        pc => (others => '0'), seq_pc => (others => '0'),
         pred_taken => '0', pred_valid => '0', alu_flags => (others => '0'), int_idx => '0',
         rd => "000", en_z => '0', en_n => '0', en_c_eff => '0', branch_type => BR_NONE,
-        is_mem_read => '0', is_mem_write => '0', io_read => '0', io_write => '0',
-        mem_addr_sel => MEM_ADDR_LS, mem_wdata_sel => MEM_WDATA_ST, sp_we => '0',
-        sp_addr_sel => SP_ADDR_SP, sp_update_sel => SP_UPD_HOLD, is_int => '0',
-        is_ret_rti => '0', is_rti => '0', is_hlt => '0', reg_write => '0',
-        mem_to_reg => WB_SELECT_ALU, valid => '0');
+        ctrl => CTRL_IDLE, valid => '0');
 
     constant EX2_MEM_BUBBLE : ex2_mem_t := (
-        ls_addr => (others => '0'), alu_result => (others => '0'), input_data => (others => '0'),
-        st_data => (others => '0'), seq_pc => (others => '0'), int_idx => '0', rd => "000",
-        is_mem_read => '0', is_mem_write => '0', io_read => '0', io_write => '0',
-        mem_addr_sel => MEM_ADDR_LS, mem_wdata_sel => MEM_WDATA_ST, sp_we => '0',
-        sp_addr_sel => SP_ADDR_SP, sp_update_sel => SP_UPD_HOLD, is_int => '0',
-        is_ret_rti => '0', is_rti => '0', is_hlt => '0', reg_write => '0',
-        mem_to_reg => WB_SELECT_ALU, valid => '0');
+        ls_addr => (others => '0'), payload => (others => '0'),
+        seq_pc => (others => '0'), int_idx => '0', rd => "000",
+        ctrl => CTRL_IDLE, valid => '0');
 
     ----------------------------------------------------------------
     -- 15. HELPER FUNCTIONS
@@ -425,6 +370,15 @@ end package isa_pkg;
 
 
 package body isa_pkg is
+    function select_wb_data(alu_value, load_value : word_t;
+                            mem_to_reg, is_return : std_logic) return word_t is
+    begin
+        if mem_to_reg = WB_SELECT_MEM or is_return = '1' then
+            return load_value;
+        end if;
+        return alu_value;
+    end function;
+
 
     function get_opcode(instruction : word_t) return opcode_t is
         variable field : opcode_t;

@@ -41,30 +41,37 @@ begin
            ex1_valid, ex1_regwrite, ex1_rd, ex1_ready, ex1_data,
            ex2_valid, ex2_regwrite, ex2_rd, ex2_ready, ex2_data,
            wb_valid, wb_regwrite, wb_rd, wb_ready, wb_data)
-    variable da, db : std_logic_vector(31 downto 0);
-    variable sa, sb : std_logic_vector(1 downto 0);
-    variable ra, rb : std_logic;
+    -- Both ports use the same priority rule. Readiness belongs to the
+    -- selected producer and must never let an older value win.
+    procedure forward_operand(
+      src : std_logic_vector(2 downto 0);
+      used : std_logic;
+      rf : std_logic_vector(31 downto 0);
+      signal data : out std_logic_vector(31 downto 0);
+      signal sel : out std_logic_vector(1 downto 0);
+      signal ready : out std_logic) is
+      variable source : std_logic_vector(1 downto 0);
+    begin
+      source := "00";
+      if used = '1' then
+        if ex1_valid = '1' and ex1_regwrite = '1' and ex1_rd = src then
+          source := "01";
+        elsif ex2_valid = '1' and ex2_regwrite = '1' and ex2_rd = src then
+          source := "10";
+        elsif wb_valid = '1' and wb_regwrite = '1' and wb_rd = src then
+          source := "11";
+        end if;
+      end if;
+      sel <= source;
+      case source is
+        when "01" => data <= ex1_data; ready <= ex1_ready;
+        when "10" => data <= ex2_data; ready <= ex2_ready;
+        when "11" => data <= wb_data;  ready <= wb_ready;
+        when others => data <= rf;     ready <= '1';
+      end case;
+    end procedure;
   begin
-    da := rf_a; db := rf_b; sa := "00"; sb := "00"; ra := '1'; rb := '1';
-    if use_a = '1' then
-      if ex1_valid = '1' and ex1_regwrite = '1' and ex1_rd = src_a_id then
-        da := ex1_data; sa := "01"; ra := ex1_ready;
-      elsif ex2_valid = '1' and ex2_regwrite = '1' and ex2_rd = src_a_id then
-        da := ex2_data; sa := "10"; ra := ex2_ready;
-      elsif wb_valid = '1' and wb_regwrite = '1' and wb_rd = src_a_id then
-        da := wb_data; sa := "11"; ra := wb_ready;
-      end if;
-    end if;
-    if use_b = '1' then
-      if ex1_valid = '1' and ex1_regwrite = '1' and ex1_rd = src_b_id then
-        db := ex1_data; sb := "01"; rb := ex1_ready;
-      elsif ex2_valid = '1' and ex2_regwrite = '1' and ex2_rd = src_b_id then
-        db := ex2_data; sb := "10"; rb := ex2_ready;
-      elsif wb_valid = '1' and wb_regwrite = '1' and wb_rd = src_b_id then
-        db := wb_data; sb := "11"; rb := wb_ready;
-      end if;
-    end if;
-    fwd_a <= da; fwd_b <= db; select_a <= sa; select_b <= sb;
-    ready_a <= ra; ready_b <= rb;
+    forward_operand(src_a_id, use_a, rf_a, fwd_a, select_a, ready_a);
+    forward_operand(src_b_id, use_b, rf_b, fwd_b, select_b, ready_b);
   end process;
 end architecture rtl;

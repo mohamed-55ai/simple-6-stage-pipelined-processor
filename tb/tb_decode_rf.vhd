@@ -235,17 +235,17 @@ begin
         s_ifid <= pkt(x"20800000", x"00000000"); wait for 1 ns;
         chk(s_next.rsrc2 = "100" and s_ub = '1' and s_ua = '0', "V10 OUT R4 source ids/flags");
         chk(s_next.read_data2 = s_regs(4), "V10 OUT R4 data from R4");
-        chk(s_next.io_write = '1' and s_next.reg_write = '0', "V10 OUT controls");
+        chk(s_next.ctrl.io_write = '1' and s_next.ctrl.reg_write = '0', "V10 OUT controls");
         -- V10: PUSH R4
         s_ifid <= pkt(x"80800000", x"00000000"); wait for 1 ns;
         chk(s_next.rsrc2 = "100" and s_ub = '1' and s_next.read_data2 = s_regs(4), "V10 PUSH R4 source");
-        chk(s_next.is_mem_write = '1' and s_next.sp_update_sel = SP_UPD_DEC, "V10 PUSH controls");
+        chk(s_next.ctrl.is_mem_write = '1' and s_next.ctrl.sp_update_sel = SP_UPD_DEC, "V10 PUSH controls");
         -- V11: STD R4,-4(R2): base F2=R2 on A, data F3=R4 on B
         s_ifid <= pkt(x"A0500000", x"FFFFFFFC"); wait for 1 ns;
         chk(s_next.rsrc1 = "010" and s_next.rsrc2 = "100", "V11 STD base=R2 data=R4");
         chk(s_ua = '1' and s_ub = '1', "V11 STD use flags");
         chk(s_next.read_data1 = s_regs(2) and s_next.read_data2 = s_regs(4), "V11 STD operand values");
-        chk(s_next.w2 = x"FFFFFFFC" and s_next.is_mem_write = '1', "V11 STD full W2 carried");
+        chk(s_next.w2 = x"FFFFFFFC" and s_next.ctrl.is_mem_write = '1', "V11 STD full W2 carried");
         -- ADD R1,R2,R3
         s_ifid <= pkt(x"494C0000", x"00000000"); wait for 1 ns;
         chk(s_next.rsrc1 = "010" and s_next.rsrc2 = "011" and s_next.rdst = "001", "ADD ids");
@@ -254,12 +254,12 @@ begin
         chk(s_next.rsrc2 = "110" and s_next.rdst = "101" and s_ua = '0' and s_ub = '1', "MOV R5,R6");
         -- CMP R1,R2
         s_ifid <= pkt(x"69400000", x"00000000"); wait for 1 ns;
-        chk(s_next.rsrc1 = "001" and s_next.rsrc2 = "010" and s_next.reg_write = '0', "CMP R1,R2");
+        chk(s_next.rsrc1 = "001" and s_next.rsrc2 = "010" and s_next.ctrl.reg_write = '0', "CMP R1,R2");
         chk(s_next.en_z = '1' and s_next.en_n = '1' and s_next.en_c = '1', "CMP flags");
         -- V15: LDM R1,-1 and LDM R1,65535
         s_ifid <= pkt(x"91000000", x"FFFFFFFF"); wait for 1 ns;
         chk(s_next.w2 = x"FFFFFFFF" and s_next.alu_op = ALU_PASS_B and s_next.alu_src2 = ALU_SRC2_W2, "V15 LDM -1");
-        chk(s_next.en_z = '0' and s_next.en_n = '0' and s_next.en_c = '0' and s_next.reg_write = '1', "V15 LDM no flags");
+        chk(s_next.en_z = '0' and s_next.en_n = '0' and s_next.en_c = '0' and s_next.ctrl.reg_write = '1', "V15 LDM no flags");
         s_ifid <= pkt(x"91000000", x"0000FFFF"); wait for 1 ns;
         chk(s_next.w2 = x"0000FFFF", "V15 LDM 65535");
         -- R0 is an ordinary operand
@@ -288,7 +288,7 @@ begin
 
         -- invalid IF/ID: no issue even with stale controls
         s_ifid <= IF_ID_BUBBLE; s_ifid.w1 <= x"494C0000"; wait for 1 ns;
-        chk(s_fire = '0' and s_next.valid = '0' and s_next.reg_write = '0', "invalid IF/ID -> bubble");
+        chk(s_fire = '0' and s_next.valid = '0' and s_next.ctrl.reg_write = '0', "invalid IF/ID -> bubble");
         chk(s_cons = '0', "invalid IF/ID consumes nothing");
 
         ----------------------------------------------------------------
@@ -309,7 +309,7 @@ begin
         chk(s_phase = '1' and s_active = '1', "SWAP phase advanced after one issue");
         chk(s_fire = '1' and s_cons = '1', "SWAP phase1 consumes");
         chk(s_next.alu_op = ALU_PASS_A and s_next.rdst = "010" and s_next.swap_phase = '1', "SWAP phase1 op/Rd=F2");
-        chk(s_ua = '0' and s_ub = '0' and s_next.reg_write = '1' and s_next.en_z = '0', "SWAP phase1 no fresh RF dependency, no flags");
+        chk(s_ua = '0' and s_ub = '0' and s_next.ctrl.reg_write = '1' and s_next.en_z = '0', "SWAP phase1 no fresh RF dependency, no flags");
         -- stall between phases: phase must hold, no consume
         s_issue <= '0'; wait for 1 ns;
         chk(s_cons = '0' and s_phase = '1', "SWAP stalled between phases");
@@ -330,7 +330,7 @@ begin
         s_kill <= '0';
         -- live HLT report
         s_ifid <= pkt(x"08000000", x"00000000"); wait for 1 ns;
-        chk(s_hlt = '1' and s_next.is_hlt = '1', "HLT detected in ID");
+        chk(s_hlt = '1' and s_next.ctrl.is_hlt = '1', "HLT detected in ID");
         s_ifid <= IF_ID_BUBBLE; s_ifid.w1 <= x"08000000"; wait for 1 ns;
         chk(s_hlt = '0', "stale HLT with Valid=0 ignored");
 
@@ -342,11 +342,11 @@ begin
         r_d <= ID_EX1_BUBBLE;
         r_d.valid <= '1'; r_d.read_data1 <= x"11111111"; r_d.read_data2 <= x"22222222";
         r_d.w2 <= x"89ABCDEF"; r_d.rsrc1 <= "101"; r_d.rsrc2 <= "110"; r_d.rdst <= "011";
-        r_d.reg_write <= '1';
+        r_d.ctrl.reg_write <= '1';
         r_load <= '1'; tick;
         chk(r_q.valid = '1' and r_q.read_data1 = x"11111111" and r_q.w2 = x"89ABCDEF"
             and r_q.rsrc1 = "101" and r_q.rsrc2 = "110" and r_q.rdst = "011"
-            and r_q.reg_write = '1', "ID/EX1 load");
+            and r_q.ctrl.reg_write = '1', "ID/EX1 load");
         r_d <= ID_EX1_BUBBLE; r_d.read_data1 <= x"FFFFFFFF"; r_load <= '0';
         tick; tick; tick;
         chk(r_q.read_data1 = x"11111111" and r_q.valid = '1', "ID/EX1 hold keeps payload");
@@ -358,7 +358,7 @@ begin
         r_d.valid <= '1'; r_flush <= '1'; tick; r_flush <= '0';
         chk(r_q.valid = '0', "ID/EX1 flush beats load");
         r_reset <= '1'; tick; r_reset <= '0';
-        chk(r_q.valid = '0' and r_q.reg_write = '0', "ID/EX1 reset beats everything");
+        chk(r_q.valid = '0' and r_q.ctrl.reg_write = '0', "ID/EX1 reset beats everything");
 
         if errs = 0 then
             report "TB_DECODE_RF: ALL CHECKS PASSED" severity note;
