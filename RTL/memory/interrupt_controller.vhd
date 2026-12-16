@@ -133,13 +133,10 @@ architecture rtl of interrupt_controller is
     signal irq_previous          : std_logic;
     signal irq_pending_int       : std_logic;
     signal drain_active          : std_logic;
-    signal admission_frontier_pc : std_logic_vector(11 downto 0);
-    signal drain_resume_pc_reg   : std_logic_vector(11 downto 0);
-    signal saved_pc_reg          : std_logic_vector(11 downto 0);
+    signal resume_pc            : std_logic_vector(11 downto 0);
     signal saved_ccr_reg         : std_logic_vector(3 downto 0);
     signal saved_idx_reg         : std_logic;
     signal serving_irq           : std_logic;
-    signal vector_pc_reg         : std_logic_vector(11 downto 0);
     signal irq_rise              : std_logic;
     signal sw_int_start          : std_logic;
     signal irq_service_start     : std_logic;
@@ -187,13 +184,16 @@ begin
                          else "10" when state /= idle
                          else "00";
     int_idx_saved <= saved_idx_reg;
-    saved_return_pc <= saved_pc_reg;
+    -- Each output is sampled in its own phase: push_frame or complete.
+    saved_return_pc <= resume_pc;
     saved_ccr <= saved_ccr_reg;
     int_load_pc <= '1' when reset = '0' and state = complete else '0';
-    int_load_pc_value <= vector_pc_reg;
+    int_load_pc_value <= resume_pc;
     sw_int_consume <= '1' when reset = '0' and state = complete
                       and serving_irq = '0' else '0';
-    drain_resume_pc <= drain_resume_pc_reg;
+    -- The same frontier tracks accepted packets and recovery during drain.
+    -- drain_active keeps the original one-cycle qualification for IRQ service.
+    drain_resume_pc <= resume_pc;
 
     process (clk)
     begin
@@ -220,35 +220,14 @@ begin
     begin
         if rising_edge(clk) then
             if reset = '1' then
-                admission_frontier_pc <= (others => '0');
-                drain_resume_pc_reg <= (others => '0');
                 drain_active <= '0';
             else
-                if boot_pc_load = '1' then
-                    admission_frontier_pc <= boot_pc;
-                elsif older_recovery_valid = '1' then
-                    admission_frontier_pc <= older_recovery_pc;
-                elsif packet_fire = '1' then
-                    admission_frontier_pc <= candidate_next_pc;
-                end if;
-
                 -- A software INT can redirect the PC while an IRQ is draining.
                 -- Restart drain from the new admission frontier after vector fetch.
                 if sw_int_start = '1' or irq_service_start = '1' or irq_pending_int = '0' then
                     drain_active <= '0';
                 elsif irq_drain_int = '1' then
                     drain_active <= '1';
-                    if older_recovery_valid = '1' then
-                        drain_resume_pc_reg <= older_recovery_pc;
-                    elsif packet_fire = '1' then
-                        drain_resume_pc_reg <= candidate_next_pc;
-                    elsif drain_active = '0' then
-                        if boot_pc_load = '1' then
-                            drain_resume_pc_reg <= boot_pc;
-                        else
-                            drain_resume_pc_reg <= admission_frontier_pc;
-                        end if;
-                    end if;
                 end if;
             end if;
         end if;
@@ -259,26 +238,30 @@ begin
         if rising_edge(clk) then
             if reset = '1' then
                 state <= idle;
-                saved_pc_reg <= (others => '0');
+                resume_pc <= (others => '0');
                 saved_ccr_reg <= (others => '0');
                 saved_idx_reg <= '0';
                 serving_irq <= '0';
-                vector_pc_reg <= (others => '0');
             else
                 case state is
                     when idle =>
                         if sw_int_start = '1' then
-                            saved_pc_reg <= sw_int_seq_pc;
+                            resume_pc <= sw_int_seq_pc;
                             saved_ccr_reg <= current_ccr;
                             saved_idx_reg <= sw_int_idx;
                             serving_irq <= '0';
                             state <= push_frame;
                         elsif irq_service_start = '1' then
-                            saved_pc_reg <= drain_resume_pc_reg;
                             saved_ccr_reg <= current_ccr;
                             saved_idx_reg <= '0';
                             serving_irq <= '1';
                             state <= push_frame;
+                        elsif boot_pc_load = '1' then
+                            resume_pc <= boot_pc;
+                        elsif older_recovery_valid = '1' then
+                            resume_pc <= older_recovery_pc;
+                        elsif packet_fire = '1' then
+                            resume_pc <= candidate_next_pc;
                         end if;
                     when push_frame =>
                         if int_write_accepted = '1' then
@@ -290,10 +273,15 @@ begin
                         end if;
                     when wait_vec =>
                         if int_resp_valid = '1' then
-                            vector_pc_reg <= int_resp_data(11 downto 0);
+                            -- The stack write has completed. The vector is now
+                            -- the next PC, even if a second IRQ is pending.
+                            resume_pc <= int_resp_data(11 downto 0);
                             state <= complete;
                         end if;
                     when complete =>
+                        if older_recovery_valid = '1' then
+                            resume_pc <= older_recovery_pc;
+                        end if;
                         state <= idle;
                         serving_irq <= '0';
                 end case;
