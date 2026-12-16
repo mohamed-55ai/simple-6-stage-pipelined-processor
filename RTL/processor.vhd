@@ -33,7 +33,7 @@ architecture structural of processor_core is
   signal packet_fire, redirect, fetch_idle, partial, drain, stop_if, final_halt : std_logic;
   signal mem_hold, int_active, int_busy, int_consume, empty, mem_done : std_logic;
   signal mem_redirect, branch_redirect, returning, recovery, rti, halt_event : std_logic;
-  signal fetch_prediction, ex2_prediction, effective_addr : addr_t;
+  signal fetch_prediction, ex2_prediction : addr_t;
   signal mem_pc, branch_pc, ret_pc, recovery_pc : addr_t;
   signal load_fd, load_dx, load_xx, load_xm, load_mw : std_logic;
   signal flush_fd, flush_dx, flush_xx, flush_xm, flush_mw : std_logic;
@@ -202,7 +202,7 @@ begin
   ex2_prediction <= xx.w2 when xx.pred_taken = '1' else xx.seq_pc;
   execute2 : entity work.ex2_stage port map (
     xx.base, xx.w2, xx.branch_type, xx.w2, xx.seq_pc, ex2_prediction, xx.pred_valid,
-    ccr_value, ex2_fire, flush_xx, effective_addr, taken, open, open, branch_redirect, branch_pc);
+    ccr_value, ex2_fire, flush_xx, xm_next.ls_addr, taken, open, open, branch_redirect, branch_pc);
   status : entity work.ccr port map (
     clk, reset, ex2_fire, flush_xx, xx.alu_flags, xx.en_z, xx.en_n, xx.en_c_eff,
     xx.branch_type, taken, rti, restored, ccr_value);
@@ -211,9 +211,7 @@ begin
   xm_next.rd <= xx.rd;
   xm_next.int_idx <= xx.int_idx;
   xm_next.ctrl <= xx.ctrl;
-  -- CALL and software INT save the return PC. Only LDD/STD use the effective address.
-  xm_next.address <= xx.seq_pc when xx.ctrl.mem_wdata_sel = MEM_WDATA_SEQ_PC or
-                                    xx.ctrl.is_int = '1' else effective_addr;
+  xm_next.seq_pc <= xx.seq_pc;
   -- INT completes while the pipeline is held. Consume its slot exactly once.
   ex2_mem : entity work.ex2_mem_register port map (
     clk, reset, flush_xm, load_xm, int_consume, ex2_fire, xm_next, xm);
@@ -221,8 +219,8 @@ begin
   empty <= running and not (fd.valid or dx.valid or xx.valid or xm.valid or mw.valid);
   memory_stage : entity work.mem_stage port map (
     clk => clk, reset => reset, mem_valid => xm.valid, mem_advance => load_xm,
-    older_kill => returning, l_s_addr => xm.address, alu_result => xm.payload,
-    st_data => xm.payload, seq_pc => xm.address, int_idx => xm.int_idx, rd => xm.rd,
+    older_kill => returning, l_s_addr => xm.ls_addr, alu_result => xm.payload,
+    st_data => xm.payload, seq_pc => xm.seq_pc, int_idx => xm.int_idx, rd => xm.rd,
     is_mem_read => xm.ctrl.is_mem_read, is_mem_write => xm.ctrl.is_mem_write,
     io_read => xm.ctrl.io_read, io_write => xm.ctrl.io_write, mem_addr_sel => xm.ctrl.mem_addr_sel,
     mem_wdata_sel => xm.ctrl.mem_wdata_sel, sp_we => xm.ctrl.sp_we, sp_addr_sel => xm.ctrl.sp_addr_sel,

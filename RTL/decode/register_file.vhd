@@ -23,33 +23,45 @@ entity register_file is
 end entity register_file;
 
 architecture rtl of register_file is
-    signal r : reg_array_t := (others => (others => '0'));
+    signal bank_a, bank_b : reg_array_t;
+    signal valid : std_logic_vector(7 downto 0) := (others => '0');
+    -- WB bypass below supplies both ports on collisions. Never rely on
+    -- the MLAB output during a simultaneous read and write to one address.
+    attribute ramstyle : string;
+    attribute ramstyle of bank_a, bank_b : signal is "MLAB, no_rw_check";
 begin
-    -- Each register has a one-hot write enable and shares the WB data bus.
-    bank : for i in r'range generate
-        process (clk)
-        begin
-            if rising_edge(clk) then
-                if reset = '1' then
-                    r(i) <= (others => '0');
-                elsif we = '1' and waddr = std_logic_vector(to_unsigned(i, REG_ID_WIDTH)) then
-                    r(i) <= wdata;
-                end if;
+    -- Two independent reads share one write. Reset invalidates stale data.
+    process(clk)
+    begin
+        if rising_edge(clk) then
+            if reset = '1' then
+                valid <= (others => '0');
+            elsif we = '1' then
+                valid(to_integer(unsigned(waddr))) <= '1';
+                bank_a(to_integer(unsigned(waddr))) <= wdata;
+                bank_b(to_integer(unsigned(waddr))) <= wdata;
             end if;
-        end process;
+        end if;
+    end process;
+
+    rdata_a <= wdata when we = '1' and waddr = raddr_a else
+               -- synthesis translate_off
+               (others => 'X') when is_x(raddr_a) else
+               -- synthesis translate_on
+               bank_a(to_integer(unsigned(raddr_a))) when valid(to_integer(unsigned(raddr_a))) = '1'
+               else (others => '0');
+
+    rdata_b <= wdata when we = '1' and waddr = raddr_b else
+               -- synthesis translate_off
+               (others => 'X') when is_x(raddr_b) else
+               -- synthesis translate_on
+               bank_b(to_integer(unsigned(raddr_b))) when valid(to_integer(unsigned(raddr_b))) = '1'
+               else (others => '0');
+
+    -- synthesis translate_off
+    -- The FPGA wrapper leaves this simulation-only view disconnected.
+    debug : for i in valid'range generate
+        regs(i) <= bank_a(i) when valid(i) = '1' else (others => '0');
     end generate;
-
-    -- write-through bypass: a write at this edge is visible to ID now
-    rdata_a <= wdata when (we = '1' and waddr = raddr_a)
-               -- synthesis translate_off
-               else (others => 'X') when is_x(raddr_a)
-               -- synthesis translate_on
-               else r(to_integer(unsigned(raddr_a)));
-    rdata_b <= wdata when (we = '1' and waddr = raddr_b)
-               -- synthesis translate_off
-               else (others => 'X') when is_x(raddr_b)
-               -- synthesis translate_on
-               else r(to_integer(unsigned(raddr_b)));
-
-    regs <= r;
+    -- synthesis translate_on
 end architecture rtl;

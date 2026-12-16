@@ -14,7 +14,7 @@ MARKERS = (
     "tb_predictor completed", "tb_alu_forward completed", "PASS: EX1 IN sample",
     "TB_DECODE_RF: ALL CHECKS PASSED", "TB_WRITEBACK_HALT: ALL CHECKS PASSED",
     "PASS: Option B Member 4", "PASS tb_processor:", "PASS tb_logic_program",
-    "PASS tb_alu_equivalence",
+    "PASS tb_alu_equivalence", "PASS tb_register_file 2048",
 )
 
 
@@ -39,7 +39,8 @@ def metrics(folder):
     def slack(kind):
         return min(map(float, re.findall(kind + r" 'CLK'\s+Slack : ([-\d.]+)", sta)))
     return dict(alms=value("Logic utilization (in ALMs)"), registers=value("Total registers"),
-                bits=value("Total block memory bits"), blocks=value("Total RAM Blocks"),
+                dsp=value("Total DSP Blocks"), bits=value("Total block memory bits"),
+                blocks=value("Total RAM Blocks"),
                 setup=slack("Setup"), hold=slack("Hold"))
 
 

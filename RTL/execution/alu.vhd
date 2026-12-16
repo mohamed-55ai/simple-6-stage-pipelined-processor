@@ -56,14 +56,6 @@ entity alu is
 end entity alu;
 
 architecture rtl of alu is
-  function reverse_bits(value : word_t) return word_t is
-    variable reversed : word_t;
-  begin
-    for i in value'range loop
-      reversed(i) := value(value'high - i);
-    end loop;
-    return reversed;
-  end function;
 begin
   process (operand_a, operand_b, operation)
     variable a_u       : unsigned(31 downto 0);
@@ -73,8 +65,9 @@ begin
     variable wide_sum  : unsigned(32 downto 0);
     variable r         : std_logic_vector(31 downto 0);
     variable c         : std_logic;
-    variable shift_input : word_t;
-    variable shifted     : unsigned(32 downto 0);
+    variable factor : unsigned(31 downto 0);
+    variable product : unsigned(63 downto 0);
+    variable count : natural range 0 to 32;
   begin
     a_u := unsigned(operand_a);
     b_u := unsigned(operand_b);
@@ -101,15 +94,25 @@ begin
         if operation = ALU_SUB then c := not c; end if; -- C denotes borrow
       when ALU_AND => r := operand_a and operand_b;           -- AND
       when ALU_SHL | ALU_SHR =>
-        -- Shift the extra low zero along with the word. Bit 0 catches
-        -- the last bit shifted out, including for a count of exactly 32.
-        if b_u <= 32 then
-          shift_input := operand_a;
-          if operation = ALU_SHL then shift_input := reverse_bits(operand_a); end if;
-          shifted := shift_right(unsigned(shift_input & '0'), to_integer(b_u(5 downto 0)));
-          r := std_logic_vector(shifted(32 downto 1));
-          if operation = ALU_SHL then r := reverse_bits(r); end if;
-          c := shifted(0);
+        -- For n in 1..32, use A * 2**(n-1) or A * 2**(32-n).
+        -- Adjacent product bits give carry, including n = 32.
+        if b_u = 0 then
+          r := operand_a;
+        elsif b_u <= 32 then
+          count := to_integer(b_u(5 downto 0));
+          factor := (others => '0');
+          if operation = ALU_SHL then
+            factor(count - 1) := '1';
+          else
+            factor(32 - count) := '1';
+          end if;
+          product := a_u * factor;
+          if operation = ALU_SHL then
+            r := std_logic_vector(product(30 downto 0)) & '0';
+          else
+            r := std_logic_vector(product(63 downto 32));
+          end if;
+          c := product(31);
         end if;
       when ALU_SETC =>                                         -- SETC
         r := operand_a; c := '1';
