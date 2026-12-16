@@ -67,7 +67,7 @@ begin
     variable c         : std_logic;
     variable factor : unsigned(31 downto 0);
     variable product : unsigned(63 downto 0);
-    variable count : natural range 0 to 32;
+    variable index : unsigned(4 downto 0);
   begin
     a_u := unsigned(operand_a);
     b_u := unsigned(operand_b);
@@ -99,13 +99,12 @@ begin
         if b_u = 0 then
           r := operand_a;
         elsif b_u <= 32 then
-          count := to_integer(b_u(5 downto 0));
+          -- The low five bits wrap 32 to zero. Subtracting one
+          -- gives 0..31 for SHL. Its five-bit complement is 32-n.
+          index := b_u(4 downto 0) - 1;
+          if operation = ALU_SHR then index := not index; end if;
           factor := (others => '0');
-          if operation = ALU_SHL then
-            factor(count - 1) := '1';
-          else
-            factor(32 - count) := '1';
-          end if;
+          factor(to_integer(index)) := '1';
           product := a_u * factor;
           if operation = ALU_SHL then
             r := std_logic_vector(product(30 downto 0)) & '0';

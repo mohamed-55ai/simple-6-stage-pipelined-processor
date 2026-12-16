@@ -4,7 +4,7 @@ CMPS 301, Cairo University, Fall 2026. Team project to implement a 32-bit, six-s
 
 ## Project status
 
-See the [pipeline address measurements](docs/PIPELINE_AREA.md) for the latest area, timing and per-program stall comparisons.
+The latest static build uses 784 ALMs, 786 registers, 3 DSP blocks and 16 M10Ks. See the [MLAB and DSP results](docs/MLAB_DSP_RESULTS.md) for the selected design and the [earlier pipeline address trials](docs/PIPELINE_AREA.md) for the previous baseline.
 
 See the [area and timing comparison](docs/AREA_RESULTS.md) for the optimization trials and their verification results. To repeat the full regression and Quartus build in a fresh directory, run `python verification/measure_area.py trial_name`. Add `--jobs 0` for project defaults. Choose a new name for each run.
 
