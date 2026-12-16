@@ -126,17 +126,25 @@ entity interrupt_controller is
 end entity interrupt_controller;
 
 architecture rtl of interrupt_controller is
-    type state_t is (idle, push_frame, read_vec, wait_vec, complete);
+    type state_t is (IDLE, PUSH_FRAME, READ_VECTOR, WAIT_VECTOR, COMPLETE);
     signal state                 : state_t;
-    signal irq_sync_1            : std_logic;
-    signal irq_sync_2            : std_logic;
-    signal irq_previous          : std_logic;
-    signal irq_pending_int       : std_logic;
+    -- Five phases need only three state bits. Keep the extracted FSM binary
+    -- so its control state does not consume five one-hot registers.
+    attribute enum_encoding : string;
+    attribute enum_encoding of state_t : type is "000 001 010 011 100";
+    signal irq_meta              : std_logic;
+    signal irq_sync              : std_logic;
+    signal irq_sync_d            : std_logic;
+    signal irq_pending_reg       : std_logic;
     signal drain_active          : std_logic;
-    signal resume_pc            : std_logic_vector(11 downto 0);
-    signal saved_ccr_reg         : std_logic_vector(3 downto 0);
+    -- Reuse one PC register by FSM phase: admission frontier/IRQ return PC,
+    -- then vector target during COMPLETE. Separate saved/vector PC registers
+    -- would duplicate 12 state bits without overlapping lifetimes.
+    signal resume_pc_reg         : std_logic_vector(11 downto 0);
+    -- CCR[3] is reserved and architecturally zero; storing only Z/N/C saves one flop.
+    signal saved_ccr_reg         : std_logic_vector(2 downto 0);
     signal saved_idx_reg         : std_logic;
-    signal serving_irq           : std_logic;
+    signal servicing_external_irq : std_logic;
     signal irq_rise              : std_logic;
     signal sw_int_start          : std_logic;
     signal irq_service_start     : std_logic;
@@ -146,16 +154,16 @@ architecture rtl of interrupt_controller is
     signal int_write_req_int     : std_logic;
     signal int_read_req_int      : std_logic;
 begin
-    irq_rise <= irq_sync_2 and not irq_previous;
-    sw_int_start <= '1' when reset = '0' and state = idle and sw_int_valid = '1'
+    irq_rise <= irq_sync and not irq_sync_d;
+    sw_int_start <= '1' when reset = '0' and state = IDLE and sw_int_valid = '1'
                     and older_kill = '0' else '0';
-    irq_service_start <= '1' when reset = '0' and state = idle and irq_pending_int = '1'
+    irq_service_start <= '1' when reset = '0' and state = IDLE and irq_pending_reg = '1'
                          and drain_active = '1' and sw_int_start = '0'
                          and final_halted = '0' and stages_empty = '1'
                          and fetch_idle = '1' and partial_header = '0'
                          and w1_outstanding = '0' else '0';
     controller_active <= '1' when reset = '0'
-                         and (state /= idle or sw_int_start = '1'
+                         and (state /= IDLE or sw_int_start = '1'
                               or irq_service_start = '1') else '0';
 
     candidate_next_pc <= candidate_pred_pc when candidate_pred_taken = '1'
@@ -163,54 +171,54 @@ begin
 
     int_busy <= controller_active;
     int_active <= controller_active;
-    irq_drain_int <= '1' when reset = '0' and irq_pending_int = '1' and state = idle
+    irq_drain_int <= '1' when reset = '0' and irq_pending_reg = '1' and state = IDLE
                      and final_halted = '0' else '0';
     irq_drain <= irq_drain_int;
     irq_allow_w2 <= '1' when irq_drain_int = '1'
                     and (partial_header = '1' or w1_outstanding = '1')
                     else '0';
-    irq_pending <= irq_pending_int;
+    irq_pending <= irq_pending_reg;
 
-    int_write_req_int <= '1' when reset = '0' and state = push_frame else '0';
-    int_read_req_int <= '1' when reset = '0' and state = read_vec else '0';
+    int_write_req_int <= '1' when reset = '0' and state = PUSH_FRAME else '0';
+    int_read_req_int <= '1' when reset = '0' and state = READ_VECTOR else '0';
     int_write_req <= int_write_req_int;
     int_read_req <= int_read_req_int;
     int_sp_we <= int_write_req_int;
     int_sp_addr_sel <= '0';
     int_sp_update_sel <= "10";
-    int_sp_commit <= '1' when reset = '0' and state = push_frame
+    int_sp_commit <= '1' when reset = '0' and state = PUSH_FRAME
                      and int_write_accepted = '1' else '0';
-    int_vector_select <= "01" when serving_irq = '1' and state /= idle
-                         else "10" when state /= idle
+    int_vector_select <= "01" when servicing_external_irq = '1' and state /= IDLE
+                         else "10" when state /= IDLE
                          else "00";
     int_idx_saved <= saved_idx_reg;
-    -- Each output is sampled in its own phase: push_frame or complete.
-    saved_return_pc <= resume_pc;
-    saved_ccr <= saved_ccr_reg;
-    int_load_pc <= '1' when reset = '0' and state = complete else '0';
-    int_load_pc_value <= resume_pc;
-    sw_int_consume <= '1' when reset = '0' and state = complete
-                      and serving_irq = '0' else '0';
+    -- Return context is consumed by the frame write; vector PC is consumed in COMPLETE.
+    saved_return_pc <= resume_pc_reg;
+    saved_ccr <= '0' & saved_ccr_reg;
+    int_load_pc <= '1' when reset = '0' and state = COMPLETE else '0';
+    int_load_pc_value <= resume_pc_reg;
+    sw_int_consume <= '1' when reset = '0' and state = COMPLETE
+                      and servicing_external_irq = '0' else '0';
     -- The same frontier tracks accepted packets and recovery during drain.
     -- drain_active keeps the original one-cycle qualification for IRQ service.
-    drain_resume_pc <= resume_pc;
+    drain_resume_pc <= resume_pc_reg;
 
     process (clk)
     begin
         if rising_edge(clk) then
             if reset = '1' then
-                irq_sync_1 <= '0';
-                irq_sync_2 <= '0';
-                irq_previous <= '0';
-                irq_pending_int <= '0';
+                irq_meta <= '0';
+                irq_sync <= '0';
+                irq_sync_d <= '0';
+                irq_pending_reg <= '0';
             else
-                irq_sync_1 <= intr;
-                irq_sync_2 <= irq_sync_1;
-                irq_previous <= irq_sync_2;
+                irq_meta <= intr;
+                irq_sync <= irq_meta;
+                irq_sync_d <= irq_sync;
                 if irq_rise = '1' then
-                    irq_pending_int <= '1';
+                    irq_pending_reg <= '1';
                 elsif irq_service_start = '1' then
-                    irq_pending_int <= '0';
+                    irq_pending_reg <= '0';
                 end if;
             end if;
         end if;
@@ -224,7 +232,7 @@ begin
             else
                 -- A software INT can redirect the PC while an IRQ is draining.
                 -- Restart drain from the new admission frontier after vector fetch.
-                if sw_int_start = '1' or irq_service_start = '1' or irq_pending_int = '0' then
+                if sw_int_start = '1' or irq_service_start = '1' or irq_pending_reg = '0' then
                     drain_active <= '0';
                 elsif irq_drain_int = '1' then
                     drain_active <= '1';
@@ -237,53 +245,53 @@ begin
     begin
         if rising_edge(clk) then
             if reset = '1' then
-                state <= idle;
-                resume_pc <= (others => '0');
+                state <= IDLE;
+                resume_pc_reg <= (others => '0');
                 saved_ccr_reg <= (others => '0');
                 saved_idx_reg <= '0';
-                serving_irq <= '0';
+                servicing_external_irq <= '0';
             else
                 case state is
-                    when idle =>
+                    when IDLE =>
                         if sw_int_start = '1' then
-                            resume_pc <= sw_int_seq_pc;
-                            saved_ccr_reg <= current_ccr;
+                            resume_pc_reg <= sw_int_seq_pc;
+                            saved_ccr_reg <= current_ccr(2 downto 0);
                             saved_idx_reg <= sw_int_idx;
-                            serving_irq <= '0';
-                            state <= push_frame;
+                            servicing_external_irq <= '0';
+                            state <= PUSH_FRAME;
                         elsif irq_service_start = '1' then
-                            saved_ccr_reg <= current_ccr;
+                            saved_ccr_reg <= current_ccr(2 downto 0);
                             saved_idx_reg <= '0';
-                            serving_irq <= '1';
-                            state <= push_frame;
+                            servicing_external_irq <= '1';
+                            state <= PUSH_FRAME;
                         elsif boot_pc_load = '1' then
-                            resume_pc <= boot_pc;
+                            resume_pc_reg <= boot_pc;
                         elsif older_recovery_valid = '1' then
-                            resume_pc <= older_recovery_pc;
+                            resume_pc_reg <= older_recovery_pc;
                         elsif packet_fire = '1' then
-                            resume_pc <= candidate_next_pc;
+                            resume_pc_reg <= candidate_next_pc;
                         end if;
-                    when push_frame =>
+                    when PUSH_FRAME =>
                         if int_write_accepted = '1' then
-                            state <= read_vec;
+                            state <= READ_VECTOR;
                         end if;
-                    when read_vec =>
+                    when READ_VECTOR =>
                         if int_read_accepted = '1' then
-                            state <= wait_vec;
+                            state <= WAIT_VECTOR;
                         end if;
-                    when wait_vec =>
+                    when WAIT_VECTOR =>
                         if int_resp_valid = '1' then
                             -- The stack write has completed. The vector is now
                             -- the next PC, even if a second IRQ is pending.
-                            resume_pc <= int_resp_data(11 downto 0);
-                            state <= complete;
+                            resume_pc_reg <= int_resp_data(11 downto 0);
+                            state <= COMPLETE;
                         end if;
-                    when complete =>
+                    when COMPLETE =>
                         if older_recovery_valid = '1' then
-                            resume_pc <= older_recovery_pc;
+                            resume_pc_reg <= older_recovery_pc;
                         end if;
-                        state <= idle;
-                        serving_irq <= '0';
+                        state <= IDLE;
+                        servicing_external_irq <= '0';
                 end case;
             end if;
         end if;

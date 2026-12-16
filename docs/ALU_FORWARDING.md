@@ -33,3 +33,18 @@ Every case matched the reference individually for cycles, stalled edges, hazard 
 Run `python verification/measure_area.py repeat --jobs 0` with a fresh label. Append `--compare 25_index_retry` when that local baseline log is available. The selected build is in `build/area/28_forward/`. Its reports, simulation log and performance.json are local artifacts.
 
 The selected compilation completed with zero errors and 19 warnings. Pin locations for all 67 pins and external I/O constraints still need board validation. The 50 MHz constrained clock passed. Repeat the fit on the course release 16.1.0.196 and verify the official programs before ranking.
+
+## One-hot data mux experiment | 16 December 2026
+
+A matched Quartus Prime Lite 25.1 experiment replaced the encoded source select plus `case` data mux with one-hot winner masks and a masked-OR mux for each operand. The parent is the current working tree with the existing 3-bit interrupt FSM encoding. Both fits targeted Cyclone V 5CSEMA5F31C6, used the same 20 ns SDC and integration MIF, and ran the fitter with one worker.
+
+| Trial | Change | ALMs | Δ ALMs | Registers | Forwarding-unit ALMs needed | Forwarding combinational ALUTs | DSP | RAM blocks |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Parent | Encoded select and case mux | 744 | 0 | 748 | 52.3 | 82 | 3 | 16 |
+| Rejected | One-hot masked-OR data mux | 836 | +92 | 748 | 101.8 | 201 | 3 | 16 |
+
+Questa 2025.2 passed the 110,592-case forwarding regression for the candidate when run directly at 1 ps resolution. The top-level regression script launches nested simulator sessions without carrying the outer time resolution, so it is not a valid way to run this bench at 1 ps. The candidate was rejected on area; the original forwarding RTL was restored.
+
+## Shared eligibility experiment | 16 December 2026
+
+A second isolated trial factored each producer's `valid AND regwrite` condition into one signal shared by both operand paths. Questa 2025.2 passed the same 110,592 directed forwarding cases at 1 ps resolution. Quartus Prime Lite 25.1 reported the same **744 full-design ALMs**, **748 registers**, **52.3 direct forwarding-unit ALMs needed** and **82 forwarding-unit combinational ALUTs** as the parent. The factoring was rejected because it added source complexity without reducing area; the original RTL is restored.

@@ -31,6 +31,27 @@ Each of 132 runs matched individually across cycles, stalled edges, hazards, glo
 
 The existing fetch scoreboard consumed 269 packets in 512 cycles for every variant. A separate deterministic comparison checked trials 33 and 34 against the original fetch unit over 20,000 cycles. Both matched controls every cycle and packet values whenever complete, including 5,144 admissions. The reference drives both memory reply streams.
 
+## Interrupt FSM encoding trial | 16 December 2026
+
+A matched Quartus Prime Lite 25.1 trial changed only the encoding of the five-state interrupt FSM in `interrupt_controller.vhd`. The parent source is an isolated copy of the current working tree with the explicit encoding attribute removed; it retains the other pre-existing interrupt-controller edits. Both builds target Cyclone V 5CSEMA5F31C6, use the same 20 ns SDC and integration MIF, and fit with one worker.
+
+| Trial | FSM encoding | ALMs | Δ ALMs | Registers | DSP | RAM blocks | RAM bits | Minimum setup ns | Minimum hold ns |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Parent | Quartus one-hot | 753 | 0 | 750 | 3 | 16 | 131,072 | 4.068 | 0.128 |
+| Candidate | Explicit 3-bit binary | **744** | **-9** | 748 | 3 | 16 | 131,072 | 3.583 | 0.125 |
+
+The binary encoding reduced the full fit by 9 ALMs and 2 registers. The minimum setup and hold slack stayed positive; minimum setup slack fell by 0.485 ns. Quartus reported 0 fit errors. The fitter skipped timing- and routability-driven optimizations in Auto Fit mode. Timing analysis also says the design is not fully constrained, and the 67 pins still lack exact board locations.
+
+The dedicated `tb_irq_pc` passed on both parent and candidate. `tb_processor` passed on both with the baseline program, 50 IRQ timings and 80 reset timings; all 131 per-run cycle, stall, hazard, hold and flush rows matched. The full `sim/run_all_available.do` run stopped at `tb_alu_forward` with `Forwarding mismatch on R0 controls=000` on both versions (after `tb_fetch` passed with 269 packets). Python unit tests were unavailable because `python.exe` resolves to a blocked Windows Store alias. Treat this as a measured area candidate with targeted interrupt coverage; rerun the full supported regression before treating it as a fully validated release result.
+
+Quartus commands from each project `quartus` directory:
+
+```powershell
+quartus_map --read_settings_files=on --write_settings_files=off processor -c processor
+quartus_fit --read_settings_files=on --write_settings_files=off --parallel=1 processor -c processor
+quartus_sta --parallel=1 --post_fpp --do_report_timing processor -c processor
+```
+
 ## Repeat locally
 
 Run from the repository root with the baseline commit available in Git.

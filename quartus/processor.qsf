@@ -29,4 +29,4 @@ set_global_assignment -name VHDL_FILE ../RTL/memory/unified_ram.vhd
 set_global_assignment -name VHDL_FILE ../RTL/memory/memory_controller.vhd
 set_global_assignment -name VHDL_FILE ../RTL/if/fetch_stage.vhd
 set_global_assignment -name VHDL_FILE ../RTL/processor.vhd
-set_global_assignment -name LAST_QUARTUS_VERSION "20.1.1 Lite Edition"
+set_global_assignment -name LAST_QUARTUS_VERSION "25.1std.0 Lite Edition"
