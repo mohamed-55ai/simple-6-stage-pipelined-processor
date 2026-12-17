@@ -15,6 +15,7 @@ MARKERS = (
     "TB_DECODE_RF: ALL CHECKS PASSED", "TB_WRITEBACK_HALT: ALL CHECKS PASSED",
     "PASS: Option B Member 4", "PASS tb_processor:", "PASS tb_logic_program",
     "PASS tb_alu_equivalence", "PASS tb_register_file 2048", "PASS tb_irq_pc",
+    "PASS tb_stack_control_area", "PASS tb_swap_area",
 )
 
 

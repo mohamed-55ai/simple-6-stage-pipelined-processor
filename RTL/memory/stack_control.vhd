@@ -68,6 +68,17 @@ begin
     valid_owner  <= EX2_MEM_Valid or INT_PUSH_FRAME;
     actual_sp_we <= sp_commit_sel and sp_we_sel and valid_owner;
 
+    -- synthesis translate_off
+    check_step_direction : process (CLK)
+    begin
+        if rising_edge(CLK) then
+            assert not (Reset = '0' and actual_sp_we = '1' and
+                        sp_upd_sel = "10" and sp_addr_sel = '1')
+                report "Invalid SP decrement with SP+1 address" severity failure;
+        end if;
+    end process;
+    -- synthesis translate_on
+
     -- 4. Reset override logic (forces selector "11" -> 4095 and enables SP register)
     sp_en        <= actual_sp_we or Reset;
     mux_upd_ctrl <= "11" when (Reset = '1') else sp_upd_sel;
