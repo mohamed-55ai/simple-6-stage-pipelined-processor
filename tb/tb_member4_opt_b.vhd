@@ -537,6 +537,10 @@ begin
         -- POP reads M[SP+1], captures data once, then increments SP.
         mem_valid <= '1'; is_mem_read <= '1'; is_mem_write <= '0';
         sp_addr_sel <= '1'; sp_update_sel <= "01"; sp_we <= '1';
+        wait for 1 ns;
+        assert sp_value = x"00000ffe" report "POP pre-read SP wrong" severity failure;
+        assert sp_mem_addr = x"fff" report "POP SP+1 address wrong" severity failure;
+        assert mem_addr = x"fff" report "POP RAM address wrong" severity failure;
         old_count := data_read_count;
         tick;
         assert data_read_count = old_count + 1 report "POP read was not accepted" severity failure;

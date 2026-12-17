@@ -117,7 +117,8 @@ begin
   temp_reg : entity work.swap_temp
     port map (clk, rst, temp_capture_i, phase1_use_i,
               temp_phase1_fire, older_kill, fwd_a_i, temp_i, temp_valid_i);
-  alu_a_i <= temp_i when is_swap = '1' and swap_phase = '1' and temp_valid_i = '1'
+  -- SWAP phase 1 follows a fired phase-0 capture; invalid data is not committed.
+  alu_a_i <= temp_i when is_swap = '1' and swap_phase = '1'
              else fwd_a_i;
   -- Select the ALU input directly. Store data still uses forwarded B.
   alu_b_sel <= alu_src2_imm & select_b_i;
