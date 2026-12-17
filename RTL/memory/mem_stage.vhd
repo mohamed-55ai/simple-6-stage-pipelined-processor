@@ -192,17 +192,8 @@ begin
                     and mem_stall_int = '0' and is_int = '0' else '0';
     wb_valid_int <= mem_done_int;
 
-    process (io_read, ex2_mem_input_data, mem_load_data_int, mem_valid, older_kill)
-    begin
-        ld_data_int <= (others => '0');
-        if mem_valid = '1' and older_kill = '0' then
-            if io_read = '1' then
-                ld_data_int <= ex2_mem_input_data;
-            else
-                ld_data_int <= mem_load_data_int;
-            end if;
-        end if;
-    end process;
+    -- WB validity suppresses this value for empty or killed MEM entries.
+    ld_data_int <= ex2_mem_input_data when io_read = '1' else mem_load_data_int;
 
     u_output : entity work.output_interface(rtl)
         port map (
