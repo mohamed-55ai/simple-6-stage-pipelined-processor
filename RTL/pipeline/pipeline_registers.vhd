@@ -51,13 +51,42 @@ begin
     process (clk)
     begin
         if rising_edge(clk) then
+            -- These wide payload fields are consumed only for a valid entry.
+            -- Let a concurrent load update them while reset/flush invalidates it.
+            if load = '1' then
+                r.pc <= d.pc;
+                r.seq_pc <= d.seq_pc;
+                r.read_data1 <= d.read_data1;
+                r.read_data2 <= d.read_data2;
+                r.w2 <= d.w2;
+            end if;
+
+            -- Keep valid and architectural controls at their original priority.
             if reset = '1' then
                 r.valid <= '0';
                 r.ctrl.reg_write <= '0';  -- preserve the reset contract
             elsif flush = '1' then
                 r.valid <= '0';
             elsif load = '1' then
-                r <= d;                  -- d.valid = '0' inserts a bubble
+                r.pred_taken <= d.pred_taken;
+                r.pred_valid <= d.pred_valid;
+                r.int_idx <= d.int_idx;
+                r.use_a <= d.use_a;
+                r.use_b <= d.use_b;
+                r.rsrc1 <= d.rsrc1;
+                r.rsrc2 <= d.rsrc2;
+                r.rdst <= d.rdst;
+                r.alu_op <= d.alu_op;
+                r.alu_src2 <= d.alu_src2;
+                r.en_c <= d.en_c;
+                r.en_z <= d.en_z;
+                r.en_n <= d.en_n;
+                r.is_shift <= d.is_shift;
+                r.is_swap <= d.is_swap;
+                r.swap_phase <= d.swap_phase;
+                r.branch_type <= d.branch_type;
+                r.ctrl <= d.ctrl;
+                r.valid <= d.valid;       -- d.valid = '0' inserts a bubble
             end if;
         end if;
     end process;

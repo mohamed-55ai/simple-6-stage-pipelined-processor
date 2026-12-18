@@ -2,7 +2,7 @@
 
 ## Decision
 
-Keep the three verified RTL changes in [stack_control.vhd](../RTL/memory/stack_control.vhd#L55), [mem_stage.vhd](../RTL/memory/mem_stage.vhd#L190), and [ex1_stage.vhd](../RTL/execution/ex1_stage.vhd#L117). The measured design falls from 676 to 655 ALMs, a reduction of 21 ALMs (3.11%). Registers fall from 750 to 749 at the final step. DSP and RAM usage stay constant, and all 132 named performance cases match the original baseline exactly.
+Keep the three verified RTL changes in [stack_control.vhd](../RTL/memory/stack_control.vhd#L55), [mem_stage.vhd](../RTL/memory/mem_stage.vhd#L190), and [ex1_stage.vhd](../RTL/execution/ex1_stage.vhd#L119). The measured design falls from 676 to 655 ALMs, a reduction of 21 ALMs (3.11%). Registers fall from 750 to 749 at the final step. DSP and RAM usage stay constant, and all 132 named performance cases match the original baseline exactly.
 
 ## Baseline and method
 
@@ -28,7 +28,7 @@ Thus an empty or killed MEM slot may carry an arbitrary load-data value, but it 
 
 ### Remove `temp_valid` from the EX1 SWAP data select: 660 to 655 ALMs
 
-In [ex1_stage.vhd](../RTL/execution/ex1_stage.vhd#L117), the `temp_valid_i` condition was removed from the 32-bit ALU-A selection at lines 120–122. SWAP phase 1 follows a phase-0 temporary capture. The validity signal still participates in `operands_ready` at lines 137–138, while the processor only fires EX1 for a valid, loaded, unflushed, non-reset instruction and asserts that `ex1_fire` implies `operands_ready` (`RTL/processor.vhd`, lines 128 and 152). Invalid payload therefore cannot advance into a committing instruction. Forwarded store data remains on the B operand path.
+In [ex1_stage.vhd](../RTL/execution/ex1_stage.vhd#L119), the `temp_valid_i` condition was removed from the 32-bit ALU-A selection at lines 119–120. SWAP phase 1 follows a phase-0 temporary capture. The validity signal still participates in `operands_ready` at lines 129–130, while the processor only fires EX1 for a valid, loaded, unflushed, non-reset instruction and asserts that `ex1_fire` implies `operands_ready` (`RTL/processor.vhd`, lines 128 and 152). Invalid payload therefore cannot advance into a committing instruction. Forwarded store data remains on the B operand path.
 
 ## Full processor comparison
 
