@@ -43,6 +43,8 @@ architecture structural of processor_core is
   signal wb_data, mem_data : word_t;
   signal ccr_value, restored : ccr_t;
   signal alu_result, input_sample, store_value : word_t;
+  signal ex1_forwarded_a : word_t;
+  signal ex_rf_a, ex_rf_b : word_t;
   signal xx_ready, fd_busy, irq_fence : std_logic;
 begin
   flags <= ccr_value;
@@ -89,9 +91,10 @@ begin
   if_id : entity work.if_id_register port map (
     clk, reset, flush_fd, packet_fire, consume, candidate, fd);
 
-  decode_stage : entity work.id_stage port map (
+  decode_stage : entity work.id_stage generic map (g_late_rf_read => true) port map (
     clk, reset, fd, flush_fd, issue, rf_we, wb_rd, wb_data, dx_next,
-    consume, open, phase, open, open, id_hlt, use_a, use_b, src_a, src_b, regs);
+    consume, open, phase, open, open, id_hlt, use_a, use_b, src_a, src_b, regs,
+    dx.rsrc1, dx.rsrc2, ex_rf_a, ex_rf_b);
   id_ex1 : entity work.id_ex1_register port map (clk, reset, flush_dx, load_dx, dx_next, dx);
   halt : entity work.halt_control port map (
     clk, reset, fd.valid, id_hlt, recovery, halt_event, stop_if, open, final_halt);
@@ -131,26 +134,41 @@ begin
   sample_input : entity work.input_interface port map (
     clk, reset, dx.valid, dx.ctrl.io_read, flush_dx, load_xx, in_port, input_sample);
   execute1 : entity work.ex1_stage port map (
-    clk => clk, rst => reset, is_swap => dx.is_swap, swap_phase => dx.swap_phase,
-    temp_capture => ex1_fire, temp_phase1_fire => ex1_fire, older_kill => flush_dx,
+    is_swap => dx.is_swap, swap_phase => dx.swap_phase,
     src_a_id => dx.rsrc1, src_b_id => dx.rsrc2, use_a => dx.use_a, use_b => dx.use_b,
-    rf_a => dx.read_data1, rf_b => dx.read_data2,
+    rf_a => ex_rf_a, rf_b => ex_rf_b,
     ex1_valid => xx.valid, ex1_regwrite => xx.ctrl.reg_write, ex1_rd => xx.rd,
     ex1_ready => xx_ready, ex1_data => xx.payload,
     ex2_valid => xm.valid, ex2_regwrite => xm.ctrl.reg_write, ex2_rd => xm.rd,
     ex2_ready => mem_done, ex2_data => mw_next.data,
     wb_valid => wb_forward, wb_regwrite => mw.reg_write, wb_rd => wb_rd,
     wb_ready => '1', wb_data => wb_data, alu_op => dx.alu_op, alu_src2_imm => dx.alu_src2,
-    en_c => dx.en_c, is_shift => dx.is_shift, w2 => dx.w2, fwd_a => open, fwd_b => open,
+    en_c => dx.en_c, is_shift => dx.is_shift, w2 => dx.w2, fwd_a => ex1_forwarded_a, fwd_b => open,
     base => xx_next.base, store_data => store_value, alu_result => alu_result,
     alu_flags => xx_next.alu_flags, en_c_eff => xx_next.en_c_eff, operands_ready => operands_ready);
 
   -- synthesis translate_off
   check_issue : process(clk)
+    variable swap_pending : boolean := false;
+    variable swap_original : word_t := (others => '0');
   begin
     if rising_edge(clk) then
       assert ex1_fire /= '1' or operands_ready = '1'
         report "EX1 advanced with an unavailable operand" severity failure;
+      if reset = '1' or flush_dx = '1' then
+        swap_pending := false;
+      elsif ex1_fire = '1' and dx.is_swap = '1' then
+        if dx.swap_phase = '0' then
+          swap_original := ex1_forwarded_a;
+          swap_pending := true;
+        else
+          assert swap_pending and xx.valid = '1' and xx.ctrl.reg_write = '1' and xx.rd = dx.rsrc1
+            report "SWAP phase 1 lost its phase 0 producer" severity failure;
+          assert ex1_forwarded_a = swap_original
+            report "SWAP phase 1 did not recover forwarded F1" severity failure;
+          swap_pending := false;
+        end if;
+      end if;
     end if;
   end process;
   -- synthesis translate_on

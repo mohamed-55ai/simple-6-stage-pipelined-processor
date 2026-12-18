@@ -4,10 +4,11 @@ use ieee.numeric_std.all;
 use work.isa_pkg.all;
 
 -- 8 x 32 register file, two combinational read ports, one clocked write
--- port, independent WB->ID bypass on each read port.  R0 is an ordinary
+-- port, optional WB->ID bypass on each read port.  R0 is an ordinary
 -- register (no Rd != 0 rule).  Reset clears all registers (team convention);
 -- reset wins over a concurrent write.
 entity register_file is
+    generic (g_wb_bypass : boolean := true);
     port (
         clk     : in  std_logic;
         reset   : in  std_logic;
@@ -44,14 +45,14 @@ begin
         end if;
     end process;
 
-    rdata_a <= wdata when we = '1' and waddr = raddr_a else
+    rdata_a <= wdata when g_wb_bypass and we = '1' and waddr = raddr_a else
                -- synthesis translate_off
                (others => 'X') when is_x(raddr_a) else
                -- synthesis translate_on
                bank_a(to_integer(unsigned(raddr_a))) when valid(to_integer(unsigned(raddr_a))) = '1'
                else (others => '0');
 
-    rdata_b <= wdata when we = '1' and waddr = raddr_b else
+    rdata_b <= wdata when g_wb_bypass and we = '1' and waddr = raddr_b else
                -- synthesis translate_off
                (others => 'X') when is_x(raddr_b) else
                -- synthesis translate_on

@@ -6,12 +6,14 @@ entity tb_register_file is end;
 architecture test of tb_register_file is
     signal clk, rst, we : std_logic := '0';
     signal a,b,w : reg_id_t := "000";
-    signal x,y,z : word_t := (others=>'0');
+    signal late_a, late_b, x,y,z : word_t := (others=>'0');
     signal regs : reg_array_t;
     function rid(i:natural) return reg_id_t is
     begin return std_logic_vector(to_unsigned(i,3)); end;
 begin
     dut: entity work.register_file port map (clk,rst,a,b,x,y,we,w,z,regs);
+    late_rf: entity work.register_file generic map (g_wb_bypass => false)
+        port map (clk,rst,a,b,late_a,late_b,we,w,z,open);
     process
         variable ref : reg_array_t := (others=>(others=>'0'));
         variable n : natural := 0;
@@ -38,6 +40,8 @@ begin
                         if mode=2 then rst<='1'; else rst<='0'; end if;
                         if mode=0 then we<='0'; else we<='1'; end if;
                         wait for 10 ns;
+                        assert late_a=ref(i) and late_b=ref(j)
+                            report "Late RF bypassed before the write edge" severity failure;
                         if we='1' then ref(k):=z; end if;
                         assert x=ref(i) and y=ref(j) report "bypass" severity failure;
                         clk<='1';
@@ -47,7 +51,7 @@ begin
                         -- Keep WE asserted through consecutive writes during refill.
                         if mode /= 3 then we <= '0'; end if;
                         wait for 5 ns;
-                        assert x=ref(i) and y=ref(j) and regs=ref report "stored" severity failure;
+                        assert x=ref(i) and y=ref(j) and late_a=ref(i) and late_b=ref(j) and regs=ref report "stored" severity failure;
                     end loop;
                 end loop;
             end loop;
@@ -59,6 +63,7 @@ begin
             wait for 10 ns;
             assert x=ref(i) and y=ref(i) report "refill mismatch" severity failure;
         end loop;
+        report "PASS late RF 2048";
         report "PASS tb_register_file " & integer'image(n);
         wait;
     end process;

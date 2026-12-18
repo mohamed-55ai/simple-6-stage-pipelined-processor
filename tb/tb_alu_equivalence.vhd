@@ -16,8 +16,7 @@ begin
   dut : entity work.alu port map (a, b, shift_amount, op, result, z, n, c);
   ex1_shift_dut : entity work.ex1_stage
     port map (
-      clk => '0', rst => '0', is_swap => '0', swap_phase => '0',
-      temp_capture => '0', temp_phase1_fire => '0', older_kill => '0',
+      is_swap => '0', swap_phase => '0',
       src_a_id => "000", src_b_id => "000", use_a => '0', use_b => '0',
       rf_a => ex1_shift_a, rf_b => x"00000000",
       ex1_valid => '0', ex1_regwrite => '0', ex1_rd => "000",

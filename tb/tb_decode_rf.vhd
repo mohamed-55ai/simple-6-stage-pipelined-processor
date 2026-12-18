@@ -136,7 +136,8 @@ begin
             wb_data => s_wb_data, id_ex1_next => s_next, id_consumes => s_cons,
             micro_fire => s_fire, swap_phase => s_phase, swap_active => s_active,
             id_valid => s_idv, id_is_hlt => s_hlt, id_use_a => s_ua,
-            id_use_b => s_ub, id_rsrc1 => s_r1, id_rsrc2 => s_r2, regs => s_regs);
+            id_use_b => s_ub, id_rsrc1 => s_r1, id_rsrc2 => s_r2, regs => s_regs,
+            ex_rsrc1 => "000", ex_rsrc2 => "000", ex_data1 => open, ex_data2 => open);
 
     u_reg : entity work.id_ex1_register
         port map (clk => clk, reset => r_reset, flush => r_flush,

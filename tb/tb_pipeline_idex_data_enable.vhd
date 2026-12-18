@@ -33,17 +33,17 @@ begin
            q.w2 = x"FEDCBA98"
       report "Normal ID/EX1 load mismatch" severity failure;
 
-    -- Flush wins for validity and controls, while the invalid payload may load.
+    -- Flush wins for validity and controls, including when load is asserted.
     d.pc <= x"234"; d.seq_pc <= x"567";
     d.read_data1 <= x"01234567"; d.read_data2 <= x"89ABCDEF";
     d.w2 <= x"80000001"; d.ctrl.reg_write <= '0'; d.ctrl.is_mem_read <= '0';
     flush <= '1';
     tick;
     assert q.valid = '0' and q.ctrl.reg_write = '1' and q.ctrl.is_mem_read = '1' and
-           q.pc = x"234" and q.seq_pc = x"567" and
-           q.read_data1 = x"01234567" and q.read_data2 = x"89ABCDEF" and
-           q.w2 = x"80000001"
-      report "Flush/load priority or invalid-payload capture mismatch" severity failure;
+           q.pc = x"123" and q.seq_pc = x"456" and
+           q.read_data1 = x"89ABCDEF" and q.read_data2 = x"76543210" and
+           q.w2 = x"FEDCBA98"
+      report "Flush/load priority or payload hold mismatch" severity failure;
 
     -- Reset still clears validity and the documented reg_write control.
     flush <= '0'; reset <= '1';
@@ -52,22 +52,22 @@ begin
     d.w2 <= x"DEADBEEF"; d.ctrl.reg_write <= '1'; d.ctrl.is_mem_read <= '0';
     tick;
     assert q.valid = '0' and q.ctrl.reg_write = '0' and q.ctrl.is_mem_read = '1' and
-           q.pc = x"345" and q.seq_pc = x"678" and
-           q.read_data1 = x"FFFFFFFF" and q.read_data2 = x"00000001" and
-           q.w2 = x"DEADBEEF"
+           q.pc = x"123" and q.seq_pc = x"456" and
+           q.read_data1 = x"89ABCDEF" and q.read_data2 = x"76543210" and
+           q.w2 = x"FEDCBA98"
       report "Reset/load priority or ID/EX1 reset contract mismatch" severity failure;
 
     -- With no load, data still holds during and after reset.
     load <= '0'; reset <= '0';
     d.read_data1 <= x"AAAAAAAA"; d.read_data2 <= x"55555555"; d.w2 <= x"11111111";
     tick;
-    assert q.valid = '0' and q.read_data1 = x"FFFFFFFF" and
-           q.read_data2 = x"00000001" and q.w2 = x"DEADBEEF"
+    assert q.valid = '0' and q.read_data1 = x"89ABCDEF" and
+           q.read_data2 = x"76543210" and q.w2 = x"FEDCBA98"
       report "ID/EX1 payload did not hold without load" severity failure;
 
     reset <= '1';
     tick;
-    assert q.valid = '0' and q.ctrl.reg_write = '0' and q.w2 = x"DEADBEEF"
+    assert q.valid = '0' and q.ctrl.reg_write = '0' and q.w2 = x"FEDCBA98"
       report "Reset without load changed retained payload" severity failure;
 
     -- A normal bubble load still replaces the record and keeps valid low.

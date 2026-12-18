@@ -93,6 +93,7 @@ use work.isa_pkg.all;
 -- Decode wrapper: decoder + operand selectors + register file + SWAP
 -- controller.  Produces the ID/EX1 next-record and the events Fetch/HDU use.
 entity id_stage is
+    generic (g_late_rf_read : boolean := false);
     port (
         clk          : in  std_logic;
         reset        : in  std_logic;
@@ -116,7 +117,9 @@ entity id_stage is
         id_use_b     : out std_logic;
         id_rsrc1     : out reg_id_t;
         id_rsrc2     : out reg_id_t;
-        regs         : out reg_array_t
+        regs         : out reg_array_t;
+        ex_rsrc1, ex_rsrc2 : in reg_id_t;
+        ex_data1, ex_data2 : out word_t
     );
 end entity id_stage;
 
@@ -138,6 +141,7 @@ architecture rtl of id_stage is
     signal rsrc1, rsrc2, rdst : reg_id_t;
     signal uses1, uses2 : std_logic;
     signal rdata_a, rdata_b : word_t;
+    signal rf_addr_a, rf_addr_b : reg_id_t;
     signal phase, fire : std_logic;
 begin
     opcode <= get_opcode(if_id.w1);
@@ -169,10 +173,15 @@ begin
             Rsrc1 => rsrc1, Rsrc2 => rsrc2, Rdst => rdst,
             Uses_Rsrc1 => uses1, Uses_Rsrc2 => uses2);
 
-    u_rf : entity work.register_file
+    rf_addr_a <= ex_rsrc1 when g_late_rf_read else rsrc1;
+    rf_addr_b <= ex_rsrc2 when g_late_rf_read else rsrc2;
+    ex_data1 <= rdata_a;
+    ex_data2 <= rdata_b;
+    -- In EX1 the forwarding unit already supplies WB data on a collision.
+    u_rf : entity work.register_file generic map (g_wb_bypass => not g_late_rf_read)
         port map (
             clk => clk, reset => reset,
-            raddr_a => rsrc1, raddr_b => rsrc2,
+            raddr_a => rf_addr_a, raddr_b => rf_addr_b,
             rdata_a => rdata_a, rdata_b => rdata_b,
             we => rf_we, waddr => wb_rd, wdata => wb_data, regs => regs);
 

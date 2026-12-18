@@ -4,8 +4,7 @@ use ieee.std_logic_1164.all;
 entity tb_ex1_operand_share is end entity;
 
 architecture test of tb_ex1_operand_share is
-  signal clk, rst : std_logic := '0';
-  signal is_swap, swap_phase, temp_capture, temp_phase1_fire, older_kill : std_logic := '0';
+  signal is_swap, swap_phase : std_logic := '0';
   signal src_a_id, src_b_id : std_logic_vector(2 downto 0) := "001";
   signal use_a, use_b : std_logic := '1';
   signal rf_a, rf_b : std_logic_vector(31 downto 0) := (others => '0');
@@ -28,9 +27,8 @@ architecture test of tb_ex1_operand_share is
 begin
   dut : entity work.ex1_stage
     port map (
-      clk => clk, rst => rst, is_swap => is_swap, swap_phase => swap_phase,
-      temp_capture => temp_capture, temp_phase1_fire => temp_phase1_fire,
-      older_kill => older_kill, src_a_id => src_a_id, src_b_id => src_b_id,
+      is_swap => is_swap, swap_phase => swap_phase,
+      src_a_id => src_a_id, src_b_id => src_b_id,
       use_a => use_a, use_b => use_b, rf_a => rf_a, rf_b => rf_b,
       ex1_valid => ex1_valid, ex1_regwrite => ex1_regwrite, ex1_rd => ex1_rd,
       ex1_ready => ex1_ready, ex1_data => ex1_data,
@@ -44,18 +42,7 @@ begin
       alu_flags => alu_flags, en_c_eff => en_c_eff, operands_ready => operands_ready);
 
   process
-    procedure tick is
-    begin
-      wait for 5 ns;
-      clk <= '1';
-      wait for 5 ns;
-      clk <= '0';
-      wait for 1 ns;
-    end procedure;
   begin
-    rst <= '1';
-    tick;
-    rst <= '0';
     rf_a <= x"00000010"; rf_b <= x"00000020";
     wait for 1 ns;
     assert fwd_a = x"00000010" and fwd_b = x"00000020" and
@@ -101,19 +88,24 @@ begin
     assert fwd_b = x"00000055" and store_data = x"00000055" and alu_result = x"00000130"
       report "Immediate did not bypass forwarded B or store data changed" severity failure;
 
-    alu_src2_imm <= '0'; ex2_valid <= '0'; wb_valid <= '0';
-    is_swap <= '1'; swap_phase <= '0'; temp_capture <= '1';
-    src_a_id <= "001"; src_b_id <= "001";
-    rf_a <= x"00001111"; rf_b <= x"00000001";
-    tick;
-    temp_capture <= '0'; swap_phase <= '1'; rf_a <= x"00009999";
+    -- SWAP phase 1 ignores the phase-0 write and selects the older F1.
+    alu_src2_imm <= '0'; alu_op <= work.isa_pkg.ALU_PASS_A;
+    is_swap <= '1'; swap_phase <= '1'; use_a <= '0'; use_b <= '0';
+    src_a_id <= "010"; ex1_valid <= '1'; ex1_ready <= '1';
     wait for 1 ns;
-    assert alu_result = x"00001112" and store_data = x"00000001" and operands_ready = '1'
-      report "SWAP temporary A or forwarded store B mismatch" severity failure;
-    temp_phase1_fire <= '1';
-    tick;
-    assert operands_ready = '0'
-      report "SWAP phase-1 fire did not invalidate temporary readiness" severity failure;
+    assert alu_result = x"00000055" and operands_ready = '1'
+      report "SWAP did not select the older MEM producer" severity failure;
+    ex2_ready <= '0';
+    wait for 1 ns;
+    assert operands_ready = '0' report "SWAP skipped a blocked producer" severity failure;
+    ex2_valid <= '0';
+    wait for 1 ns;
+    assert alu_result = x"00000123" and operands_ready = '1'
+      report "SWAP missed WB forwarding" severity failure;
+    wb_valid <= '0';
+    wait for 1 ns;
+    assert alu_result = rf_a and operands_ready = '1'
+      report "SWAP missed RF fallback" severity failure;
 
     report "PASS EX1 operand sharing 7 cases" severity note;
     wait;

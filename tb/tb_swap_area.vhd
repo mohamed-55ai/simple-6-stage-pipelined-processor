@@ -4,22 +4,22 @@ use work.isa_pkg.all;
 
 entity tb_swap_area is end;
 architecture test of tb_swap_area is
-  signal clk, reset, intr, phase, fire, kill, ready, halted : std_logic := '0';
+  signal clk, reset, intr, load, flush, ready, halted : std_logic := '0';
   signal src, result, output_data, sp : word_t;
   signal regs : reg_array_t;
-  signal op : alu_op_t;
+  signal d, q : id_ex1_t := ID_EX1_BUBBLE;
   constant zero : word_t := (others => '0');
 begin
-  op <= ALU_PASS_B when phase = '0' else ALU_PASS_A;
+  boundary : entity work.id_ex1_register port map (clk, reset, flush, load, d, q);
   ex1 : entity work.ex1_stage port map (
-    clk => clk, rst => reset, is_swap => '1', swap_phase => phase,
-    temp_capture => fire, temp_phase1_fire => fire, older_kill => kill,
-    src_a_id => "001", src_b_id => "010", use_a => not phase, use_b => not phase,
+    is_swap => q.is_swap, swap_phase => q.swap_phase,
+    src_a_id => q.rsrc1, src_b_id => q.rsrc2, use_a => q.use_a, use_b => q.use_b,
     rf_a => src, rf_b => x"89ABCDEF",
-    ex1_valid => '0', ex1_regwrite => '0', ex1_rd => "000", ex1_ready => '0', ex1_data => zero,
+    ex1_valid => q.swap_phase, ex1_regwrite => '1', ex1_rd => "001",
+    ex1_ready => '1', ex1_data => x"89ABCDEF",
     ex2_valid => '0', ex2_regwrite => '0', ex2_rd => "000", ex2_ready => '0', ex2_data => zero,
     wb_valid => '0', wb_regwrite => '0', wb_rd => "000", wb_ready => '0', wb_data => zero,
-    alu_op => op, alu_src2_imm => '0', en_c => '0', is_shift => '0', w2 => zero,
+    alu_op => q.alu_op, alu_src2_imm => '0', en_c => '0', is_shift => '0', w2 => zero,
     fwd_a => open, fwd_b => open, base => open, store_data => open,
     alu_result => result, alu_flags => open, en_c_eff => open, operands_ready => ready);
 
@@ -34,32 +34,37 @@ begin
       wait for 5 ns;
       clk <= '0';
     end procedure;
-    procedure capture(value : word_t) is
+    procedure start_swap(value : word_t) is
     begin
-      phase <= '0'; src <= value; fire <= '1';
+      src <= value; load <= '1'; d.valid <= '1'; d.is_swap <= '1';
+      d.rsrc1 <= "001"; d.rsrc2 <= "010"; d.swap_phase <= '0';
+      d.use_a <= '1'; d.use_b <= '1'; d.alu_op <= ALU_PASS_B;
       tick;
-      assert ready = '1' and result = x"89ABCDEF" report "SWAP phase 0" severity failure;
-      phase <= '1'; src <= zero; fire <= '0';
-      wait for 1 ns;
-      assert ready = '1' and result = value report "SWAP temp capture" severity failure;
+      assert q.valid = '1' and ready = '1' and result = x"89ABCDEF"
+        report "SWAP phase 0" severity failure;
+      d.swap_phase <= '1'; d.use_a <= '0'; d.use_b <= '0'; d.alu_op <= ALU_PASS_A;
     end procedure;
     variable expected_irq : word_t;
   begin
     reset <= '1'; src <= zero; tick;
     reset <= '0';
-    capture(x"FEDCBA98");
+    start_swap(x"FEDCBA98");
+    tick;
+    load <= '0'; d <= ID_EX1_BUBBLE;
     for i in 1 to 3 loop
       tick;
-      assert ready = '1' and result = x"FEDCBA98" report "SWAP lost temp during hold" severity failure;
+      assert q.valid = '1' and q.swap_phase = '1' and ready = '1' and result = x"FEDCBA98"
+        report "SWAP lost original F1 during hold" severity failure;
     end loop;
-    fire <= '1'; tick; fire <= '0';
-    assert ready = '0' report "SWAP temp reused after commit" severity failure;
-
-    capture(x"ABCD1234");
-    kill <= '1'; tick; kill <= '0';
-    assert ready = '0' report "SWAP temp survived flush" severity failure;
-    capture(x"12345678");
-    fire <= '1'; tick; fire <= '0';
+    load <= '1'; tick;
+    assert q.valid = '0' report "SWAP survived bubble" severity failure;
+    start_swap(x"ABCD1234");
+    flush <= '1'; tick; flush <= '0';
+    assert q.valid = '0' report "Flushed SWAP phase 1 valid" severity failure;
+    start_swap(x"12345678"); tick;
+    assert q.valid = '1' and ready = '1' and result = x"12345678"
+      report "SWAP after flush used stale data" severity failure;
+    d <= ID_EX1_BUBBLE;
 
     -- Two dependent swaps, then a self-swap. Sweep IRQ arrival across the sequence.
     for injection in 0 to 20 loop
