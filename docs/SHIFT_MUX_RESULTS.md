@@ -2,6 +2,8 @@
 
 Keep both changes. Compared with 9f08a0a, the fitted processor saved 15 ALMs (2.0%) with unchanged register count and simulation counters. The second saving is small and may vary with placement.
 
+The later direct W2 shift-count isolation is a distinct follow-on from the combined Operand-B mux experiment below. It is the current accepted result at 641 ALMs, down 14 from the 655-ALM parent; see [the full report](SHIFT_W2_ISOLATION.md).
+
 | Trial | Parent | ALMs | Change | Registers | Setup ns | Hold ns |
 |---|---|---:|---:|---:|---:|---:|
 | 38_light | reference | 748 | 0 | 750 | 3.347 | 0.121 |

@@ -128,7 +128,7 @@ begin
     ex2_data when "010",
     wb_data  when "011",
     w2       when others;
-  arithmetic : entity work.alu port map (alu_a_i, alu_b_i, alu_fn_i,
+  arithmetic : entity work.alu port map (alu_a_i, alu_b_i, w2, alu_fn_i,
                                          alu_result, z_i, n_i, c_i);
   base <= fwd_a_i(11 downto 0);
   store_data <= fwd_b_i;

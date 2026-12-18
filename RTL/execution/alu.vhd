@@ -45,6 +45,7 @@ entity alu is
   port (
     operand_a : in  std_logic_vector(31 downto 0);
     operand_b : in  std_logic_vector(31 downto 0);
+    shift_amount : in std_logic_vector(31 downto 0);
     operation : in  std_logic_vector(3 downto 0);
     result    : out std_logic_vector(31 downto 0);
     flag_z    : out std_logic;
@@ -55,9 +56,10 @@ end entity alu;
 
 architecture rtl of alu is
 begin
-  process (operand_a, operand_b, operation)
+  process (operand_a, operand_b, shift_amount, operation)
     variable a_u       : unsigned(31 downto 0);
     variable b_u       : unsigned(31 downto 0);
+    variable shift_u   : unsigned(31 downto 0);
     variable lhs, rhs : unsigned(31 downto 0);
     variable carry_in  : unsigned(0 downto 0);
     variable wide_sum  : unsigned(32 downto 0);
@@ -69,16 +71,17 @@ begin
   begin
     a_u := unsigned(operand_a);
     b_u := unsigned(operand_b);
+    shift_u := unsigned(shift_amount);
     r := (others => '0');
     c := '0';
     -- Zero-distance shifts use the same unchanged A path as PASS_A.
-    if (operation = ALU_SHL or operation = ALU_SHR) and b_u /= 0 then
+    if (operation = ALU_SHL or operation = ALU_SHR) and shift_u /= 0 then
       -- For n in 1..32, use A * 2**(n-1) or A * 2**(32-n).
       -- Adjacent product bits give carry, including n = 32.
-      if b_u <= 32 then
+      if shift_u <= 32 then
         -- The low five bits wrap 32 to zero. Subtracting one
         -- gives 0..31 for SHL. Its five-bit complement is 32-n.
-        index := b_u(4 downto 0) - 1;
+        index := shift_u(4 downto 0) - 1;
         if operation = ALU_SHR then index := not index; end if;
         factor := (others => '0');
         factor(to_integer(index)) := '1';
