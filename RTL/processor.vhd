@@ -33,17 +33,19 @@ architecture structural of processor_core is
   signal packet_fire, redirect, fetch_idle, partial, drain, stop_if, final_halt : std_logic;
   signal mem_hold, int_active, int_busy, int_consume, empty, mem_done : std_logic;
   signal mem_redirect, branch_redirect, returning, recovery, rti, halt_event : std_logic;
-  signal fetch_prediction, ex2_prediction : addr_t;
+  signal fetch_prediction, ex2_prediction, resolved_pc : addr_t;
+  signal resolved_redirect : std_logic;
   signal mem_pc, branch_pc, ret_pc, recovery_pc : addr_t;
   signal load_fd, load_dx, load_xx, load_xm, load_mw : std_logic;
   signal flush_fd, flush_dx, flush_xx, flush_xm, flush_mw : std_logic;
   signal id_serial, dx_serial, xx_serial, xm_serial, issue, consume, id_hlt, phase : std_logic;
   signal use_a, use_b, rf_we, wb_forward, operands_ready, ex1_fire, ex2_fire, taken : std_logic;
   signal src_a, src_b, wb_rd : reg_id_t;
-  signal wb_data, mem_data : word_t;
+  signal wb_data : word_t;
   signal ccr_value, restored : ccr_t;
   signal alu_result, input_sample, store_value : word_t;
   signal ex1_forwarded_a : word_t;
+  signal ex1_base : addr_t;
   signal ex_rf_a, ex_rf_b : word_t;
   signal xx_ready, fd_busy, irq_fence : std_logic;
 begin
@@ -130,7 +132,7 @@ begin
 
   ex1_fire <= dx.valid and load_xx and not flush_dx and not reset;
   xx_ready <= not (xx.ctrl.is_mem_read or xx.ctrl.io_read);
-  mw_next.data <= select_wb_data(xm.payload, mem_data, xm.ctrl.mem_to_reg, xm.ctrl.is_ret_rti);
+  mw_next.data <= response when xm.ctrl.is_mem_read = '1' else xm.payload;
   sample_input : entity work.input_interface port map (
     clk, reset, dx.valid, dx.ctrl.io_read, flush_dx, load_xx, in_port, input_sample);
   execute1 : entity work.ex1_stage port map (
@@ -140,11 +142,13 @@ begin
     ex1_valid => xx.valid, ex1_regwrite => xx.ctrl.reg_write, ex1_rd => xx.rd,
     ex1_ready => xx_ready, ex1_data => xx.payload,
     ex2_valid => xm.valid, ex2_regwrite => xm.ctrl.reg_write, ex2_rd => xm.rd,
-    ex2_ready => mem_done, ex2_data => mw_next.data,
+    -- Load dependencies stall in decode through EX2. The first
+    -- consumer can see a load only in WB. IN already uses xm.payload.
+    ex2_ready => mem_done, ex2_data => xm.payload,
     wb_valid => wb_forward, wb_regwrite => mw.reg_write, wb_rd => wb_rd,
     wb_ready => '1', wb_data => wb_data, alu_op => dx.alu_op, alu_src2_imm => dx.alu_src2,
     en_c => dx.en_c, is_shift => dx.is_shift, w2 => dx.w2, fwd_a => ex1_forwarded_a, fwd_b => open,
-    base => xx_next.base, store_data => store_value, alu_result => alu_result,
+    base => ex1_base, store_data => store_value, alu_result => alu_result,
     alu_flags => xx_next.alu_flags, en_c_eff => xx_next.en_c_eff, operands_ready => operands_ready);
 
   -- synthesis translate_off
@@ -155,6 +159,19 @@ begin
     if rising_edge(clk) then
       assert ex1_fire /= '1' or operands_ready = '1'
         report "EX1 advanced with an unavailable operand" severity failure;
+      if ex2_fire = '1' then
+        assert (xx.branch_type = BR_NONE and xx.pred_valid = xx.pred_taken) or
+               (xx.branch_type /= BR_NONE and xx.pred_taken = '0' and xx.pred_valid = '1')
+          report "Static prediction contract changed" severity failure;
+        assert resolved_redirect = branch_redirect and
+               (branch_redirect = '0' or resolved_pc = branch_pc)
+          report "Static recovery mismatch" severity failure;
+      end if;
+      if ex1_fire = '1' and xm.valid = '1' and xm.ctrl.is_mem_read = '1' and xm.ctrl.reg_write = '1' then
+        assert not (((dx.use_a = '1' or (dx.is_swap = '1' and dx.swap_phase = '1')) and dx.rsrc1 = xm.rd)
+                    or (dx.use_b = '1' and dx.rsrc2 = xm.rd))
+          report "Load consumer reached EX1 before WB" severity failure;
+      end if;
       if reset = '1' or flush_dx = '1' then
         swap_pending := false;
       elsif ex1_fire = '1' and dx.is_swap = '1' then
@@ -211,16 +228,23 @@ begin
   xx_next.branch_type <= dx.branch_type;
   xx_next.int_idx <= dx.int_idx;
   xx_next.ctrl <= dx.ctrl;
-  xx_next.seq_pc <= dx.seq_pc;
+  -- Only LDD/STD consume the effective-address base. The same
+  -- field carries the sequential PC for branch, CALL and INT.
+  xx_next.seq_pc <= ex1_base when dx.ctrl.mem_addr_sel = MEM_ADDR_LS and
+                    (dx.ctrl.is_mem_read = '1' or dx.ctrl.is_mem_write = '1')
+                    else dx.seq_pc;
+  xx_next.base <= (others => '0');
   ex1_ex2 : entity work.ex1_ex2_register port map (
     clk, reset, flush_xx, load_xx, '0', ex1_fire, xx_next, xx);
 
   ex2_fire <= xx.valid and load_xm and not flush_xx and not reset;
-  -- Both predictors choose only the W2 target or the sequential PC.
   ex2_prediction <= xx.w2 when xx.pred_taken = '1' else xx.seq_pc;
+  branch_pc <= xx.w2;
+  branch_redirect <= ex2_fire and taken when xx.branch_type /= BR_NONE
+                     and xx.w2 /= xx.seq_pc else '0';
   execute2 : entity work.ex2_stage port map (
-    xx.base, xx.w2, xx.branch_type, xx.w2, xx.seq_pc, ex2_prediction, xx.pred_valid,
-    ccr_value, ex2_fire, flush_xx, xm_next.ls_addr, taken, open, open, branch_redirect, branch_pc);
+    xx.seq_pc, xx.w2, xx.branch_type, xx.w2, xx.seq_pc, ex2_prediction, xx.pred_valid,
+    ccr_value, ex2_fire, flush_xx, xm_next.ls_addr, taken, open, open, resolved_redirect, resolved_pc);
   status : entity work.ccr port map (
     clk, reset, ex2_fire, flush_xx, xx.alu_flags, xx.en_z, xx.en_n, xx.en_c_eff,
     xx.branch_type, taken, rti, restored, ccr_value);
@@ -235,7 +259,7 @@ begin
     clk, reset, flush_xm, load_xm, int_consume, ex2_fire, xm_next, xm);
 
   empty <= running and not (fd.valid or dx.valid or xx.valid or xm.valid or mw.valid);
-  memory_stage : entity work.mem_stage port map (
+  memory_stage : entity work.mem_stage generic map (g_lockstep_ram => true) port map (
     clk => clk, reset => reset, mem_valid => xm.valid, mem_advance => load_xm,
     older_kill => returning, l_s_addr => xm.ls_addr, alu_result => xm.payload,
     st_data => xm.payload, seq_pc => xm.seq_pc, int_idx => xm.int_idx, rd => xm.rd,
@@ -253,7 +277,7 @@ begin
     stages_empty => empty, fetch_idle => fetch_idle, partial_header => partial,
     w1_outstanding => fetch_response, boot_pc_load => boot_response,
     boot_pc => response(11 downto 0), packet_fire => packet_fire,
-    candidate_seq_pc => candidate.seq_pc, pred_taken => candidate.pred_taken,
+    candidate_seq_pc => fetch_prediction, pred_taken => '0',
     pred_pc => fetch_prediction, recovery_valid => recovery, recovery_pc => recovery_pc,
     data_read_req => data_read, data_write_req => data_write, data_addr => data_addr,
     data_wdata => data_wdata, int_read_req => int_read, int_write_req => int_write,
@@ -262,7 +286,7 @@ begin
     int_recovery_valid => mem_redirect, int_recovery_pc => mem_pc,
     sw_int_consume => int_consume, sp_value => sp, out_port => out_port,
     mem_data_stall => mem_hold, mem_stall => open, mem_done => mem_done, mem_load_data => open,
-    ld_data => mem_data, rti_pc => open, rti_ccr => open,
+    ld_data => open, rti_pc => open, rti_ccr => open,
     wb_alu_result => open, wb_rd => mw_next.rd, wb_regwrite => mw_next.reg_write,
     wb_memtoreg => open, wb_is_ret_rti => mw_next.is_ret_rti,
     wb_is_rti => mw_next.is_rti, wb_is_hlt => mw_next.is_hlt, wb_valid => mw_next.valid);

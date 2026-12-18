@@ -41,6 +41,8 @@ architecture rtl of unified_ram is
     := load_image
     -- synthesis translate_on
     ;
+  attribute ramstyle : string;
+  attribute ramstyle of ram : signal is "M10K";
   attribute ram_init_file : string;
   attribute ram_init_file of ram : signal is INIT_MIF;
 begin

@@ -65,33 +65,31 @@ begin
     variable wide_sum  : unsigned(32 downto 0);
     variable r         : std_logic_vector(31 downto 0);
     variable c         : std_logic;
-    variable factor : unsigned(31 downto 0);
-    variable product : unsigned(63 downto 0);
-    variable index : unsigned(4 downto 0);
+    variable shifted : unsigned(33 downto 0);
   begin
     a_u := unsigned(operand_a);
     b_u := unsigned(operand_b);
     shift_u := unsigned(shift_amount);
     r := (others => '0');
     c := '0';
-    -- Zero-distance shifts use the same unchanged A path as PASS_A.
-    if (operation = ALU_SHL or operation = ALU_SHR) and shift_u /= 0 then
-      -- For n in 1..32, use A * 2**(n-1) or A * 2**(32-n).
-      -- Adjacent product bits give carry, including n = 32.
-      if shift_u <= 32 then
-        -- The low five bits wrap 32 to zero. Subtracting one
-        -- gives 0..31 for SHL. Its five-bit complement is 32-n.
-        index := shift_u(4 downto 0) - 1;
-        if operation = ALU_SHR then index := not index; end if;
-        factor := (others => '0');
-        factor(to_integer(index)) := '1';
-        product := a_u * factor;
-        if operation = ALU_SHL then
-          r := std_logic_vector(product(30 downto 0)) & '0';
-        else
-          r := std_logic_vector(product(63 downto 32));
+    if operation = ALU_SHL or operation = ALU_SHR then
+      -- Each stage selects unchanged, left or right. Extra bits at
+      -- both ends retain the last bit shifted out, including count 0.
+      shifted := '0' & a_u & '0';
+      for i in 0 to 4 loop
+        if shift_u(i) = '1' then
+          if operation = ALU_SHL then
+            shifted := shift_left(shifted, 2**i);
+          else
+            shifted := shift_right(shifted, 2**i);
+          end if;
         end if;
-        c := product(31);
+      end loop;
+      if shift_u < 32 then
+        r := std_logic_vector(shifted(32 downto 1));
+        if operation = ALU_SHL then c := shifted(33); else c := shifted(0); end if;
+      elsif shift_u = 32 then
+        if operation = ALU_SHL then c := a_u(0); else c := a_u(31); end if;
       end if;
     else
       -- The adder passes a logic result unchanged when RHS and carry are zero.
@@ -99,7 +97,7 @@ begin
       rhs := (others => '0');
       carry_in := "0";
       case operation is
-        when ALU_PASS_A | ALU_SETC | ALU_SHL | ALU_SHR => null;
+        when ALU_PASS_A | ALU_SETC => null;
         when ALU_PASS_B => lhs := b_u;
         when ALU_NOT => lhs := not a_u;
         when ALU_AND => lhs := a_u and b_u;

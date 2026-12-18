@@ -24,23 +24,41 @@ entity register_file is
 end entity register_file;
 
 architecture rtl of register_file is
-    signal bank_a, bank_b : reg_array_t;
-    signal valid : std_logic_vector(7 downto 0) := (others => '0');
-    -- WB bypass below supplies both ports on collisions. Never rely on
-    -- the MLAB output during a simultaneous read and write to one address.
+    -- Both asynchronous ports read the same resettable flip-flops.
+    signal bank : reg_array_t := (others => (others => '0'));
     attribute ramstyle : string;
-    attribute ramstyle of bank_a, bank_b : signal is "MLAB, no_rw_check";
+    attribute ramstyle of bank : signal is "logic";
+    -- Each pair contributes at most one word. Keep four-input
+    -- functions separate from the final OR on each read port.
+    type pair_array_t is array (0 to 3) of word_t;
+    signal part_a, part_b : pair_array_t;
+    attribute keep : boolean;
+    attribute keep of part_a, part_b : signal is true;
+
+    function read_pair(words : reg_array_t; addr : reg_id_t; first : natural) return word_t is
+        variable x, y : word_t := (others => '0');
+    begin
+        if addr = std_logic_vector(to_unsigned(first, addr'length)) then
+            x := words(first);
+        end if;
+        if addr = std_logic_vector(to_unsigned(first+1, addr'length)) then
+            y := words(first+1);
+        end if;
+        return x or y;
+    end function;
 begin
-    -- Two independent reads share one write. Reset invalidates stale data.
+    pairs : for i in pair_array_t'range generate
+        part_a(i) <= read_pair(bank, raddr_a, 2*i);
+        part_b(i) <= read_pair(bank, raddr_b, 2*i);
+    end generate;
+
     process(clk)
     begin
         if rising_edge(clk) then
             if reset = '1' then
-                valid <= (others => '0');
+                bank <= (others => (others => '0'));
             elsif we = '1' then
-                valid(to_integer(unsigned(waddr))) <= '1';
-                bank_a(to_integer(unsigned(waddr))) <= wdata;
-                bank_b(to_integer(unsigned(waddr))) <= wdata;
+                bank(to_integer(unsigned(waddr))) <= wdata;
             end if;
         end if;
     end process;
@@ -49,20 +67,11 @@ begin
                -- synthesis translate_off
                (others => 'X') when is_x(raddr_a) else
                -- synthesis translate_on
-               bank_a(to_integer(unsigned(raddr_a))) when valid(to_integer(unsigned(raddr_a))) = '1'
-               else (others => '0');
-
+               part_a(0) or part_a(1) or part_a(2) or part_a(3);
     rdata_b <= wdata when g_wb_bypass and we = '1' and waddr = raddr_b else
                -- synthesis translate_off
                (others => 'X') when is_x(raddr_b) else
                -- synthesis translate_on
-               bank_b(to_integer(unsigned(raddr_b))) when valid(to_integer(unsigned(raddr_b))) = '1'
-               else (others => '0');
-
-    -- synthesis translate_off
-    -- The FPGA wrapper leaves this simulation-only view disconnected.
-    debug : for i in valid'range generate
-        regs(i) <= bank_a(i) when valid(i) = '1' else (others => '0');
-    end generate;
-    -- synthesis translate_on
+               part_b(0) or part_b(1) or part_b(2) or part_b(3);
+    regs <= bank;
 end architecture rtl;

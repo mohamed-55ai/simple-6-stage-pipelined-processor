@@ -39,11 +39,18 @@ def metrics(folder):
         raise SystemExit("Incomplete fit or programming output")
     def value(label):
         return int(re.search(re.escape(label) + r" : ([\d,]+)", fit)[1].replace(",", ""))
+    report = (reports / "processor.fit.rpt").read_text(errors="replace")
+    def resource(label):
+        match = re.search(r"^;\s*" + re.escape(label) + r"\s*;\s*([\d,]+)", report, re.M)
+        if not match:
+            raise SystemExit(f"Missing fitter resource: {label}")
+        return int(match[1].replace(",", ""))
     def slack(kind):
         return min(map(float, re.findall(kind + r" 'CLK'\s+Slack : ([-\d.]+)", sta)))
     return dict(alms=value("Logic utilization (in ALMs)"), registers=value("Total registers"),
                 dsp=value("Total DSP Blocks"), bits=value("Total block memory bits"),
                 blocks=value("Total RAM Blocks"),
+                mlab_bits=resource("Total MLAB memory bits"), m10k=resource("M10K blocks"),
                 setup=slack("Setup"), hold=slack("Hold"))
 
 
@@ -122,6 +129,8 @@ def measure(folder, jobs, compare=None):
     (folder / "result.json").write_text(json.dumps(result, indent=2))
     if min(result["setup"], result["hold"]) < 0 or result["bits"] != 131072 or result["blocks"] != 16:
         raise SystemExit("Timing or memory check failed")
+    if result["dsp"] or result["mlab_bits"] or result["m10k"] != 16:
+        raise SystemExit("Expected zero DSP, zero MLAB bits and 16 M10K blocks")
     return result
 
 
