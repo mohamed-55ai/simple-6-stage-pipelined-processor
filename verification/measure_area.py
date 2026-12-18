@@ -15,7 +15,7 @@ MARKERS = (
     "TB_DECODE_RF: ALL CHECKS PASSED", "TB_WRITEBACK_HALT: ALL CHECKS PASSED",
     "PASS: Option B Member 4", "PASS tb_processor:", "PASS tb_logic_program",
     "PASS tb_alu_equivalence", "PASS tb_shift_w2_boundaries",
-    "PASS tb_register_file 2048", "PASS tb_irq_pc", "PASS EX1 operand sharing 7 cases", "PASS pipeline ID/EX1 data enable 6 cases",
+    "PASS tb_register_file 2048", "PASS tb_irq_pc", "PASS EX1 forwarding and SWAP recovery 10 cases", "PASS pipeline ID/EX1 data enable 6 cases", "PASS tb_swap_reuse 112 scenarios",
 )
 
 

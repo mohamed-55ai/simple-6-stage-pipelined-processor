@@ -15,13 +15,15 @@ begin
   process(clk)
   begin
     if rising_edge(clk) then
+      if packet_fire = '1' then
+        packet <= candidate;
+      end if;
       if reset = '1' or ifid_flush = '1' then
         packet.valid <= '0';
       elsif packet_fire = '1' then
         -- synthesis translate_off
         assert candidate.valid = '1' report "Incomplete packet on admission" severity failure;
         -- synthesis translate_on
-        packet <= candidate;
       elsif id_consumes = '1' then
         packet.valid <= '0';
       end if;
@@ -51,41 +53,15 @@ begin
     process (clk)
     begin
         if rising_edge(clk) then
-            -- These wide payload fields are consumed only for a valid entry.
-            -- Let a concurrent load update them while reset/flush invalidates it.
             if load = '1' then
-                r.pc <= d.pc;
-                r.seq_pc <= d.seq_pc;
-                r.read_data1 <= d.read_data1;
-                r.read_data2 <= d.read_data2;
-                r.w2 <= d.w2;
+                r <= d;
             end if;
-
-            -- Keep valid and architectural controls at their original priority.
             if reset = '1' then
                 r.valid <= '0';
                 r.ctrl.reg_write <= '0';  -- preserve the reset contract
             elsif flush = '1' then
                 r.valid <= '0';
             elsif load = '1' then
-                r.pred_taken <= d.pred_taken;
-                r.pred_valid <= d.pred_valid;
-                r.int_idx <= d.int_idx;
-                r.use_a <= d.use_a;
-                r.use_b <= d.use_b;
-                r.rsrc1 <= d.rsrc1;
-                r.rsrc2 <= d.rsrc2;
-                r.rdst <= d.rdst;
-                r.alu_op <= d.alu_op;
-                r.alu_src2 <= d.alu_src2;
-                r.en_c <= d.en_c;
-                r.en_z <= d.en_z;
-                r.en_n <= d.en_n;
-                r.is_shift <= d.is_shift;
-                r.is_swap <= d.is_swap;
-                r.swap_phase <= d.swap_phase;
-                r.branch_type <= d.branch_type;
-                r.ctrl <= d.ctrl;
                 r.valid <= d.valid;       -- d.valid = '0' inserts a bubble
             end if;
         end if;
@@ -112,15 +88,15 @@ architecture rtl of ex1_ex2_register is
 begin
   data_out <= q;
   process (clk)
-    variable next_q : ex1_ex2_t;
   begin
     if rising_edge(clk) then
+      if load = '1' then
+        q <= data_in;
+      end if;
       if rst = '1' or flush = '1' then
         q.valid <= '0';
       elsif load = '1' then
-        next_q := data_in;
-        next_q.valid := valid_in;
-        q <= next_q;
+        q.valid <= valid_in;
       elsif consume = '1' then
         q.valid <= '0';
       end if;
@@ -147,15 +123,15 @@ architecture rtl of ex2_mem_register is
 begin
   data_out <= q;
   process (clk)
-    variable next_q : ex2_mem_t;
   begin
     if rising_edge(clk) then
+      if load = '1' then
+        q <= data_in;
+      end if;
       if rst = '1' or flush = '1' then
         q.valid <= '0';
       elsif load = '1' then
-        next_q := data_in;
-        next_q.valid := valid_in;
-        q <= next_q;
+        q.valid <= valid_in;
       elsif consume = '1' then
         q.valid <= '0';
       end if;
@@ -195,6 +171,9 @@ begin
     process (clk)
     begin
         if rising_edge(clk) then
+            if load = '1' then
+                r <= d;
+            end if;
             if reset = '1' then
                 r.valid <= '0';
                 done <= '0';
@@ -202,7 +181,7 @@ begin
                 r.valid <= '0';
                 done    <= '0';
             elsif load = '1' then
-                r    <= d;
+                r.valid <= d.valid;
                 done <= '0';
             elsif commit_now = '1' then
                 done <= '1';

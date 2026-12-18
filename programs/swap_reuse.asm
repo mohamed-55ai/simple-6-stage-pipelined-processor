@@ -1,0 +1,40 @@
+.ORG 0
+.WORD start, handler, handler, handler
+.ORG 4
+; Raw LDM headers allow full-width immediate test values.
+start: .WORD 0x91000000
+.WORD 0xFEDCBA98
+.WORD 0x92000000
+.WORD 0x89ABCDEF
+.WORD 0x93000000
+.WORD 0x80000001
+LDM R6, 256
+SWAP R1, R2
+SWAP R2, R3
+SWAP R1, R1
+MOV R4, R3
+SWAP R4, R2
+MOV R1, R4
+STD R1, 5(R6)
+LDD R5, 5(R6)
+SWAP R5, R3
+CMP R5, R5
+JZ target
+SWAP R4, R7
+target: OUT R5
+OUT R3
+NOP
+NOP
+NOP
+NOP
+NOP
+NOP
+NOP
+NOP
+NOP
+NOP
+NOP
+NOP
+HLT
+handler: INC R7
+RTI

@@ -33,13 +33,13 @@ begin
            q.w2 = x"FEDCBA98"
       report "Normal ID/EX1 load mismatch" severity failure;
 
-    -- Flush wins for validity and controls, while the invalid payload may load.
+    -- Flush clears validity while the loaded payload and controls may change.
     d.pc <= x"234"; d.seq_pc <= x"567";
     d.read_data1 <= x"01234567"; d.read_data2 <= x"89ABCDEF";
     d.w2 <= x"80000001"; d.ctrl.reg_write <= '0'; d.ctrl.is_mem_read <= '0';
     flush <= '1';
     tick;
-    assert q.valid = '0' and q.ctrl.reg_write = '1' and q.ctrl.is_mem_read = '1' and
+    assert q.valid = '0' and q.ctrl.reg_write = '0' and q.ctrl.is_mem_read = '0' and
            q.pc = x"234" and q.seq_pc = x"567" and
            q.read_data1 = x"01234567" and q.read_data2 = x"89ABCDEF" and
            q.w2 = x"80000001"
@@ -51,7 +51,7 @@ begin
     d.read_data1 <= x"FFFFFFFF"; d.read_data2 <= x"00000001";
     d.w2 <= x"DEADBEEF"; d.ctrl.reg_write <= '1'; d.ctrl.is_mem_read <= '0';
     tick;
-    assert q.valid = '0' and q.ctrl.reg_write = '0' and q.ctrl.is_mem_read = '1' and
+    assert q.valid = '0' and q.ctrl.reg_write = '0' and q.ctrl.is_mem_read = '0' and
            q.pc = x"345" and q.seq_pc = x"678" and
            q.read_data1 = x"FFFFFFFF" and q.read_data2 = x"00000001" and
            q.w2 = x"DEADBEEF"
