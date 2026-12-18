@@ -1,0 +1,1089 @@
+Reading pref.tcl
+
+# 2020.1
+
+# do sim/run_all_available.do
+# 2
+# work
+# fileee51828
+# Model Technology ModelSim - Intel FPGA Edition vcom 2020.1 Compiler 2020.02 Feb 28 2020
+# Start time: 11:32:43 on Dec 18,2026
+# vcom -93 -work work RTL/Common/isa_pkg.vhd RTL/execution/alu.vhd RTL/execution/forwarding_unit.vhd RTL/execution/ccr.vhd RTL/predict/branch_predictor.vhd RTL/io/input_interface.vhd RTL/io/output_interface.vhd RTL/execution/ex1_stage.vhd RTL/execution/ex2_stage.vhd RTL/decode/opcode_decoder.vhd RTL/decode/register_file.vhd RTL/decode/id_stage.vhd RTL/pipeline/pipeline_registers.vhd RTL/wb/wb_stage.vhd RTL/memory/stack_control.vhd RTL/memory/data_access_control.vhd RTL/memory/interrupt_controller.vhd RTL/memory/mem_stage.vhd RTL/control/recovery_select.vhd RTL/control/halt_control.vhd RTL/control/hazard_control.vhd RTL/memory/unified_ram.vhd RTL/memory/memory_controller.vhd RTL/if/fetch_stage.vhd RTL/processor.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Compiling package isa_pkg
+# -- Compiling package body isa_pkg
+# -- Loading package isa_pkg
+# -- Compiling entity alu_control
+# -- Compiling architecture rtl of alu_control
+# -- Loading package isa_pkg
+# -- Compiling entity alu
+# -- Compiling architecture rtl of alu
+# -- Compiling entity forwarding_unit
+# -- Compiling architecture rtl of forwarding_unit
+# -- Compiling entity ccr
+# -- Compiling architecture rtl of ccr
+# -- Compiling entity static_predictor
+# -- Compiling architecture rtl of static_predictor
+# -- Compiling entity dynamic_predictor
+# -- Compiling architecture rtl of dynamic_predictor
+# -- Compiling entity input_interface
+# -- Compiling architecture rtl of input_interface
+# -- Compiling entity output_interface
+# -- Compiling architecture rtl of output_interface
+# -- Compiling entity ex1_stage
+# -- Compiling architecture structural of ex1_stage
+# -- Loading entity forwarding_unit
+# -- Loading entity alu
+# -- Compiling entity effective_address
+# -- Compiling architecture rtl of effective_address
+# -- Compiling entity branch_resolution
+# -- Compiling architecture rtl of branch_resolution
+# -- Compiling entity ex2_stage
+# -- Compiling architecture structural of ex2_stage
+# -- Loading entity effective_address
+# -- Loading entity branch_resolution
+# -- Compiling entity opcode_decoder
+# -- Compiling architecture rtl of opcode_decoder
+# -- Compiling entity register_file
+# -- Compiling architecture rtl of register_file
+# -- Compiling entity operand_selectors
+# -- Compiling architecture rtl of operand_selectors
+# -- Compiling entity swap_controller
+# -- Compiling architecture rtl of swap_controller
+# -- Compiling entity id_stage
+# -- Compiling architecture rtl of id_stage
+# -- Loading entity opcode_decoder
+# -- Loading entity operand_selectors
+# -- Loading entity register_file
+# -- Loading entity swap_controller
+# -- Compiling entity if_id_register
+# -- Compiling architecture rtl of if_id_register
+# -- Compiling entity id_ex1_register
+# -- Compiling architecture rtl of id_ex1_register
+# -- Compiling entity ex1_ex2_register
+# -- Compiling architecture rtl of ex1_ex2_register
+# -- Compiling entity ex2_mem_register
+# -- Compiling architecture rtl of ex2_mem_register
+# -- Compiling entity mem_wb_register
+# -- Compiling architecture rtl of mem_wb_register
+# -- Compiling entity writeback
+# -- Compiling architecture rtl of writeback
+# -- Compiling entity wb_stage
+# -- Compiling architecture rtl of wb_stage
+# -- Loading entity mem_wb_register
+# -- Loading entity writeback
+# -- Compiling entity stack_control
+# -- Compiling architecture rtl of stack_control
+# -- Compiling entity data_access_control
+# -- Compiling architecture rtl of data_access_control
+# -- Compiling entity frame_vector_path
+# -- Compiling architecture rtl of frame_vector_path
+# -- Compiling entity interrupt_controller
+# -- Compiling architecture rtl of interrupt_controller
+# -- Compiling entity mem_stage
+# -- Compiling architecture structural of mem_stage
+# -- Loading entity output_interface
+# -- Loading entity stack_control
+# -- Loading entity data_access_control
+# -- Loading entity frame_vector_path
+# -- Loading entity interrupt_controller
+# -- Compiling entity recovery_select
+# -- Compiling architecture rtl of recovery_select
+# -- Compiling entity halt_control
+# -- Compiling architecture rtl of halt_control
+# -- Compiling entity hazard_control
+# -- Compiling architecture rtl of hazard_control
+# -- Loading package std_logic_textio
+# -- Compiling entity unified_ram
+# -- Compiling architecture rtl of unified_ram
+# -- Compiling entity memory_controller
+# -- Compiling architecture rtl of memory_controller
+# -- Compiling entity pc_controller
+# -- Compiling architecture rtl of pc_controller
+# -- Compiling entity fetch_unit
+# -- Compiling architecture rtl of fetch_unit
+# -- Compiling entity processor_core
+# -- Compiling architecture structural of processor_core
+# -- Loading entity unified_ram
+# -- Loading entity memory_controller
+# -- Loading entity pc_controller
+# -- Loading entity fetch_unit
+# -- Loading entity static_predictor
+# -- Loading entity if_id_register
+# -- Loading entity id_stage
+# -- Loading entity id_ex1_register
+# -- Loading entity halt_control
+# -- Loading entity recovery_select
+# -- Loading entity hazard_control
+# -- Loading entity input_interface
+# -- Loading entity ex1_stage
+# -- Loading entity ex1_ex2_register
+# -- Loading entity ex2_stage
+# -- Loading entity ccr
+# -- Loading entity ex2_mem_register
+# -- Loading entity mem_stage
+# -- Loading entity wb_stage
+# -- Compiling entity processor
+# -- Compiling architecture rtl of processor
+# -- Loading entity processor_core
+# End time: 11:32:43 on Dec 18,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# tb/tb_alu_forward.vhd tb/tb_ex2_branch.vhd tb/tb_predictor.vhd tb/tb_decode_rf.vhd tb/tb_writeback_halt.vhd tb/tb_member4_opt_b.vhd tb/tb_in_ex1_to_mem.vhd tb/tb_member2_3_4_regression.vhd
+# tb/tb_alu_forward.vhd tb/tb_ex2_branch.vhd tb/tb_predictor.vhd tb/tb_decode_rf.vhd tb/tb_writeback_halt.vhd tb/tb_member4_opt_b.vhd tb/tb_in_ex1_to_mem.vhd tb/tb_member2_3_4_regression.vhd tb/tb_stack_control_area.vhd
+# Model Technology ModelSim - Intel FPGA Edition vcom 2020.1 Compiler 2020.02 Feb 28 2020
+# Start time: 11:32:43 on Dec 18,2026
+# vcom -2008 -work work tb/tb_alu_forward.vhd tb/tb_ex2_branch.vhd tb/tb_predictor.vhd tb/tb_decode_rf.vhd tb/tb_writeback_halt.vhd tb/tb_member4_opt_b.vhd tb/tb_in_ex1_to_mem.vhd tb/tb_member2_3_4_regression.vhd tb/tb_stack_control_area.vhd tb/tb_ram_tracker.vhd tb/tb_fetch.vhd tb/tb_processor.vhd tb/tb_logic_program.vhd tb/tb_alu_equivalence.vhd tb/tb_register_file.vhd tb/tb_irq_pc.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Compiling entity tb_alu_forward
+# -- Compiling architecture test of tb_alu_forward
+# -- Loading package isa_pkg
+# -- Loading entity alu
+# -- Loading entity forwarding_unit
+# -- Compiling entity tb_ex2_branch
+# -- Compiling architecture test of tb_ex2_branch
+# -- Loading entity effective_address
+# -- Loading entity branch_resolution
+# -- Loading entity ccr
+# -- Compiling entity tb_predictor
+# -- Compiling architecture test of tb_predictor
+# -- Loading entity static_predictor
+# -- Loading entity dynamic_predictor
+# -- Compiling entity tb_decode_rf
+# -- Compiling architecture sim of tb_decode_rf
+# -- Loading entity opcode_decoder
+# -- Loading entity id_stage
+# -- Loading entity id_ex1_register
+# -- Compiling entity tb_writeback_halt
+# -- Compiling architecture sim of tb_writeback_halt
+# -- Loading entity wb_stage
+# -- Loading entity recovery_select
+# -- Loading entity halt_control
+# -- Compiling entity tb_member4_opt_b
+# -- Compiling architecture test of tb_member4_opt_b
+# -- Loading entity input_interface
+# -- Loading entity output_interface
+# -- Loading entity data_access_control
+# -- Loading entity stack_control
+# -- Loading entity frame_vector_path
+# -- Loading entity interrupt_controller
+# -- Loading entity hazard_control
+# -- Loading entity mem_stage
+# -- Compiling entity tb_in_ex1_to_mem
+# -- Compiling architecture test of tb_in_ex1_to_mem
+# -- Loading entity ex1_ex2_register
+# -- Loading entity ex2_mem_register
+# -- Compiling entity tb_member2_3_4_regression
+# -- Compiling architecture regression of tb_member2_3_4_regression
+# -- Loading entity tb_alu_forward
+# -- Loading entity tb_ex2_branch
+# -- Loading entity tb_predictor
+# -- Loading entity tb_decode_rf
+# -- Loading entity tb_writeback_halt
+# -- Loading entity tb_member4_opt_b
+# -- Loading entity tb_in_ex1_to_mem
+# -- Compiling entity tb_stack_control_area
+# -- Compiling architecture test of tb_stack_control_area
+# -- Compiling entity tb_ram_tracker
+# -- Compiling architecture test of tb_ram_tracker
+# -- Loading package std_logic_textio
+# -- Loading entity unified_ram
+# -- Loading entity memory_controller
+# -- Compiling entity tb_fetch
+# -- Compiling architecture test of tb_fetch
+# -- Loading entity pc_controller
+# -- Loading entity fetch_unit
+# -- Loading entity if_id_register
+# -- Compiling entity tb_processor
+# -- Compiling architecture test of tb_processor
+# -- Loading entity processor_core
+# -- Compiling entity tb_logic_program
+# -- Compiling architecture test of tb_logic_program
+# -- Compiling entity tb_alu_equivalence
+# -- Compiling architecture test of tb_alu_equivalence
+# -- Loading entity ex1_stage
+# -- Compiling entity tb_register_file
+# -- Compiling architecture test of tb_register_file
+# -- Loading entity register_file
+# -- Compiling entity tb_irq_pc
+# -- Compiling architecture test of tb_irq_pc
+# End time: 11:32:44 on Dec 18,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# vsim -wlf regression/tb_ram_tracker.wlf -lib work tb_ram_tracker 
+# Start time: 11:32:44 on Dec 18,2026
+# Loading std.standard
+# Loading std.textio(body)
+# Loading ieee.std_logic_1164(body)
+# Loading ieee.numeric_std(body)
+# Loading work.isa_pkg(body)
+# Loading ieee.std_logic_textio(body)
+# Loading work.tb_ram_tracker(test)
+# Loading work.unified_ram(rtl)
+# Loading work.memory_controller(rtl)
+# ** Note: PASS tb_ram_tracker
+#    Time: 160 ns  Iteration: 0  Instance: /tb_ram_tracker
+# End time: 11:32:45 on Dec 18,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# vsim -wlf regression/tb_fetch.wlf -lib work tb_fetch 
+# Start time: 11:32:45 on Dec 18,2026
+# Loading std.standard
+# Loading std.textio(body)
+# Loading ieee.std_logic_1164(body)
+# Loading ieee.numeric_std(body)
+# Loading work.isa_pkg(body)
+# Loading ieee.std_logic_textio(body)
+# Loading work.tb_fetch(test)
+# Loading work.unified_ram(rtl)
+# Loading work.memory_controller(rtl)
+# Loading work.pc_controller(rtl)
+# Loading work.fetch_unit(rtl)
+# Loading work.if_id_register(rtl)
+# ** Note: PC=XXX accept='0' reply='0' fire='0' candidate=XXX
+#    Time: 4 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=000 accept='0' reply='0' fire='0' candidate=XXX
+#    Time: 14 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=000 accept='0' reply='0' fire='0' candidate=XXX
+#    Time: 24 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=000 accept='0' reply='0' fire='0' candidate=000
+#    Time: 34 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=100 accept='1' reply='0' fire='0' candidate=000
+#    Time: 44 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=101 accept='1' reply='1' fire='1' candidate=100
+#    Time: 54 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=102 accept='1' reply='1' fire='0' candidate=101
+#    Time: 64 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=103 accept='1' reply='1' fire='1' candidate=101
+#    Time: 74 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=104 accept='1' reply='1' fire='1' candidate=103
+#    Time: 84 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=105 accept='1' reply='1' fire='0' candidate=104
+#    Time: 94 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=106 accept='0' reply='1' fire='1' candidate=104
+#    Time: 104 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=300 accept='1' reply='0' fire='0' candidate=105
+#    Time: 114 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=301 accept='1' reply='1' fire='1' candidate=300
+#    Time: 124 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=302 accept='1' reply='1' fire='1' candidate=301
+#    Time: 134 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=303 accept='0' reply='1' fire='0' candidate=302
+#    Time: 144 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=303 accept='0' reply='0' fire='0' candidate=302
+#    Time: 154 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=200 accept='1' reply='0' fire='0' candidate=302
+#    Time: 164 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=201 accept='1' reply='1' fire='1' candidate=200
+#    Time: 174 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=202 accept='1' reply='1' fire='0' candidate=201
+#    Time: 184 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=203 accept='0' reply='1' fire='0' candidate=201
+#    Time: 194 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=203 accept='0' reply='0' fire='0' candidate=201
+#    Time: 204 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=203 accept='0' reply='0' fire='1' candidate=201
+#    Time: 214 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=203 accept='0' reply='0' fire='1' candidate=202
+#    Time: 224 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=203 accept='0' reply='0' fire='0' candidate=202
+#    Time: 234 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=203 accept='0' reply='0' fire='0' candidate=202
+#    Time: 244 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=400 accept='1' reply='0' fire='0' candidate=202
+#    Time: 254 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=401 accept='0' reply='1' fire='0' candidate=400
+#    Time: 264 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=401 accept='0' reply='0' fire='0' candidate=400
+#    Time: 274 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=401 accept='0' reply='0' fire='0' candidate=400
+#    Time: 284 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=401 accept='1' reply='0' fire='0' candidate=400
+#    Time: 294 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=402 accept='0' reply='1' fire='1' candidate=400
+#    Time: 304 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=402 accept='1' reply='0' fire='0' candidate=401
+#    Time: 314 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=403 accept='1' reply='1' fire='0' candidate=402
+#    Time: 324 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=404 accept='1' reply='1' fire='1' candidate=402
+#    Time: 334 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=405 accept='0' reply='0' fire='0' candidate=404
+#    Time: 344 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=103 accept='1' reply='0' fire='0' candidate=404
+#    Time: 354 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=104 accept='1' reply='1' fire='1' candidate=103
+#    Time: 364 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=105 accept='1' reply='1' fire='0' candidate=104
+#    Time: 374 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=106 accept='1' reply='1' fire='0' candidate=104
+#    Time: 384 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=107 accept='0' reply='1' fire='0' candidate=104
+#    Time: 394 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=107 accept='0' reply='0' fire='1' candidate=104
+#    Time: 404 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=300 accept='0' reply='0' fire='0' candidate=106
+#    Time: 414 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=400 accept='1' reply='0' fire='0' candidate=106
+#    Time: 424 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=401 accept='1' reply='1' fire='0' candidate=400
+#    Time: 434 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=402 accept='0' reply='0' fire='0' candidate=400
+#    Time: 444 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=FFF accept='1' reply='0' fire='0' candidate=401
+#    Time: 454 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=000 accept='1' reply='1' fire='1' candidate=FFF
+#    Time: 464 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PC=001 accept='0' reply='0' fire='0' candidate=000
+#    Time: 474 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: Scoreboard packets consumed: 269
+#    Time: 6562 ns  Iteration: 0  Instance: /tb_fetch
+# ** Note: PASS tb_fetch
+#    Time: 6562 ns  Iteration: 0  Instance: /tb_fetch
+# End time: 11:32:45 on Dec 18,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vsim -wlf regression/tb_member2_3_4_regression.wlf -lib work tb_member2_3_4_regression 
+# Start time: 11:32:45 on Dec 18,2026
+# Loading std.standard
+# Loading std.textio(body)
+# Loading ieee.std_logic_1164(body)
+# Loading ieee.numeric_std(body)
+# Loading work.isa_pkg(body)
+# Loading work.tb_member2_3_4_regression(regression)
+# Loading work.tb_alu_forward(test)
+# Loading work.alu(rtl)
+# Loading work.forwarding_unit(rtl)
+# Loading work.tb_ex2_branch(test)
+# Loading work.effective_address(rtl)
+# Loading work.branch_resolution(rtl)
+# Loading work.ccr(rtl)
+# Loading work.tb_predictor(test)
+# Loading work.static_predictor(rtl)
+# Loading work.dynamic_predictor(rtl)
+# Loading work.tb_decode_rf(sim)
+# Loading work.opcode_decoder(rtl)
+# Loading work.id_stage(rtl)
+# Loading work.operand_selectors(rtl)
+# Loading work.register_file(rtl)
+# Loading work.swap_controller(rtl)
+# Loading work.id_ex1_register(rtl)
+# Loading work.tb_writeback_halt(sim)
+# Loading work.wb_stage(rtl)
+# Loading work.mem_wb_register(rtl)
+# Loading work.writeback(rtl)
+# Loading work.recovery_select(rtl)
+# Loading work.halt_control(rtl)
+# Loading work.tb_member4_opt_b(test)
+# Loading work.input_interface(rtl)
+# Loading work.output_interface(rtl)
+# Loading work.data_access_control(rtl)
+# Loading work.stack_control(rtl)
+# Loading work.frame_vector_path(rtl)
+# Loading work.interrupt_controller(rtl)
+# Loading work.hazard_control(rtl)
+# Loading work.mem_stage(structural)
+# Loading work.tb_in_ex1_to_mem(test)
+# Loading work.ex1_ex2_register(rtl)
+# Loading work.ex2_mem_register(rtl)
+# ** Warning: Design size of 11588 statements exceeds ModelSim-Intel FPGA Starter Edition recommended capacity.
+# Expect performance to be adversely affected.
+# ** Note: tb_ex2_branch completed
+#    Time: 6 ns  Iteration: 0  Instance: /tb_member2_3_4_regression/m3_ex2_branch
+# ** Note: tb_predictor completed
+#    Time: 7 ns  Iteration: 0  Instance: /tb_member2_3_4_regression/m3_predictor
+# ** Note: PASS: EX1 IN sample carried through both records and selected by MEM
+#    Time: 76 ns  Iteration: 0  Instance: /tb_member2_3_4_regression/m3_m4_in_path
+# ** Note: TB_DECODE_RF: ALL CHECKS PASSED
+#    Time: 396 ns  Iteration: 0  Instance: /tb_member2_3_4_regression/m2_decode_rf
+# ** Note: TB_WRITEBACK_HALT: ALL CHECKS PASSED
+#    Time: 547 ns  Iteration: 0  Instance: /tb_member2_3_4_regression/m2_writeback_halt
+# ** Note: PASS: Option B Member 4 self-checking regression
+#    Time: 1308 ns  Iteration: 0  Instance: /tb_member2_3_4_regression/m4_option_b
+# ** Note: PASS forwarding 110592 cases
+#    Time: 2261840 ps  Iteration: 0  Instance: /tb_member2_3_4_regression/m3_alu_forward
+# ** Note: tb_alu_forward completed
+#    Time: 2261840 ps  Iteration: 0  Instance: /tb_member2_3_4_regression/m3_alu_forward
+# ** Note: Regression window finished; check each child bench PASS/ALL CHECKS PASSED note above.
+#    Time: 5 us  Iteration: 0  Instance: /tb_member2_3_4_regression
+# End time: 11:32:48 on Dec 18,2026, Elapsed time: 0:00:03
+# Errors: 0, Warnings: 1
+# vsim -wlf regression/tb_processor.wlf -lib work tb_processor 
+# Start time: 11:32:48 on Dec 18,2026
+# Loading std.standard
+# Loading std.textio(body)
+# Loading ieee.std_logic_1164(body)
+# Loading ieee.numeric_std(body)
+# Loading work.isa_pkg(body)
+# Loading work.tb_processor(test)
+# Loading ieee.std_logic_textio(body)
+# Loading work.processor_core(structural)
+# Loading work.unified_ram(rtl)
+# Loading work.memory_controller(rtl)
+# Loading work.pc_controller(rtl)
+# Loading work.fetch_unit(rtl)
+# Loading work.static_predictor(rtl)
+# Loading work.if_id_register(rtl)
+# Loading work.id_stage(rtl)
+# Loading work.opcode_decoder(rtl)
+# Loading work.operand_selectors(rtl)
+# Loading work.register_file(rtl)
+# Loading work.swap_controller(rtl)
+# Loading work.id_ex1_register(rtl)
+# Loading work.halt_control(rtl)
+# Loading work.recovery_select(rtl)
+# Loading work.hazard_control(rtl)
+# Loading work.input_interface(rtl)
+# Loading work.ex1_stage(structural)
+# Loading work.forwarding_unit(rtl)
+# Loading work.alu(rtl)
+# Loading work.ex1_ex2_register(rtl)
+# Loading work.ex2_stage(structural)
+# Loading work.effective_address(rtl)
+# Loading work.branch_resolution(rtl)
+# Loading work.ccr(rtl)
+# Loading work.ex2_mem_register(rtl)
+# Loading work.mem_stage(structural)
+# Loading work.output_interface(rtl)
+# Loading work.stack_control(rtl)
+# Loading work.data_access_control(rtl)
+# Loading work.frame_vector_path(rtl)
+# Loading work.interrupt_controller(rtl)
+# Loading work.wb_stage(rtl)
+# Loading work.mem_wb_register(rtl)
+# Loading work.writeback(rtl)
+# ** Note: PERF_CASE 0
+#    Time: 20 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 1165 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 1
+#    Time: 1230 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=133 stalls=63 hazards=58 holds=21 flushes=9
+#    Time: 2555 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 2
+#    Time: 2620 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=139 stalls=63 hazards=58 holds=21 flushes=9
+#    Time: 4005 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 3
+#    Time: 4070 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=138 stalls=63 hazards=58 holds=21 flushes=9
+#    Time: 5445 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 4
+#    Time: 5510 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=138 stalls=63 hazards=58 holds=21 flushes=9
+#    Time: 6885 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 5
+#    Time: 6950 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=138 stalls=63 hazards=58 holds=21 flushes=9
+#    Time: 8325 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 6
+#    Time: 8390 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=139 stalls=63 hazards=58 holds=21 flushes=9
+#    Time: 9775 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 7
+#    Time: 9840 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=138 stalls=63 hazards=58 holds=21 flushes=9
+#    Time: 11215 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 8
+#    Time: 11280 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=139 stalls=63 hazards=58 holds=21 flushes=9
+#    Time: 12665 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 9
+#    Time: 12730 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=138 stalls=63 hazards=58 holds=21 flushes=9
+#    Time: 14105 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 10
+#    Time: 14170 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=137 stalls=61 hazards=55 holds=21 flushes=9
+#    Time: 15535 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 11
+#    Time: 15600 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=136 stalls=61 hazards=55 holds=21 flushes=9
+#    Time: 16955 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 12
+#    Time: 17020 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=138 stalls=63 hazards=58 holds=21 flushes=9
+#    Time: 18395 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 13
+#    Time: 18460 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=138 stalls=63 hazards=58 holds=21 flushes=9
+#    Time: 19835 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 14
+#    Time: 19900 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=138 stalls=63 hazards=58 holds=21 flushes=9
+#    Time: 21275 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 15
+#    Time: 21340 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=136 stalls=61 hazards=55 holds=21 flushes=9
+#    Time: 22695 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 16
+#    Time: 22760 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=136 stalls=61 hazards=55 holds=21 flushes=9
+#    Time: 24115 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 17
+#    Time: 24180 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=138 stalls=63 hazards=58 holds=21 flushes=9
+#    Time: 25555 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 18
+#    Time: 25620 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=138 stalls=63 hazards=58 holds=21 flushes=9
+#    Time: 26995 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 19
+#    Time: 27060 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=135 stalls=62 hazards=57 holds=21 flushes=9
+#    Time: 28405 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 20
+#    Time: 28470 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=135 stalls=62 hazards=57 holds=21 flushes=9
+#    Time: 29815 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 21
+#    Time: 29880 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=135 stalls=62 hazards=57 holds=21 flushes=9
+#    Time: 31225 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 22
+#    Time: 31290 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=135 stalls=62 hazards=57 holds=21 flushes=9
+#    Time: 32635 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 23
+#    Time: 32700 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=135 stalls=62 hazards=57 holds=21 flushes=9
+#    Time: 34045 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 24
+#    Time: 34110 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=134 stalls=62 hazards=57 holds=21 flushes=9
+#    Time: 35445 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 25
+#    Time: 35510 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=134 stalls=62 hazards=57 holds=21 flushes=9
+#    Time: 36845 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 26
+#    Time: 36910 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=134 stalls=63 hazards=58 holds=21 flushes=9
+#    Time: 38245 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 27
+#    Time: 38310 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=134 stalls=63 hazards=58 holds=21 flushes=9
+#    Time: 39645 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 28
+#    Time: 39710 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=134 stalls=63 hazards=58 holds=21 flushes=9
+#    Time: 41045 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 29
+#    Time: 41110 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=134 stalls=63 hazards=58 holds=21 flushes=9
+#    Time: 42445 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 30
+#    Time: 42510 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=138 stalls=63 hazards=58 holds=21 flushes=9
+#    Time: 43885 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 31
+#    Time: 43950 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=137 stalls=63 hazards=58 holds=21 flushes=9
+#    Time: 45315 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 32
+#    Time: 45380 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=137 stalls=63 hazards=58 holds=21 flushes=9
+#    Time: 46745 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 33
+#    Time: 46810 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=135 stalls=60 hazards=55 holds=21 flushes=9
+#    Time: 48155 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 34
+#    Time: 48220 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=132 stalls=60 hazards=54 holds=21 flushes=9
+#    Time: 49535 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 35
+#    Time: 49600 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=132 stalls=63 hazards=58 holds=21 flushes=9
+#    Time: 50915 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 36
+#    Time: 50980 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=132 stalls=63 hazards=58 holds=21 flushes=9
+#    Time: 52295 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 37
+#    Time: 52360 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=132 stalls=63 hazards=58 holds=21 flushes=9
+#    Time: 53675 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 38
+#    Time: 53740 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=132 stalls=63 hazards=58 holds=21 flushes=9
+#    Time: 55055 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 39
+#    Time: 55120 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=132 stalls=63 hazards=58 holds=21 flushes=9
+#    Time: 56435 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 40
+#    Time: 56500 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=132 stalls=63 hazards=58 holds=21 flushes=9
+#    Time: 57815 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 41
+#    Time: 57880 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=132 stalls=63 hazards=58 holds=21 flushes=9
+#    Time: 59195 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 42
+#    Time: 59260 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=132 stalls=63 hazards=58 holds=21 flushes=9
+#    Time: 60575 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 43
+#    Time: 60640 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=132 stalls=63 hazards=58 holds=21 flushes=9
+#    Time: 61955 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 44
+#    Time: 62020 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=133 stalls=63 hazards=58 holds=21 flushes=9
+#    Time: 63345 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 45
+#    Time: 63410 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=135 stalls=59 hazards=54 holds=21 flushes=9
+#    Time: 64755 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 46
+#    Time: 64820 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=133 stalls=61 hazards=51 holds=21 flushes=9
+#    Time: 66145 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 47
+#    Time: 66210 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=133 stalls=63 hazards=58 holds=21 flushes=9
+#    Time: 67535 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 48
+#    Time: 67600 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=133 stalls=63 hazards=58 holds=21 flushes=9
+#    Time: 68925 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 49
+#    Time: 68990 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=133 stalls=63 hazards=58 holds=21 flushes=9
+#    Time: 70315 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 50
+#    Time: 70380 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=133 stalls=63 hazards=58 holds=21 flushes=9
+#    Time: 71705 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 51
+#    Time: 71790 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 72935 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 52
+#    Time: 73030 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 74175 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 53
+#    Time: 74280 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 75425 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 54
+#    Time: 75540 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 76685 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 55
+#    Time: 76810 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 77955 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 56
+#    Time: 78090 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 79235 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 57
+#    Time: 79380 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 80525 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 58
+#    Time: 80680 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 81825 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 59
+#    Time: 81990 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 83135 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 60
+#    Time: 83310 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 84455 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 61
+#    Time: 84640 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 85785 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 62
+#    Time: 85980 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 87125 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 63
+#    Time: 87330 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 88475 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 64
+#    Time: 88690 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 89835 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 65
+#    Time: 90060 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 91205 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 66
+#    Time: 91440 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 92585 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 67
+#    Time: 92830 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 93975 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 68
+#    Time: 94230 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 95375 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 69
+#    Time: 95640 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 96785 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 70
+#    Time: 97060 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 98205 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 71
+#    Time: 98490 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 99635 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 72
+#    Time: 99930 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 101075 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 73
+#    Time: 101380 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 102525 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 74
+#    Time: 102840 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 103985 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 75
+#    Time: 104310 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 105455 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 76
+#    Time: 105790 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 106935 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 77
+#    Time: 107280 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 108425 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 78
+#    Time: 108780 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 109925 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 79
+#    Time: 110290 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 111435 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 80
+#    Time: 111810 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 112955 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 81
+#    Time: 113340 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 114485 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 82
+#    Time: 114880 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 116025 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 83
+#    Time: 116430 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 117575 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 84
+#    Time: 117990 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 119135 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 85
+#    Time: 119560 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 120705 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 86
+#    Time: 121140 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 122285 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 87
+#    Time: 122730 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 123875 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 88
+#    Time: 124330 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 125475 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 89
+#    Time: 125940 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 127085 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 90
+#    Time: 127560 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 128705 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 91
+#    Time: 129190 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 130335 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 92
+#    Time: 130830 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 131975 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 93
+#    Time: 132480 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 133625 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 94
+#    Time: 134140 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 135285 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 95
+#    Time: 135810 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 136955 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 96
+#    Time: 137490 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 138635 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 97
+#    Time: 139180 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 140325 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 98
+#    Time: 140880 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 142025 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 99
+#    Time: 142590 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 143735 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 100
+#    Time: 144310 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 145455 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 101
+#    Time: 146040 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 147185 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 102
+#    Time: 147780 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 148925 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 103
+#    Time: 149530 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 150675 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 104
+#    Time: 151290 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 152435 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 105
+#    Time: 153060 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 154205 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 106
+#    Time: 154840 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 155985 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 107
+#    Time: 156630 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 157775 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 108
+#    Time: 158430 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 159575 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 109
+#    Time: 160240 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 161385 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 110
+#    Time: 162060 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 163205 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 111
+#    Time: 163890 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 165035 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 112
+#    Time: 165730 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 166875 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 113
+#    Time: 167580 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 168725 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 114
+#    Time: 169440 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 170585 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 115
+#    Time: 171310 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 172455 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 116
+#    Time: 173190 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 174335 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 117
+#    Time: 175080 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 176225 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 118
+#    Time: 176980 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 178125 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 119
+#    Time: 178890 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 180035 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 120
+#    Time: 180810 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 181955 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 121
+#    Time: 182740 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 183885 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 122
+#    Time: 184680 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 185825 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 123
+#    Time: 186630 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 187775 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 124
+#    Time: 188590 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 189735 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 125
+#    Time: 190560 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 191705 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 126
+#    Time: 192540 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 193685 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 127
+#    Time: 194530 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 195675 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 128
+#    Time: 196530 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 197675 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 129
+#    Time: 198540 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 199685 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PERF_CASE 130
+#    Time: 200560 ns  Iteration: 0  Instance: /tb_processor
+# ** Note: PERF programs/integration.hex cycles=115 stalls=51 hazards=51 holds=15 flushes=7
+#    Time: 201705 ns  Iteration: 1  Instance: /tb_processor/dut
+# ** Note: PASS tb_processor: baseline, 50 IRQ timings and 80 reset timings
+#    Time: 201750 ns  Iteration: 0  Instance: /tb_processor
+# End time: 11:32:50 on Dec 18,2026, Elapsed time: 0:00:02
+# Errors: 0, Warnings: 0
+# vsim -wlf regression/tb_logic_program.wlf -lib work tb_logic_program 
+# Start time: 11:32:50 on Dec 18,2026
+# Loading std.standard
+# Loading std.textio(body)
+# Loading ieee.std_logic_1164(body)
+# Loading ieee.numeric_std(body)
+# Loading work.isa_pkg(body)
+# Loading work.tb_logic_program(test)
+# Loading ieee.std_logic_textio(body)
+# Loading work.processor_core(structural)
+# Loading work.unified_ram(rtl)
+# Loading work.memory_controller(rtl)
+# Loading work.pc_controller(rtl)
+# Loading work.fetch_unit(rtl)
+# Loading work.static_predictor(rtl)
+# Loading work.if_id_register(rtl)
+# Loading work.id_stage(rtl)
+# Loading work.opcode_decoder(rtl)
+# Loading work.operand_selectors(rtl)
+# Loading work.register_file(rtl)
+# Loading work.swap_controller(rtl)
+# Loading work.id_ex1_register(rtl)
+# Loading work.halt_control(rtl)
+# Loading work.recovery_select(rtl)
+# Loading work.hazard_control(rtl)
+# Loading work.input_interface(rtl)
+# Loading work.ex1_stage(structural)
+# Loading work.forwarding_unit(rtl)
+# Loading work.alu(rtl)
+# Loading work.ex1_ex2_register(rtl)
+# Loading work.ex2_stage(structural)
+# Loading work.effective_address(rtl)
+# Loading work.branch_resolution(rtl)
+# Loading work.ccr(rtl)
+# Loading work.ex2_mem_register(rtl)
+# Loading work.mem_stage(structural)
+# Loading work.output_interface(rtl)
+# Loading work.stack_control(rtl)
+# Loading work.data_access_control(rtl)
+# Loading work.frame_vector_path(rtl)
+# Loading work.interrupt_controller(rtl)
+# Loading work.wb_stage(rtl)
+# Loading work.mem_wb_register(rtl)
+# Loading work.writeback(rtl)
+# ** Note: PERF programs/logic.hex cycles=49 stalls=9 hazards=9 holds=0 flushes=3
+#    Time: 495 ns  Iteration: 1  Instance: /tb_logic_program/dut
+# ** Note: PASS tb_logic_program
+#    Time: 500 ns  Iteration: 0  Instance: /tb_logic_program
+# End time: 11:32:50 on Dec 18,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vsim -wlf regression/tb_alu_equivalence.wlf -lib work tb_alu_equivalence 
+# Start time: 11:32:50 on Dec 18,2026
+# Loading std.standard
+# Loading std.textio(body)
+# Loading ieee.std_logic_1164(body)
+# Loading ieee.numeric_std(body)
+# Loading work.isa_pkg(body)
+# Loading work.tb_alu_equivalence(test)
+# Loading work.alu(rtl)
+# Loading work.ex1_stage(structural)
+# Loading work.forwarding_unit(rtl)
+# ** Note: PASS tb_shift_w2_boundaries
+#    Time: 6800 ns  Iteration: 0  Instance: /tb_alu_equivalence
+# ** Note: PASS tb_alu_equivalence 6720 vectors
+#    Time: 6800 ns  Iteration: 0  Instance: /tb_alu_equivalence
+# End time: 11:32:51 on Dec 18,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# vsim -wlf regression/tb_register_file.wlf -lib work tb_register_file 
+# Start time: 11:32:51 on Dec 18,2026
+# Loading std.standard
+# Loading std.textio(body)
+# Loading ieee.std_logic_1164(body)
+# Loading ieee.numeric_std(body)
+# Loading work.isa_pkg(body)
+# Loading work.tb_register_file(test)
+# Loading work.register_file(rtl)
+# ** Note: PASS tb_register_file 2048
+#    Time: 41260 ns  Iteration: 0  Instance: /tb_register_file
+# End time: 11:32:52 on Dec 18,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# vsim -wlf regression/tb_irq_pc.wlf -lib work tb_irq_pc 
+# Start time: 11:32:52 on Dec 18,2026
+# Loading std.standard
+# Loading std.textio(body)
+# Loading ieee.std_logic_1164(body)
+# Loading ieee.numeric_std(body)
+# Loading work.isa_pkg(body)
+# Loading work.tb_irq_pc(test)
+# Loading work.interrupt_controller(rtl)
+# ** Note: PASS tb_irq_pc
+#    Time: 453 ns  Iteration: 0  Instance: /tb_irq_pc
+# End time: 11:32:52 on Dec 18,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vsim -wlf regression/tb_stack_control_area.wlf -lib work tb_stack_control_area 
+# Start time: 11:32:52 on Dec 18,2026
+# Loading std.standard
+# Loading std.textio(body)
+# Loading ieee.std_logic_1164(body)
+# Loading ieee.numeric_std(body)
+# Loading work.tb_stack_control_area(test)
+# Loading work.stack_control(rtl)
+# ** Note: PASS tb_stack_control_area
+#    Time: 41016 ns  Iteration: 0  Instance: /tb_stack_control_area
+# End time: 11:32:53 on Dec 18,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0

@@ -1,0 +1,34 @@
+set_global_assignment -name FAMILY "Cyclone V"
+set_global_assignment -name DEVICE 5CSEMA5F31C6
+set_global_assignment -name TOP_LEVEL_ENTITY processor
+set_global_assignment -name PROJECT_OUTPUT_DIRECTORY ../build/processor
+set_global_assignment -name VHDL_INPUT_VERSION VHDL_1993
+set_global_assignment -name SDC_FILE processor.sdc
+set_global_assignment -name VHDL_FILE ../RTL/Common/isa_pkg.vhd
+set_global_assignment -name VHDL_FILE ../RTL/execution/alu.vhd
+set_global_assignment -name VHDL_FILE ../RTL/execution/forwarding_unit.vhd
+set_global_assignment -name VHDL_FILE ../RTL/execution/ccr.vhd
+set_global_assignment -name VHDL_FILE ../RTL/predict/branch_predictor.vhd
+set_global_assignment -name VHDL_FILE ../RTL/io/input_interface.vhd
+set_global_assignment -name VHDL_FILE ../RTL/io/output_interface.vhd
+set_global_assignment -name VHDL_FILE ../RTL/execution/ex1_stage.vhd
+set_global_assignment -name VHDL_FILE ../RTL/execution/ex2_stage.vhd
+set_global_assignment -name VHDL_FILE ../RTL/decode/opcode_decoder.vhd
+set_global_assignment -name VHDL_FILE ../RTL/decode/register_file.vhd
+set_global_assignment -name VHDL_FILE ../RTL/decode/id_stage.vhd
+set_global_assignment -name VHDL_FILE ../RTL/pipeline/pipeline_registers.vhd
+set_global_assignment -name VHDL_FILE ../RTL/wb/wb_stage.vhd
+set_global_assignment -name VHDL_FILE ../RTL/memory/stack_control.vhd
+set_global_assignment -name VHDL_FILE ../RTL/memory/data_access_control.vhd
+set_global_assignment -name VHDL_FILE ../RTL/memory/interrupt_controller.vhd
+set_global_assignment -name VHDL_FILE ../RTL/memory/mem_stage.vhd
+set_global_assignment -name VHDL_FILE ../RTL/control/recovery_select.vhd
+set_global_assignment -name VHDL_FILE ../RTL/control/halt_control.vhd
+set_global_assignment -name VHDL_FILE ../RTL/control/hazard_control.vhd
+set_global_assignment -name VHDL_FILE ../RTL/memory/unified_ram.vhd
+set_global_assignment -name VHDL_FILE ../RTL/memory/memory_controller.vhd
+set_global_assignment -name VHDL_FILE ../RTL/if/fetch_stage.vhd
+set_global_assignment -name VHDL_FILE ../RTL/processor.vhd
+set_global_assignment -name LAST_QUARTUS_VERSION "25.1std.0 Lite Edition"
+
+set_global_assignment -name OPTIMIZATION_TECHNIQUE AREA
