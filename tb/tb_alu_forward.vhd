@@ -15,7 +15,7 @@ architecture test of tb_alu_forward is
   signal sa, sb : std_logic_vector(1 downto 0);
   signal ra, rb : std_logic;
 begin
-  dut_alu : entity work.alu port map (a, b, op, r, z, n, c);
+  dut_alu : entity work.alu port map (a, b, b, op, r, z, n, c);
   dut_fwd : entity work.forwarding_unit port map (
     src_a, src_b, use_a, use_b, rf_a, rf_b,
     v1, w1, rd1, ready1, d1, v2, w2, rd2, ready2, d2,
