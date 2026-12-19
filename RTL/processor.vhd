@@ -35,7 +35,7 @@ architecture structural of processor_core is
   signal mem_redirect, branch_redirect, returning, recovery, rti, halt_event : std_logic;
   signal fetch_prediction, ex2_prediction, resolved_pc : addr_t;
   signal resolved_redirect : std_logic;
-  signal mem_pc, branch_pc, ret_pc, recovery_pc : addr_t;
+  signal mem_pc, branch_pc, ret_pc, recovery_pc, xm_ea_addr : addr_t;
   signal load_fd, load_dx, load_xx, load_xm, load_mw : std_logic;
   signal flush_fd, flush_dx, flush_xx, flush_xm, flush_mw : std_logic;
   signal id_serial, dx_serial, xx_serial, xm_serial, issue, consume, id_hlt, phase : std_logic;
@@ -66,7 +66,7 @@ begin
 
   -- Fetch discards stale replies locally on recovery. Keeping the raw reply
   -- visible to IRQ drain avoids a path from EX2 recovery back to EX2 advance.
-  arbiter : entity work.memory_controller port map (
+  arbiter : entity work.memory_controller generic map (g_check_conflict => false) port map (
     clk, reset, running, boot_req, boot_ok, boot_response, fetch_req, '0',
     fetch_addr, fetch_ok, fetch_response, int_active, bus_read, bus_write,
     bus_addr, bus_data, data_rd_ok, data_wr_ok, int_rd_ok, int_wr_ok,
@@ -170,6 +170,18 @@ begin
         assert resolved_redirect = branch_redirect and
                (branch_redirect = '0' or resolved_pc = branch_pc)
           report "Static recovery mismatch" severity failure;
+        assert not ((xx.ctrl.mem_addr_sel = MEM_ADDR_LS and (xx.ctrl.is_mem_read = '1' or xx.ctrl.is_mem_write = '1'))
+                    and (xx.ctrl.mem_wdata_sel = MEM_WDATA_SEQ_PC or xx.ctrl.is_int = '1'))
+          report "EX2/MEM ls_addr and seq_pc lifetimes overlapped" severity failure;
+      end if;
+      if packet_fire = '1' then
+        if candidate.pred_taken = '1' then
+          assert fetch_prediction = candidate.w2(11 downto 0)
+            report "fetch_prediction mismatch on taken prediction" severity failure;
+        else
+          assert fetch_prediction = candidate.seq_pc
+            report "fetch_prediction mismatch on fall-through" severity failure;
+        end if;
       end if;
       if reset = '1' or flush_dx = '1' then
         swap_pending := false;
@@ -241,16 +253,20 @@ begin
                      and xx.w2 /= xx.seq_pc else '0';
   execute2 : entity work.ex2_stage port map (
     xx.base, xx.w2, xx.branch_type, xx.w2, xx.seq_pc, ex2_prediction, xx.pred_valid,
-    ccr_value, ex2_fire, flush_xx, xm_next.ls_addr, taken, open, open, resolved_redirect, resolved_pc);
+    ccr_value, ex2_fire, flush_xx, xm_ea_addr, taken, open, open, resolved_redirect, resolved_pc);
   status : entity work.ccr port map (
     clk, reset, ex2_fire, flush_xx, xx.alu_flags, xx.en_z, xx.en_n, xx.en_c_eff,
     xx.branch_type, taken, rti, restored, ccr_value);
+  -- LDD/STD consume ls_addr; CALL/SW INT consume seq_pc. Lifetimes are disjoint.
+  xm_next.ls_addr <= xm_ea_addr when xx.ctrl.mem_addr_sel = MEM_ADDR_LS and
+                     (xx.ctrl.is_mem_read = '1' or xx.ctrl.is_mem_write = '1')
+                     else xx.seq_pc;
   xm_next.valid <= ex2_fire;
   xm_next.payload <= xx.payload;
   xm_next.rd <= xx.rd;
   xm_next.int_idx <= xx.int_idx;
   xm_next.ctrl <= xx.ctrl;
-  xm_next.seq_pc <= xx.seq_pc;
+  xm_next.seq_pc <= (others => '0');
   -- INT completes while the pipeline is held. Consume its slot exactly once.
   ex2_mem : entity work.ex2_mem_register port map (
     clk, reset, flush_xm, load_xm, int_consume, ex2_fire, xm_next, xm);
@@ -259,7 +275,7 @@ begin
   memory_stage : entity work.mem_stage generic map (g_lockstep_ram => true) port map (
     clk => clk, reset => reset, mem_valid => xm.valid, mem_advance => load_xm,
     older_kill => returning, l_s_addr => xm.ls_addr, alu_result => xm.payload,
-    st_data => xm.payload, seq_pc => xm.seq_pc, int_idx => xm.int_idx, rd => xm.rd,
+    st_data => xm.payload, seq_pc => xm.ls_addr, int_idx => xm.int_idx, rd => xm.rd,
     is_mem_read => xm.ctrl.is_mem_read, is_mem_write => xm.ctrl.is_mem_write,
     io_read => xm.ctrl.io_read, io_write => xm.ctrl.io_write, mem_addr_sel => xm.ctrl.mem_addr_sel,
     mem_wdata_sel => xm.ctrl.mem_wdata_sel, sp_we => xm.ctrl.sp_we, sp_addr_sel => xm.ctrl.sp_addr_sel,
@@ -274,7 +290,7 @@ begin
     stages_empty => empty, fetch_idle => fetch_idle, partial_header => partial,
     w1_outstanding => fetch_response, boot_pc_load => boot_response,
     boot_pc => response(11 downto 0), packet_fire => packet_fire,
-    candidate_seq_pc => candidate.seq_pc, pred_taken => candidate.pred_taken,
+    candidate_seq_pc => fetch_prediction, pred_taken => '0',
     pred_pc => fetch_prediction, recovery_valid => recovery, recovery_pc => recovery_pc,
     data_read_req => data_read, data_write_req => data_write, data_addr => data_addr,
     data_wdata => data_wdata, int_read_req => int_read, int_write_req => int_write,

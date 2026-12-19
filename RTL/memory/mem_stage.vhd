@@ -247,8 +247,8 @@ begin
         live <= mem_valid and not older_kill and not int_active_int and not reset;
         read_wait <= live and is_mem_read and not data_resp_valid_int;
         write_wait <= live and is_mem_write and not write_accepted;
-        data_read_req_int <= read_wait and not is_mem_write;
-        data_write_req_int <= live and is_mem_write and not is_mem_read;
+        data_read_req_int <= read_wait;
+        data_write_req_int <= live and is_mem_write;
         mem_data_stall_int <= read_wait or write_wait;
         mem_load_data_int <= resp_data;
         pipe_sp_commit_int <= live and sp_we and
@@ -258,6 +258,8 @@ begin
         check_slot : process(clk)
         begin
             if rising_edge(clk) and reset = '0' then
+                assert not (mem_valid = '1' and is_mem_read = '1' and is_mem_write = '1')
+                    report "Simultaneous MEM read and write control" severity failure;
                 if data_resp_valid_int = '1' then
                     assert mem_valid = '1' and is_mem_read = '1' and
                            resp_addr = selected_mem_addr
