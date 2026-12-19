@@ -47,6 +47,13 @@ architecture structural of processor_core is
   signal ex1_forwarded_a : word_t;
   signal ex_rf_a, ex_rf_b : word_t;
   signal xx_ready, fd_busy, irq_fence : std_logic;
+  signal alu_flags_i : std_logic_vector(2 downto 0);
+  signal shift_active, shift_is_shl, shift_busy, shift_hold : std_logic;
+  signal shift_running, eff_flag_c : std_logic;
+  signal ex1_alu_op : std_logic_vector(3 downto 0);
+  signal shift_result : word_t;
+  signal shift_c : std_logic;
+  signal load_fd_eff, load_dx_eff, issue_eff : std_logic;
 begin
   flags <= ccr_value;
   halted <= final_halt;
@@ -78,7 +85,10 @@ begin
     redirect, fetch_prediction, pc, fetch_addr, boot_req, running);
 
   -- An IF prediction discards younger buffered words inside fetch_unit only.
-  fd_busy <= not load_fd;
+  load_fd_eff <= load_fd and not shift_busy;
+  load_dx_eff <= load_dx and not shift_busy;
+  issue_eff   <= issue and not shift_busy;
+  fd_busy <= not load_fd_eff;
   irq_fence <= drain or int_busy;
   fetch : entity work.fetch_unit port map (
     clk, reset, running, fetch_response, response, response_addr, fd_busy,
@@ -93,10 +103,10 @@ begin
     clk, reset, flush_fd, packet_fire, consume, candidate, fd);
 
   decode_stage : entity work.id_stage generic map (g_late_rf_read => true) port map (
-    clk, reset, fd, flush_fd, issue, rf_we, wb_rd, wb_data, dx_next,
+    clk, reset, fd, flush_fd, issue_eff, rf_we, wb_rd, wb_data, dx_next,
     consume, open, phase, open, open, id_hlt, use_a, use_b, src_a, src_b, regs,
     dx.rsrc1, dx.rsrc2, ex_rf_a, ex_rf_b);
-  id_ex1 : entity work.id_ex1_register port map (clk, reset, flush_dx, load_dx, dx_next, dx);
+  id_ex1 : entity work.id_ex1_register port map (clk, reset, flush_dx, load_dx_eff, dx_next, dx);
   halt : entity work.halt_control port map (
     clk, reset, fd.valid, id_hlt, recovery, halt_event, stop_if, open, final_halt);
   recover : entity work.recovery_select port map (
@@ -129,12 +139,15 @@ begin
     mem_wb_flush => flush_mw, fetch_flush => open, id_micro_fire => issue,
     id_consumes => open, id_insert_bubble => open, hazard_stall => hazard_stall);
 
-  ex1_fire <= dx.valid and load_xx and not flush_dx and not reset;
+  ex1_fire <= dx.valid and load_xx and not flush_dx and not reset and not shift_busy;
   xx_ready <= not (xx.ctrl.is_mem_read or xx.ctrl.io_read);
   mw_next.data <= select_wb_data(xm.payload, mem_data, xm.ctrl.mem_to_reg, xm.ctrl.is_ret_rti);
   sample_input : entity work.input_interface port map (
     clk, reset, dx.valid, dx.ctrl.io_read, flush_dx, load_xx, in_port, input_sample);
-  execute1 : entity work.ex1_stage port map (
+  ex1_alu_op <= ALU_PASS_A when (dx.is_shift = '1' and (shift_running = '1' or dx.w2 = x"00000000")) else
+                ALU_NOP when dx.is_shift = '1' else
+                dx.alu_op;
+  execute1 : entity work.ex1_stage generic map (g_has_shifter => false) port map (
     is_swap => dx.is_swap, swap_phase => dx.swap_phase,
     src_a_id => dx.rsrc1, src_b_id => dx.rsrc2, use_a => dx.use_a, use_b => dx.use_b,
     rf_a => ex_rf_a, rf_b => ex_rf_b,
@@ -145,10 +158,21 @@ begin
     -- consumer can see a load only in WB. IN already uses xm.payload.
     ex2_ready => mem_done, ex2_data => xm.payload,
     wb_valid => wb_forward, wb_regwrite => mw.reg_write, wb_rd => wb_rd,
-    wb_ready => '1', wb_data => wb_data, alu_op => dx.alu_op, alu_src2_imm => dx.alu_src2,
-    en_c => dx.en_c, is_shift => dx.is_shift, w2 => dx.w2, fwd_a => ex1_forwarded_a, fwd_b => open,
+    wb_ready => '1', wb_data => wb_data, alu_op => ex1_alu_op, alu_src2_imm => dx.alu_src2,
+    en_c => dx.en_c, is_shift => dx.is_shift, w2 => dx.w2,
+    ext_a_sel => shift_running, ext_a_data => shift_result,
+    fwd_a => ex1_forwarded_a, fwd_b => open,
     base => xx_next.base, store_data => store_value, alu_result => alu_result,
-    alu_flags => xx_next.alu_flags, en_c_eff => xx_next.en_c_eff, operands_ready => operands_ready);
+    alu_flags => alu_flags_i, en_c_eff => xx_next.en_c_eff, operands_ready => operands_ready);
+  shift_active <= dx.valid and dx.is_shift;
+  shift_is_shl <= '1' when dx.alu_op = ALU_SHL else '0';
+  shift_hold   <= not load_xx;
+  shifter : entity work.iter_shifter port map (
+    clk => clk, reset => reset, flush => flush_dx, downstream_hold => shift_hold,
+    active => shift_active, is_shl => shift_is_shl,
+    operand_a => ex1_forwarded_a, shift_amount => dx.w2,
+    busy => shift_busy, running_out => shift_running,
+    result => shift_result, flag_c => shift_c);
 
   -- synthesis translate_off
   check_issue : process(clk)
@@ -211,8 +235,8 @@ begin
       elsif final_halt = '0' then
         cycles := cycles + 1;
         if hazard_stall = '1' then hazards_seen := hazards_seen + 1; end if;
-        if load_dx = '0' then holds := holds + 1; end if;
-        if hazard_stall = '1' or load_dx = '0' then stalls := stalls + 1; end if;
+        if load_dx_eff = '0' then holds := holds + 1; end if;
+        if hazard_stall = '1' or load_dx_eff = '0' then stalls := stalls + 1; end if;
         if flush_fd = '1' then flushes := flushes + 1; end if;
         if halt_event = '1' then
           report "PERF " & SIM_HEX & " cycles=" & integer'image(cycles) &
@@ -228,6 +252,8 @@ begin
   xx_next.payload <= input_sample when dx.ctrl.io_read = '1' else
                      store_value when dx.ctrl.io_write = '1' or dx.ctrl.is_mem_write = '1' else
                      alu_result;
+  eff_flag_c <= shift_c when dx.is_shift = '1' else alu_flags_i(2);
+  xx_next.alu_flags <= eff_flag_c & alu_flags_i(1 downto 0);
   xx_next.valid <= ex1_fire;
   xx_next.rd <= dx.rdst;
   xx_next.w2 <= dx.w2(11 downto 0);

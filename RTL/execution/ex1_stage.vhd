@@ -4,6 +4,9 @@ use ieee.std_logic_1164.all;
 -- Execution-1 datapath wrapper. Control/record definitions remain in M2's
 -- package; this entity exposes the currently agreed scalar bus interface.
 entity ex1_stage is
+  generic (
+    g_has_shifter : boolean := true
+  );
   port (
     is_swap        : in  std_logic;
     swap_phase     : in  std_logic;
@@ -33,6 +36,8 @@ entity ex1_stage is
     en_c           : in  std_logic;
     is_shift       : in  std_logic;
     w2             : in  std_logic_vector(31 downto 0);
+    ext_a_sel      : in  std_logic := '0';
+    ext_a_data     : in  std_logic_vector(31 downto 0) := (others => '0');
     fwd_a          : out std_logic_vector(31 downto 0);
     fwd_b          : out std_logic_vector(31 downto 0);
     base           : out std_logic_vector(11 downto 0);
@@ -70,7 +75,7 @@ begin
   swap_second <= is_swap and swap_phase;
   forward_use_a <= use_a or swap_second;
   forward_ex1_valid <= ex1_valid and not swap_second;
-  alu_a_i <= fwd_a_i;
+  alu_a_i <= ext_a_data when ext_a_sel = '1' else fwd_a_i;
   -- Select the ALU input directly. Store data still uses forwarded B.
   alu_b_sel <= alu_src2_imm & select_b_i;
   with alu_b_sel select alu_b_i <=
@@ -79,8 +84,9 @@ begin
     ex2_data when "010",
     wb_data  when "011",
     w2       when others;
-  arithmetic : entity work.alu port map (alu_a_i, alu_b_i, w2, alu_fn_i,
-                                         alu_result, z_i, n_i, c_i);
+  arithmetic : entity work.alu
+    generic map (g_has_shifter => g_has_shifter)
+    port map (alu_a_i, alu_b_i, w2, alu_fn_i, alu_result, z_i, n_i, c_i);
   base <= fwd_a_i(11 downto 0);
   store_data <= fwd_b_i;
   alu_flags <= c_i & n_i & z_i;
