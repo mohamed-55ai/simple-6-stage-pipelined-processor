@@ -10,7 +10,8 @@ Syntax (decided from the required golden encodings; agree changes with the team)
     comments   ;  #  //            labels   name:
     directives .ORG <addr>   .WORD <v>[, <v>...]
     numbers    decimal (-5) or hex (0x1F);  registers R0..R7
-    Course files with a bare vector after .ORG 0..3 use hex throughout.
+    A standalone hex word anywhere selects hexadecimal throughout the file.
+    Bare words occupy one address each. Use 0xADD to avoid a mnemonic clash.
     In this format conditional branches may target zero-filled gaps (NOP).
 
 Memory image: 4096 words.  M[0..3] are the vector area (reset, IRQ, INT0, INT1)
@@ -119,20 +120,14 @@ def _split_ops(s):
     return ops
 
 
-def _bare_vector(text):
+def _bare_word(text):
     return text.upper() not in OPCODES and bool(re.fullmatch(r"(?:0[xX])?[0-9a-fA-F]+", text))
 
 
 def _course_format(lines):
-    """Detect the vector syntax before parsing any addresses or immediates."""
-    vector_origin = False
-    for text in lines:
-        if not text:
-            continue
-        if vector_origin and _bare_vector(text):
-            return True
-        vector_origin = re.fullmatch(r"\.ORG\s+(?:0X)?0*[0-3]", text, re.I)
-    return False
+    """Detect bare data before parsing even the first .ORG address."""
+    return any(_bare_word(text.partition(":")[2].strip() if ":" in text else text)
+               for text in lines if text)
 
 
 def assemble(source, wide=False, stack_reserve=DEFAULT_STACK_RESERVE):
@@ -170,7 +165,7 @@ def assemble(source, wide=False, stack_reserve=DEFAULT_STACK_RESERVE):
         parts = text.split(None, 1)
         mnem = parts[0].upper()
         ops = _split_ops(parts[1]) if len(parts) > 1 else []
-        if course and pc < VECTOR_WORDS and _bare_vector(text):
+        if course and _bare_word(text):
             mnem, ops = ".WORD", [text]
 
         if mnem == ".ORG":

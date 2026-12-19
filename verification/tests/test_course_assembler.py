@@ -4,6 +4,22 @@ from assembler.assembler import assemble
 
 
 class CourseAssembler(unittest.TestCase):
+    def test_data_without_reset_vector_selects_hex(self):
+        result = assemble(".ORG 200\nLDM R1,10\n.ORG 700\nfirst: 2F\n40\n703\n50")
+        self.assertTrue(result.ok, result.errors)
+        self.assertEqual(result.image[0x201], 0x10)
+        self.assertEqual(result.labels["first"], 0x700)
+        self.assertEqual(result.image[0x700:0x704], [0x2F, 0x40, 0x703, 0x50])
+
+    def test_bare_data_has_word_protections(self):
+        for source in (".ORG 700\n2F\n.ORG 700\n40", ".ORG 700\n2F\nJZ 700",
+                       ".ORG 700\n100000000", ".ORG 700\nADD", ".ORG FFF\nFF"):
+            with self.subTest(source=source):
+                self.assertFalse(assemble(source).ok)
+        result = assemble(".ORG FFF\n0xADD", stack_reserve=0)
+        self.assertTrue(result.ok, result.errors)
+        self.assertEqual(result.image[0xFFF], 0xADD)
+
     def test_bare_vectors_select_hex_for_entire_file(self):
         result = assemble(
             "\ufeff.ORG 0 # reset\n\n200\n.ORG 1\n0C00\n.ORG 200\n"
