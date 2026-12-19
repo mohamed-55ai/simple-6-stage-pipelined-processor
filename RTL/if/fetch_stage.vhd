@@ -83,6 +83,7 @@ architecture rtl of fetch_unit is
     addr : addr_t;
   end record;
   signal first, arriving, head, header : entry_t;
+  signal pending_w2 : std_logic_vector(17 downto 1);
   signal second : word_t;  -- consecutive words share the head address
   signal buffered, full : std_logic;  -- at least one word, both slots occupied
   signal have_header, available, long_start, save_header, pop : std_logic;
@@ -103,7 +104,11 @@ begin
   redirect <= fire and pred_valid and pred_taken;
 
   fetch_w1 <= header.value when have_header = '1' else head.value;
-  fetch_w2 <= head.value when have_header = '1' else (others => '0');
+  -- A blocked head is either a one-word instruction or W2. A
+  -- long header is always popped immediately. Thus the second
+  -- slot always holds W1 and never needs to feed the W2 path.
+  fetch_w2 <= (others => '0') when have_header = '0' else
+              head.value(31 downto 18) & pending_w2 & head.value(0) when buffered = '1' else resp_data;
   start_pc <= header.addr when have_header = '1' else head.addr;
   -- The head is W2 for a long packet, W1 otherwise.
   sequential <= std_logic_vector(unsigned(head.addr) + 1);
@@ -153,6 +158,7 @@ begin
         elsif fetchresp_valid = '1' and (buffered = '1' or pop = '0') then
           -- Replace a consumed head or save a blocked bypass word.
           first <= arriving;
+          pending_w2 <= arriving.value(17 downto 1);
           buffered <= '1';
         else
           buffered <= '0';
@@ -165,6 +171,8 @@ begin
         end if;
         assert not (full = '1' and fetchresp_valid = '1') report "Unreserved reply" severity failure;
         if have_header = '1' and available = '1' then
+          assert buffered = '0' or pending_w2 = head.value(17 downto 1)
+            report "W2 bypass disagrees with queue head" severity failure;
           assert unsigned(head.addr) = unsigned(header.addr) + 1 report "Wrong W2 address" severity failure;
         end if;
       end if;
