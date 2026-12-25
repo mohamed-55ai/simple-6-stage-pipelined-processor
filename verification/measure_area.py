@@ -13,7 +13,7 @@ MARKERS = (
     "PASS tb_ram_tracker", "PASS tb_fetch", "tb_ex2_branch completed",
     "tb_predictor completed", "tb_alu_forward completed", "PASS forwarding 110592 cases", "PASS: EX1 IN sample",
     "TB_DECODE_RF: ALL CHECKS PASSED", "TB_WRITEBACK_HALT: ALL CHECKS PASSED",
-    "PASS: Option B Member 4", "PASS tb_processor:", "PASS tb_logic_program",
+    "PASS: memory and I/O", "PASS tb_processor:", "PASS tb_logic_program",
     "PASS tb_alu_equivalence", "PASS tb_shift_w2_boundaries",
     "PASS tb_register_file 2048", "PASS late RF 2048", "PASS tb_irq_pc",
     "PASS EX1 operand sharing 7 cases", "PASS pipeline ID/EX1 data enable 6 cases",
@@ -76,7 +76,7 @@ def performance(log):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("label", type=label)
-    parser.add_argument("--jobs", type=int, default=1,
+    parser.add_argument("--jobs", type=int, default=0,
                         help="Quartus parallel processors. Use 0 for project defaults.")
     parser.add_argument("--compare", type=label, help="Require matching performance for every case")
     args = parser.parse_args()
@@ -91,6 +91,8 @@ def main():
 
 def snapshot(source, folder):
     folder.mkdir(parents=True)
+    (folder / "docs/reports").mkdir(parents=True)
+    shutil.copy2(source / "docs/reports/modelsim.txt", folder / "docs/reports/modelsim.txt")
     for name in ("RTL", "tb", "programs", "sim", "assembler", "verification", "quartus"):
         shutil.copytree(source / name, folder / name,
                         ignore=shutil.ignore_patterns("db", "incremental_db", "__pycache__",

@@ -2,10 +2,10 @@ library ieee;
 use ieee.std_logic_1164.all;
 use work.isa_pkg.all;
 
--- Cross-member Option B IN path smoke test:
+-- Integrated IN path smoke test:
 -- IN_PORT -> EX1 sampler -> EX1/EX2 record -> EX2/MEM record -> MEM ld_data.
 -- A simultaneous, deliberately distinct RAM response checks that IO_Read
--- selects the EX1-captured payload at the real Member 4 MEM wrapper.
+-- selects the EX1-captured payload at the integrated MEM wrapper.
 entity tb_in_ex1_to_mem is
 end entity tb_in_ex1_to_mem;
 

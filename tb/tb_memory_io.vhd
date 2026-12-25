@@ -2,10 +2,10 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
-entity tb_member4_opt_b is
-end entity tb_member4_opt_b;
+entity tb_memory_io is
+end entity tb_memory_io;
 
-architecture test of tb_member4_opt_b is
+architecture test of tb_memory_io is
     type ram_t is array (0 to 4095) of std_logic_vector(31 downto 0);
 
     signal clk : std_logic := '0';
@@ -83,7 +83,7 @@ begin
     begin
         wait until test_done = '1' for 100 us;
         assert test_done = '1'
-            report "Watchdog: Member 4 regression did not finish" severity failure;
+            report "Watchdog: Memory and I/O regression did not finish" severity failure;
         wait;
     end process;
 
@@ -448,7 +448,7 @@ begin
         assert sp_value = x"00000fff" report "SP reset value is not 4095" severity failure;
         assert out_port = x"00000000" report "OUT_PORT reset value is not zero" severity failure;
 
-        -- Option B IN samples in EX1 and freezes while EX1 is held.
+        -- IN samples in EX1 and freezes while EX1 is held.
         ex1_valid <= '1'; ex1_io_read <= '1'; ex1_advance <= '0';
         in_port <= x"11112222";
         wait for 1 ns;
@@ -710,7 +710,7 @@ begin
         assert data_read_count >= 5 report "Expected memory reads were not observed" severity failure;
         assert int_read_count = 3 report "Expected INT/IRQ vector reads were not observed" severity failure;
         assert int_write_count = 3 report "Expected INT/IRQ frames were not written once each" severity failure;
-        report "PASS: Option B Member 4 self-checking regression" severity note;
+        report "PASS: memory and I/O self-checking regression" severity note;
         test_done <= '1';
         wait;
     end process;

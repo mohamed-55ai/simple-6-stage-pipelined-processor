@@ -1,38 +1,43 @@
 # Validation record
 
-**Source** · `new_processor_2` at `2a7d9970cf32a6c9013d6d79a3a6ecc5a66df6ef`
-
-Tests ran on a clean export of the committed hardware. The packaged examples and macro generator were added to that export for the program runs. See [reproduction steps](../SIMULATION.md).
+[Project](../../README.md) · [Run the simulations](../SIMULATION.md) · [Hazard checks](../HAZARDS.md)
 
 ## FPGA implementation
 
-The [iterative shifter change](https://github.com/mohamed-55ai/simple-6-stage-pipelined-processor/commit/9299ac6f7fddb1f850720a2a6ce38f1ce15d84b4) reduced utilization from 710 to 684 ALMs under the AREA setting. The next two commits changed assembler support. The default optimization setting produced a different result of 711 ALMs.
+The static processor targets the Cyclone V 5CSEMA5F31C6. The submitted [project](../../quartus/processor.qsf) leaves compiler optimization and parallelism at their defaults. The course specifies Quartus Prime Lite 16.1.0.196. The available installation was Lite 20.1.1 Build 720. Measurements below apply to that installation only.
 
-The fresh build on 25 December 2026 used a separate project copy with one additional QSF assignment.
+![Flow Summary exported from the Quartus compilation database](flow-summary.png)
 
-```tcl
-set_global_assignment -name NUM_PARALLEL_PROCESSORS 1
-```
+The image shows the Quartus Flow Summary panel exported with `write_report_panel` and captured in a browser. The [fitter summary](processor.fit.summary) and [timing report](processor.sta.summary) are the original text outputs.
 
-Quartus completed with zero errors and 18 warnings. Critical warning 169085 covers all 67 pins without exact location assignments. The [fitter summary](processor.fit.summary) and [timing summary](processor.sta.summary) record this run.
-
-| Metric | Quartus Prime Lite 20.1.1 · AREA |
+| Metric | Default compilation |
 | --- | ---: |
-| Logic utilization | 680 / 32,070 ALMs |
+| Logic utilization | 711 / 32,070 ALMs |
 | Registers | 857 |
 | Block memory | 131,072 bits in 16 M10Ks |
 | DSP blocks | 0 |
 | Clock period | 20.000 ns |
-| Minimum setup slack | +6.944 ns |
-| Minimum hold slack | +0.119 ns |
+| Minimum setup slack | +6.701 ns |
+| Minimum hold slack | +0.122 ns |
 
-Timing applies to the constrained clock. A complete board implementation also requires pin assignments and external I/O timing constraints.
+Full compilation generated `processor.sof` with zero errors and 19 warnings. Critical warning 169085 covers the 67 unassigned pin locations. Timing applies to the constrained clock. Confirm board pin assignments and external I/O timing before programming hardware.
+
+### Reproduce the build
+
+With Python, ModelSim and Quartus on PATH, run this command from the project root. Choose a fresh label for each run.
+
+```powershell
+python verification/measure_area.py submission
+```
+
+The [build script](../../verification/measure_area.py) copies the sources and trace fixture to `build/area/submission/`, runs Python and ModelSim, compiles the project and checks the programming file, timing and memory usage. Inspect **Compilation Report → Flow Summary** in the required Quartus release for the course measurement.
 
 ## Regression
 
-- The Python suite now runs 15 tests. The [trace comparison](../../verification/tests/test_example_traces.py) checks all five saved runs against the ISA model, including final registers, flags, SP, input count and the ordered OUT sequence.
-- ModelSim completed all 12 top-level runs in the regression script with zero errors. Several runs contain multiple checks, including 110,592 forwarding cases and 6,720 ALU vectors.
-- ModelSim warned about return bounds in `read_pair` at [register_file.vhd](../../RTL/decode/register_file.vhd#L47) and the Starter Edition design-size recommendation. Both warnings remain visible in the [transcript excerpts](modelsim.txt).
+- All 15 Python tests passed. The [trace test](../../verification/tests/test_example_traces.py) compares final registers, flags, SP, input count and the ordered OUT sequence with the reference model.
+- All 12 top-level ModelSim runs completed with zero errors. Coverage includes 110,592 forwarding cases, 6,720 ALU vectors, 50 interrupt timings and 80 reset timings.
+- A separate fetch comparison checked 5,144 packets against revision `36a5283`. A pipeline self-consistency run checked 161 stress cases against the default compilation snapshot.
+- ModelSim Starter Edition reported a design-size advisory for the combined component harness. See the [transcript excerpts](modelsim.txt).
 
 ## Example traces
 

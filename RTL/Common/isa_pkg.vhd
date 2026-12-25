@@ -136,8 +136,7 @@ package isa_pkg is
     constant INT_VECTOR_1 : std_logic := '1'; -- M[3]
 
     ----------------------------------------------------------------
-    -- 11. ALU OPERATION ENCODING  (== ALU_CONTROL plan; Member 3 must use
-    --     exactly this table).  SWAP is expanded to PASS_B / PASS_A.
+    -- 11. ALU OPERATION ENCODING.  SWAP is expanded to PASS_B / PASS_A.
     ----------------------------------------------------------------
     constant ALU_NOP    : alu_op_t := "0000";
     constant ALU_PASS_A : alu_op_t := "0001"; -- SWAP phase 1 (A = Temp)
@@ -183,10 +182,10 @@ package isa_pkg is
     constant REC_EX2   : rec_src_t := "100"; -- branch / call / jmp misprediction
 
     ----------------------------------------------------------------
-    -- 14. PIPELINE RECORDS  (Member 2 owns definitions)
+    -- 14. PIPELINE RECORDS
     -- Control/event signals (Advance, Flush, Load) are NOT record fields.
     ----------------------------------------------------------------
-    -- IF/ID (producer: Member 1, consumer: ID)
+    -- IF/ID (producer: IF, consumer: ID)
     type if_id_t is record
         w1         : word_t;
         w2         : word_t;

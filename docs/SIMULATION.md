@@ -10,7 +10,7 @@ python tools/modelsim/make_sim.py programs/examples/Memory.asm
 
 In ModelSim, select **Tools → Tcl → Execute Macro** and open `generated_sim/Memory/run.do`. The macro compiles the hardware, loads the program and displays the waveform. For this example, check that R5 reaches `000007F5` and SP returns to `00000FFF`. Memory.asm has no OUT instruction.
 
-The generator selects the input sequence by filename. Values below are hexadecimal and appear in consumption order.
+The waveform displays CLK, Reset, Interrupt, PC, SP, Flags, IN.port, OUT.port and R0 through R7 individually. The generator selects the input sequence by filename. Values below are hexadecimal and appear in consumption order.
 
 | Example | IN values | What to inspect |
 | --- | --- | --- |

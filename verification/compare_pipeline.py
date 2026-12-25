@@ -15,6 +15,7 @@ def main():
     args = parser.parse_args()
     area = ROOT / "build/area"
     target = area / args.candidate if args.candidate else ROOT
+    area.parent.mkdir(parents=True, exist_ok=True)
     folder = Path(tempfile.mkdtemp(prefix="pipeline_compare_", dir=area.parent))
     print(folder, flush=True)
     run(folder, folder / "assembler.log", sys.executable, str(ROOT / "assembler/assembler.py"),

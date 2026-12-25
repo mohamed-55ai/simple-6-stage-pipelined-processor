@@ -4,7 +4,7 @@
 
 CMPS 301 — Computer Architecture, Cairo University, Fall 2026
 
-[Microarchitecture](RTL/README.md) · [Instruction set](assembler/README.md) · [Simulation](docs/SIMULATION.md) · [FPGA results](docs/reports/README.md) · [Phase 1 design changes](docs/design-decisions.md)
+[Microarchitecture](RTL/README.md) · [Instruction set](assembler/README.md) · [Simulation](docs/SIMULATION.md) · [Hazards](docs/HAZARDS.md) · [FPGA results](docs/reports/README.md) · [Phase 1 design changes](docs/design-decisions.md)
 
 The processor executes 29 instructions using eight 32-bit registers and a single 4,096-word RAM. Fetch and data access share one port. Forwarding keeps dependent arithmetic moving, while the controller stalls instructions that need a pending load.
 
@@ -80,13 +80,13 @@ The first command checks the assembler, reference model, memory images and saved
 
 ## FPGA implementation
 
-The measured design uses the [iterative shifter](RTL/execution/alu.vhd) to trade extra cycles on some shifts for lower logic usage. Results below apply to the committed hardware at `2a7d997` on `new_processor_2`.
+The measured design uses the [iterative shifter](RTL/execution/alu.vhd) to trade extra cycles on some shifts for lower logic usage. The table reports the static processor with the supplied project settings.
 
 | Device | ALMs | Registers | M10Ks | DSPs | Clock constraint |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Cyclone V 5CSEMA5F31C6 | **680** | 857 | 16 | 0 | 50 MHz |
+| Cyclone V 5CSEMA5F31C6 | **711** | 857 | 16 | 0 | 50 MHz |
 
-Quartus Prime Lite 20.1.1 reported minimum setup and hold slack of **+6.944 ns** and **+0.119 ns**. This run used AREA optimization and one compiler worker. An earlier run recorded 684 ALMs. [Compare the build settings and reports](docs/reports/README.md).
+Quartus Prime Lite 20.1.1 compiled the design with default optimization and reported minimum setup and hold slack of **+6.701 ns** and **+0.122 ns**. The course specifies Lite 16.1.0.196. That version was unavailable for this run, so the course result still needs verification. [Flow Summary](docs/reports/flow-summary.png) · [Build details](docs/reports/README.md)
 
 Open [processor.qpf](quartus/processor.qpf) in Quartus or run the following with `quartus_sh` on PATH.
 
@@ -96,7 +96,7 @@ quartus_sh --flow compile processor
 cd ..
 ```
 
-To reproduce the 680-ALM configuration, set `NUM_PARALLEL_PROCESSORS` to `1` in a copy of [processor.qsf](quartus/processor.qsf). Check the summaries under `build/processor/`. Board deployment requires pin assignments for all 67 pins and external I/O timing constraints.
+Check the summaries and `processor.sof` under `build/processor/`. Assign all 67 pins and constrain external I/O timing before programming a board.
 
 ## Repository guide
 
@@ -105,4 +105,4 @@ To reproduce the 680-ALM configuration, set `NUM_PARALLEL_PROCESSORS` to `1` in 
 | Hardware | [RTL tour](RTL/README.md) · [Core](RTL/processor.vhd) · [ISA definitions](RTL/Common/isa_pkg.vhd) |
 | Software | [Assembler](assembler/README.md) · [Programs](programs/) · [Macro generator](tools/modelsim/make_sim.py) |
 | Testing | [Testbenches](tb/) · [Simulation scripts](sim/) · [Reference model](verification/reference_model.py) |
-| Engineering | [Quartus project](quartus/) · [Design history](docs/README.md) · [Contributing](CONTRIBUTING.md) |
+| Engineering | [Quartus project](quartus/) · [Documentation](docs/README.md) · [Contributing](CONTRIBUTING.md) |

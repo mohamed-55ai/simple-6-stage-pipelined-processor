@@ -48,32 +48,10 @@ def main():
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "program.hex").write_text(result.hex_text())
     (folder / "program.lst").write_text("\n".join(result.listing))
-    template_path = root / "monitor_template.vhd"
-    if not template_path.is_file():
-        template_path = Path(__file__).resolve().parent / "monitor_template.vhd"
-    template = template_path.read_text()
-    start = template.index("constant inputs:tbl:=")
-    end = template.index("\nbegin", start)
-    array = ",".join(f'x"{v:08X}"' for v in numbers)
-    template = template[:start] + "constant inputs:tbl:=(others=>(" + (
-        array + "," if array else ""
-    ) + "others=>x\"00000000\"));" + template[end:]
-    # Allow longer input sequences and fail instead of silently supplying missing IN data.
-    template = template.replace("0 to 7) of word_t", f"0 to {max(len(numbers), 1)}) of word_t")
-    template = template.replace("1 to 1000 loop", "1 to 100000 loop")
-    template = template.replace("if work.probe.consume_in='1' then n:=n+1;end if;",
-        f'if work.probe.consume_in=\'1\' then assert n < {len(numbers)} '
-        'report "Missing IN value" severity failure;n:=n+1;end if;')
-    template = template.replace("if emit and dout=x\"00000070\" then start:=i;end if;",
-        'if emit and dout=x"00000070" and start=-1000 then start:=i;end if;')
-    a = template.index("if (idx=2")
-    b = template.index("\nif emit then", a)
-    template = template[:a] + (
-        "if start/=-1000 and (" + " or ".join(f"i-start={n-1}" for n in delays)
-        + ') then irq<=\'1\';report "IRQ delay "&integer\'image(i-start+1);end if;'
-        if delays else ""
-    ) + template[b:]
-    template = template.replace('report "TIMEOUT";', 'assert false report "TIMEOUT" severity failure;')
+    template = Path(__file__).with_name("monitor_template.vhd").read_text()
+    entries = ", ".join(f'{i} => x"{value:08X}"' for i, value in enumerate(numbers + [0]))
+    condition = " or ".join(f"i - start = {delay - 1}" for delay in delays) or "false"
+    template = template.replace("@INPUTS@", entries).replace("@IRQ_CONDITION@", condition)
     (folder / "monitor.vhd").write_text(template)
     (folder / "probe.vhd").write_text(
         "library ieee;use ieee.std_logic_1164.all;package probe is "
@@ -97,11 +75,15 @@ def main():
         if p.name != "processor.vhd":
             commands.append("vcom -93 " + quote(p))
     commands += ["vcom -2008 observed.vhd monitor.vhd",
-                 "vsim -voptargs=+acc -wlf waveform.wlf -gimg=program.hex -gidx=0 work.extra_monitor",
+                 "vsim -voptargs=+acc -wlf waveform.wlf -gimg=program.hex work.extra_monitor",
                  "if {![batch_mode]} {", "view wave", "catch {delete wave *}"]
-    for sig in "clk rst irq o dout h pc sp flags regs din w".split():
-        radix = "hexadecimal" if sig in ("dout", "pc", "sp", "regs", "din") else "binary"
-        commands.append(f"add wave -radix {radix} sim:/extra_monitor/{sig}")
+    for sig, label in (("clk", "CLK"), ("rst", "Reset"), ("irq", "Interrupt"),
+                       ("pc", "PC"), ("sp", "SP"), ("flags", "Flags"),
+                       ("din", "IN.port"), ("dout", "OUT.port")):
+        radix = "hexadecimal" if sig in ("dout", "pc", "sp", "din") else "binary"
+        commands.append(f"add wave -label {label} -radix {radix} sim:/extra_monitor/{sig}")
+    for i in range(8):
+        commands.append(f"add wave -label R{i} -radix hexadecimal sim:/extra_monitor/regs({i})")
     commands += ["}", "log -r sim:/extra_monitor/*", "run -all",
                  "if {![batch_mode]} {wave zoom full}"]
     (folder / "run.do").write_text("\n".join(commands) + "\n")

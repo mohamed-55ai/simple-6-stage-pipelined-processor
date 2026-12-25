@@ -1,11 +1,11 @@
-Fitter Status : Successful - Fri Dec 25 21:05:34 2026
+Fitter Status : Successful - Fri Dec 25 21:46:31 2026
 Quartus Prime Version : 20.1.1 Build 720 11/11/2020 SJ Lite Edition
 Revision Name : processor
 Top-level Entity Name : processor
 Family : Cyclone V
 Device : 5CSEMA5F31C6
 Timing Models : Final
-Logic utilization (in ALMs) : 680 / 32,070 ( 2 % )
+Logic utilization (in ALMs) : 711 / 32,070 ( 2 % )
 Total registers : 857
 Total pins : 67 / 457 ( 15 % )
 Total virtual pins : 0

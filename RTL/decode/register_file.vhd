@@ -44,7 +44,8 @@ architecture rtl of register_file is
         if addr = std_logic_vector(to_unsigned(first+1, addr'length)) then
             y := words(first+1);
         end if;
-        return x or y;
+        x := x or y;
+        return x;
     end function;
 begin
     pairs : for i in pair_array_t'range generate

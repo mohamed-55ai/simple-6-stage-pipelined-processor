@@ -1,27 +1,19 @@
-# Engineering documentation
+# Design and verification
 
-Start with the [project overview](../README.md), then use the [simulation guide](SIMULATION.md) to run a program or the [validation record](reports/README.md) to check measured results.
+[Project home](../README.md) · [Simulation guide](SIMULATION.md) · [Validation record](reports/README.md)
 
-## Design references
+## Design review
 
-- [Pipeline and control](../RTL/README.md) and [assembly language reference](../assembler/README.md)
-
-- [Phase 1 design changes](design-decisions.md) · [Instruction control table](control-table.md) · [English project summary](Architecture_Project_F26_English_Summary.docx)
-- [Instruction encoding and shared types](../RTL/Common/isa_pkg.vhd)
-- [Pipeline registers](../RTL/pipeline/pipeline_registers.vhd) and [top-level connections](../RTL/processor.vhd)
-- [Assembler](../assembler/assembler.py) and [reference model](../verification/reference_model.py)
-
-## Earlier design work
-
-These notes describe individual revisions. Resource counts depend on the revision, DSP usage, compiler options and memory mapping. Links to local build directories in historical reports require the original experiment outputs.
-
-| Topic | Reports |
+| Question | Reference |
 | --- | --- |
-| Integration | [Stage integration](INTEGRATION.md), [fetch and memory](MEMBER_1_FETCH_MEMORY.md) |
-| Resource usage | [Area trials](AREA_RESULTS.md), [RTL audit](RTL_AREA_AUDIT.md), [fitter options](FITTER_SETTINGS.md), [logic-only builds](LOGIC_ONLY_AREA.md) |
-| Datapath | [Register reads](LATE_RF_RESULTS.md), [ALU and forwarding](ALU_FORWARDING.md), [register file and ALU](RF_ALU_LOGIC_TRIALS.md) |
-| Control | [Interrupts](IRQ_FETCH_RESULTS.md), [opcodes](OPCODE_RESULTS.md), [stack pointer](STACK_POINTER_RESULTS.md) |
-| Implementation | [Pipeline](PIPELINE_AREA.md), [memory and DSP blocks](MLAB_DSP_RESULTS.md), [shift mux](SHIFT_MUX_RESULTS.md), [shift counts](SHIFT_W2_ISOLATION.md) |
-| Historical milestones | [676 to 655 ALMs](AREA_REDUCTION_676_TO_655.md), [676 to 641 ALMs](AREA_REDUCTION_676_TO_641.md) |
+| How does an instruction move through the six stages? | [Datapath and pipeline walkthrough](../RTL/README.md) |
+| How are the 29 instructions encoded? | [Instruction formats and assembler](../assembler/README.md) |
+| Which registers, flags and memory locations can change? | [Instruction control table](control-table.md) |
+| What changed after Phase 1, and why? | [Design changes and register widths](design-decisions.md) |
+| When does the processor stall, forward or flush? | [Hazards and recovery](HAZARDS.md) |
 
-The [planning archive](archive/) preserves the original team handoffs and merge plan. Use the project README for current commands.
+## Reproduce the results
+
+1. [Run a supplied program](SIMULATION.md) and inspect the architectural signals.
+2. [Run the regression](../tb/README.md) to check the ALU, register file, fetch, memory and integrated processor.
+3. [Compile the FPGA project](reports/README.md) and compare the [Flow Summary](reports/flow-summary.png), [fitter output](reports/processor.fit.summary) and [timing summary](reports/processor.sta.summary).

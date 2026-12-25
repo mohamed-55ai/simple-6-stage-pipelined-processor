@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Two-pass assembler for the 6-stage processor (Member 2 deliverable).
+"""Two-pass assembler for the 6-stage processor.
 
-Encoding (see docs/CONNECTION_MAP.md):
+Encoding (see assembler/README.md):
     W1 = opcode[31:27] | F1[26:24] | F2[23:21] | F3[20:18] | 0 | INT_index[0]
     Registers appear in assembly order as F1, F2, F3.
     Two-word instructions carry the operand / absolute target in W2.

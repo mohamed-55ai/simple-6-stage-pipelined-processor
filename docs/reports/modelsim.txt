@@ -1,5 +1,4 @@
 Branch
-# ** Warning: RTL/decode/register_file.vhd(47): (vcom-1200) Function "read_pair" return type index bounds do not match RETURN value index bounds.
 # ** Note: REG 1 00000030
 # ** Note: REG 2 00000050
 # ** Note: REG 3 00000100
@@ -25,7 +24,6 @@ Branch
 # ** Note: DONE 112 IN 7 SP 00000FFF F 0
 
 BranchPrediction
-# ** Warning: RTL/decode/register_file.vhd(47): (vcom-1200) Function "read_pair" return type index bounds do not match RETURN value index bounds.
 # ** Note: REG 2 0000000A
 # ** Note: REG 1 00000050
 # ** Note: REG 3 00000020
@@ -122,7 +120,6 @@ BranchPrediction
 # ** Note: DONE 213 IN 0 SP 00000FFF F 0
 
 Memory
-# ** Warning: RTL/decode/register_file.vhd(47): (vcom-1200) Function "read_pair" return type index bounds do not match RETURN value index bounds.
 # ** Note: REG 2 0010FE19
 # ** Note: REG 3 0021FFFF
 # ** Note: REG 4 00E5F320
@@ -137,7 +134,6 @@ Memory
 # ** Note: DONE 47 IN 4 SP 00000FFF F 0
 
 OneOperand
-# ** Warning: RTL/decode/register_file.vhd(47): (vcom-1200) Function "read_pair" return type index bounds do not match RETURN value index bounds.
 # ** Note: CCR 2
 # ** Note: REG 1 FFFFFFFF
 # ** Note: CCR 5
@@ -157,31 +153,7 @@ OneOperand
 # ** Note: PERF program.hex cycles=28 stalls=5 hazards=5 holds=0 flushes=0
 # ** Note: DONE 29 IN 2 SP 00000FFF F 2
 
-regression
-# ** Warning: RTL/decode/register_file.vhd(47): (vcom-1200) Function "read_pair" return type index bounds do not match RETURN value index bounds.
-# ** Note: PASS tb_ram_tracker
-# ** Note: PASS tb_fetch
-# ** Warning: Design size of 11734 statements exceeds ModelSim-Intel FPGA Starter Edition recommended capacity.
-# ** Note: PASS: EX1 IN sample carried through both records and selected by MEM
-# ** Note: TB_DECODE_RF: ALL CHECKS PASSED
-# ** Note: TB_WRITEBACK_HALT: ALL CHECKS PASSED
-# ** Note: PASS: Option B Member 4 self-checking regression
-# ** Note: PASS forwarding 110592 cases
-# ** Note: Regression window finished; check each child bench PASS/ALL CHECKS PASSED note above.
-# ** Note: PASS tb_processor: baseline, 50 IRQ timings and 80 reset timings
-# ** Note: PASS tb_logic_program
-# ** Note: PASS tb_shift_w2_boundaries
-# ** Note: PASS tb_alu_equivalence 6720 vectors
-# ** Note: PASS late RF 2048
-# ** Note: PASS tb_register_file 2048
-# ** Note: PASS tb_irq_pc
-# ** Note: PASS tb_stack_control_area
-# ** Note: PASS tb_swap_area
-# ** Note: PASS EX1 operand sharing 7 cases
-# ** Note: PASS pipeline ID/EX1 data enable 6 cases
-
 TwoOperand
-# ** Warning: RTL/decode/register_file.vhd(47): (vcom-1200) Function "read_pair" return type index bounds do not match RETURN value index bounds.
 # ** Note: REG 1 00000006
 # ** Note: REG 2 00000020
 # ** Note: REG 3 0000FFFC
@@ -208,3 +180,28 @@ TwoOperand
 # ** Note: REG 2 001E0000
 # ** Note: PERF program.hex cycles=53 stalls=17 hazards=3 holds=14 flushes=0
 # ** Note: DONE 54 IN 2 SP 00000FFF F 4
+
+regression
+# ** Note: PASS tb_ram_tracker
+# ** Note: PASS tb_fetch
+# ** Warning: Design size of 11736 statements exceeds ModelSim-Intel FPGA Starter Edition recommended capacity.
+# ** Note: tb_ex2_branch completed
+# ** Note: tb_predictor completed
+# ** Note: PASS: EX1 IN sample carried through both records and selected by MEM
+# ** Note: TB_DECODE_RF: ALL CHECKS PASSED
+# ** Note: TB_WRITEBACK_HALT: ALL CHECKS PASSED
+# ** Note: PASS: memory and I/O self-checking regression
+# ** Note: PASS forwarding 110592 cases
+# ** Note: tb_alu_forward completed
+# ** Note: Regression window finished; check each child bench PASS/ALL CHECKS PASSED note above.
+# ** Note: PASS tb_processor: baseline, 50 IRQ timings and 80 reset timings
+# ** Note: PASS tb_logic_program
+# ** Note: PASS tb_shift_w2_boundaries
+# ** Note: PASS tb_alu_equivalence 6720 vectors
+# ** Note: PASS late RF 2048
+# ** Note: PASS tb_register_file 2048
+# ** Note: PASS tb_irq_pc
+# ** Note: PASS tb_stack_control_area
+# ** Note: PASS tb_swap_area
+# ** Note: PASS EX1 operand sharing 7 cases
+# ** Note: PASS pipeline ID/EX1 data enable 6 cases

@@ -13,7 +13,7 @@ architecture test of tb_fetch is
   signal wd, ram_out, reply, req_pc, w1, w2 : word_t;
   signal candidate, q : if_id_t;
 begin
-  ram : entity work.unified_ram generic map (SIM_HEX => "programs/member1.hex", INIT_MIF => "programs/member1.mif")
+  ram : entity work.unified_ram generic map (SIM_HEX => "programs/fetch_fixture.hex", INIT_MIF => "programs/fetch_fixture.mif")
     port map (clk, en, we, addr, wd, ram_out);
   control : entity work.memory_controller port map (
     clk, reset, running, boot_req, boot_ok, boot_v, req, recovery, fa, accepted, fv,

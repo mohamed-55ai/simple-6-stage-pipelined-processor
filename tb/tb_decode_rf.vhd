@@ -49,7 +49,7 @@ architecture sim of tb_decode_rf is
     signal r_d, r_q : id_ex1_t := ID_EX1_BUBBLE;
 
     ------------------------------------------------------------------
-    -- independent expected-control table (written from CONTROL_TABLE.md)
+    -- independent expected-control table (see docs/control-table.md)
     ------------------------------------------------------------------
     type exp_t is record
         rw, ua, ub, asel, mrd, mwr, ior, iow, m2r, unc, swp, enz, enn, enc,
