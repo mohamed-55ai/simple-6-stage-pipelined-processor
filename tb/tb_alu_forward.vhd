@@ -1,5 +1,6 @@
 library ieee;
 use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
 
 entity tb_alu_forward is end entity;
 
@@ -14,13 +15,37 @@ architecture test of tb_alu_forward is
   signal sa, sb : std_logic_vector(1 downto 0);
   signal ra, rb : std_logic;
 begin
-  dut_alu : entity work.alu port map (a, b, op, r, z, n, c);
+  dut_alu : entity work.alu port map (a, b, b, op, r, z, n, c);
   dut_fwd : entity work.forwarding_unit port map (
     src_a, src_b, use_a, use_b, rf_a, rf_b,
     v1, w1, rd1, ready1, d1, v2, w2, rd2, ready2, d2,
     vw, ww, rdw, readyw, dw, fa, fb, sa, sb, ra, rb);
 
   process
+    variable controls : std_logic_vector(10 downto 0);
+    -- Build the expected word oldest first, allowing younger matches to override it.
+    procedure check_port(src : std_logic_vector(2 downto 0); used : std_logic;
+                         rf, actual : std_logic_vector(31 downto 0);
+                         sel : std_logic_vector(1 downto 0); ready : std_logic) is
+      variable data : std_logic_vector(31 downto 0) := rf;
+      variable source : std_logic_vector(1 downto 0) := "00";
+      variable available : std_logic := '1';
+    begin
+      if used = '1' then
+        if vw = '1' and ww = '1' and rdw = src then
+          data := dw; source := "11"; available := readyw;
+        end if;
+        if v2 = '1' and w2 = '1' and rd2 = src then
+          data := d2; source := "10"; available := ready2;
+        end if;
+        if v1 = '1' and w1 = '1' and rd1 = src then
+          data := d1; source := "01"; available := ready1;
+        end if;
+      end if;
+      assert actual = data and sel = source and ready = available
+        report "Forwarding mismatch on R" & integer'image(to_integer(unsigned(src))) &
+               " controls=" & to_hstring(controls) severity failure;
+    end procedure;
   begin
     a <= x"FFFFFFFF"; b <= x"00000001"; op <= "0101";
     wait for 10 ns;
@@ -40,6 +65,27 @@ begin
       report "youngest ready producer was not selected" severity failure;
     ready1 <= '0'; wait for 10 ns;
     assert ra = '0' and sa = "01" report "newest unready match did not block older producer" severity failure;
+    -- R0 is writable. Exercise equal and distinct sources, including a
+    -- third destination that matches neither source, for all control bits.
+    src_a <= "000";
+    rf_a <= x"0F0F0F0F"; rf_b <= x"F0F0F0F0";
+    d1 <= x"AAAAAAAA"; d2 <= x"55555555"; dw <= x"12345678";
+    for b_id in 0 to 1 loop
+      src_b <= std_logic_vector(to_unsigned(b_id, 3));
+      for pattern in 0 to 26 loop
+        rd1 <= std_logic_vector(to_unsigned(pattern mod 3, 3));
+        rd2 <= std_logic_vector(to_unsigned((pattern / 3) mod 3, 3));
+        rdw <= std_logic_vector(to_unsigned(pattern / 9, 3));
+        for mask in 0 to 2047 loop
+          controls := std_logic_vector(to_unsigned(mask, controls'length));
+          (use_a, use_b, v1, w1, ready1, v2, w2, ready2, vw, ww, readyw) <= controls;
+          wait for 20 ps;
+          check_port(src_a, use_a, rf_a, fa, sa, ra);
+          check_port(src_b, use_b, rf_b, fb, sb, rb);
+        end loop;
+      end loop;
+    end loop;
+    report "PASS forwarding 110592 cases" severity note;
     report "tb_alu_forward completed" severity note;
     wait;
   end process;

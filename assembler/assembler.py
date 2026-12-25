@@ -10,9 +10,12 @@ Syntax (decided from the required golden encodings; agree changes with the team)
     comments   ;  #  //            labels   name:
     directives .ORG <addr>   .WORD <v>[, <v>...]
     numbers    decimal (-5) or hex (0x1F);  registers R0..R7
+    A standalone hex word anywhere selects hexadecimal throughout the file.
+    Bare words occupy one address each. Use 0xADD to avoid a mnemonic clash.
+    In this format conditional branches may target zero-filled gaps (NOP).
 
 Memory image: 4096 words.  M[0..3] are the vector area (reset, IRQ, INT0, INT1)
-and may only be filled by .WORD.  Code defaults to start at address 4.
+and accept .WORD or bare course vectors. Code defaults to start at address 4.
 The top STACK_RESERVE words (stack grows down from 4095) are rejected.
 """
 import argparse
@@ -117,6 +120,16 @@ def _split_ops(s):
     return ops
 
 
+def _bare_word(text):
+    return text.upper() not in OPCODES and bool(re.fullmatch(r"(?:0[xX])?[0-9a-fA-F]+", text))
+
+
+def _course_format(lines):
+    """Detect bare data before parsing even the first .ORG address."""
+    return any(_bare_word(text.partition(":")[2].strip() if ":" in text else text)
+               for text in lines if text)
+
+
 def assemble(source, wide=False, stack_reserve=DEFAULT_STACK_RESERVE):
     res = Result()
     if not isinstance(stack_reserve, int) or not 0 <= stack_reserve <= MEM_WORDS - VECTOR_WORDS:
@@ -132,8 +145,10 @@ def assemble(source, wide=False, stack_reserve=DEFAULT_STACK_RESERVE):
 
     # ------------------------------ pass 1 ------------------------------
     pc = DEFAULT_CODE_START
-    for lineno, raw in enumerate(source.splitlines(), 1):
-        text = _strip_comment(raw)
+    lines = source.lstrip("\ufeff").splitlines()
+    statements = [_strip_comment(line) for line in lines]
+    course = _course_format(statements)
+    for lineno, (raw, text) in enumerate(zip(lines, statements), 1):
         if not text:
             continue
         m = re.match(r"^([A-Za-z_][A-Za-z0-9_]*)\s*:(.*)$", text)
@@ -150,13 +165,15 @@ def assemble(source, wide=False, stack_reserve=DEFAULT_STACK_RESERVE):
         parts = text.split(None, 1)
         mnem = parts[0].upper()
         ops = _split_ops(parts[1]) if len(parts) > 1 else []
+        if course and _bare_word(text):
+            mnem, ops = ".WORD", [text]
 
         if mnem == ".ORG":
             if len(ops) != 1:
                 err(lineno, ".ORG needs exactly one address")
                 continue
             try:
-                a = _parse_int(ops[0])
+                a = _parse_int(ops[0], course)
             except ValueError:
                 err(lineno, "bad .ORG address '%s'" % ops[0])
                 continue
@@ -216,18 +233,14 @@ def assemble(source, wide=False, stack_reserve=DEFAULT_STACK_RESERVE):
 
     def value(tok, st, what, rng=None, allow_label=False):
         tok = tok.strip()
-        v = None
         try:
-            v = _parse_int(tok)
+            v = labels[tok] if allow_label and tok in labels else _parse_int(tok, course)
         except ValueError:
             if allow_label and LABEL_RE.match(tok):
-                if tok not in labels:
-                    err(st.line, "undefined label '%s'" % tok)
-                    return None
-                v = labels[tok]
+                err(st.line, "undefined label '%s'" % tok)
             else:
                 err(st.line, "bad %s '%s'" % (what, tok))
-                return None
+            return None
         a, b = rng if rng else (lo, hi)
         if not a <= v <= b:
             err(st.line, "%s %d out of range (%d..%d)" % (what, v, a, b))
@@ -244,6 +257,10 @@ def assemble(source, wide=False, stack_reserve=DEFAULT_STACK_RESERVE):
         return True
 
     code_targets = {st.addr for st in stmts if st.mnem != ".WORD"}
+    # A gap contains NOPs, but explicit data and second words are never code.
+    non_code = {st.addr for st in stmts if st.mnem == ".WORD"}
+    non_code.update(st.addr + 1 for st in stmts
+                    if st.mnem != ".WORD" and FORMATS[st.mnem][1] == 2)
     for st in stmts:
         if st.mnem == ".WORD":
             v = value(st.ops[0], st, ".WORD value", IMM_WIDE, allow_label=True)
@@ -311,7 +328,8 @@ def assemble(source, wide=False, stack_reserve=DEFAULT_STACK_RESERVE):
             if nops(st, 1):
                 v = value(st.ops[0], st, "branch target", (VECTOR_WORDS, stack_start - 1), allow_label=True)
                 if v is not None:
-                    if v not in code_targets:
+                    gap_ok = course and st.mnem in ("JZ", "JN", "JC") and v not in non_code
+                    if v not in code_targets and not gap_ok:
                         err(st.line, "branch target %d is not the start of an instruction" % v)
                     else:
                         words = [w1(st.mnem), v]
@@ -328,9 +346,11 @@ def assemble(source, wide=False, stack_reserve=DEFAULT_STACK_RESERVE):
     return res
 
 
-def _parse_int(tok):
+def _parse_int(tok, course=False):
     tok = tok.strip()
     if re.fullmatch(r"[+-]?0[xX][0-9a-fA-F]+", tok):
+        return int(tok, 16)
+    if course and re.fullmatch(r"[+-]?[0-9a-fA-F]+", tok):
         return int(tok, 16)
     if re.fullmatch(r"[+-]?[0-9]+", tok):
         return int(tok, 10)
@@ -347,7 +367,7 @@ def main(argv=None):
     ap.add_argument("--stack-reserve", type=int, default=DEFAULT_STACK_RESERVE)
     args = ap.parse_args(argv)
 
-    with open(args.source) as f:
+    with open(args.source, encoding="utf-8-sig") as f:
         res = assemble(f.read(), wide=args.wide, stack_reserve=args.stack_reserve)
     for line, msg in res.errors:
         print("%s:%d: error: %s" % (args.source, line, msg), file=sys.stderr)

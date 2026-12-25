@@ -1,5 +1,80 @@
 library ieee;
 use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+
+entity frame_vector_path is
+    port (
+        saved_ccr          : in  std_logic_vector(3 downto 0);
+        saved_return_pc    : in  std_logic_vector(11 downto 0);
+        int_idx            : in  std_logic;
+        vector_select      : in  std_logic_vector(1 downto 0);
+        l_s_addr           : in  std_logic_vector(11 downto 0);
+        sp_mem_addr        : in  std_logic_vector(11 downto 0);
+        mem_addr_select    : in  std_logic_vector(1 downto 0);
+        st_data            : in  std_logic_vector(31 downto 0);
+        seq_pc             : in  std_logic_vector(11 downto 0);
+        int_frame          : out std_logic_vector(31 downto 0);
+        vector_addr        : out std_logic_vector(11 downto 0);
+        mem_addr           : out std_logic_vector(11 downto 0);
+        mem_wdata_select   : in  std_logic_vector(1 downto 0);
+        mem_wdata          : out std_logic_vector(31 downto 0);
+        ram_read_data      : in  std_logic_vector(31 downto 0);
+        rti_pc             : out std_logic_vector(11 downto 0);
+        rti_ccr            : out std_logic_vector(3 downto 0)
+    );
+end entity frame_vector_path;
+
+architecture rtl of frame_vector_path is
+    signal vector_addr_int : std_logic_vector(11 downto 0);
+    signal int_frame_int   : std_logic_vector(31 downto 0);
+begin
+    int_frame_int <= x"0000" & saved_ccr & saved_return_pc;
+    int_frame <= int_frame_int;
+    vector_addr <= vector_addr_int;
+    rti_pc <= ram_read_data(11 downto 0);
+    rti_ccr <= '0' & ram_read_data(14 downto 12);
+
+    process (vector_select, int_idx)
+    begin
+        case vector_select is
+            when "00" => vector_addr_int <= (others => '0');
+            when "01" => vector_addr_int <= std_logic_vector(to_unsigned(1, 12));
+            when "10" =>
+                if int_idx = '1' then
+                    vector_addr_int <= std_logic_vector(to_unsigned(3, 12));
+                else
+                    vector_addr_int <= std_logic_vector(to_unsigned(2, 12));
+                end if;
+            when others => vector_addr_int <= (others => '0');
+        end case;
+    end process;
+
+    process (mem_addr_select, l_s_addr, sp_mem_addr, vector_addr_int)
+    begin
+        mem_addr <= l_s_addr;
+        case mem_addr_select is
+            when "00" => mem_addr <= l_s_addr;
+            when "01" => mem_addr <= sp_mem_addr;
+            when "10" => mem_addr <= vector_addr_int;
+            when others => mem_addr <= (others => '0');
+        end case;
+    end process;
+
+    process (mem_wdata_select, st_data, seq_pc, int_frame_int)
+    begin
+        mem_wdata <= st_data;
+        case mem_wdata_select is
+            when "00" => mem_wdata <= st_data;
+            when "01" => mem_wdata <= x"00000" & seq_pc;
+            when "10" => mem_wdata <= int_frame_int;
+            when others => mem_wdata <= (others => '0');
+        end case;
+    end process;
+end architecture rtl;
+
+
+library ieee;
+use ieee.std_logic_1164.all;
 
 entity interrupt_controller is
     port (
@@ -58,13 +133,10 @@ architecture rtl of interrupt_controller is
     signal irq_previous          : std_logic;
     signal irq_pending_int       : std_logic;
     signal drain_active          : std_logic;
-    signal admission_frontier_pc : std_logic_vector(11 downto 0);
-    signal drain_resume_pc_reg   : std_logic_vector(11 downto 0);
-    signal saved_pc_reg          : std_logic_vector(11 downto 0);
+    signal resume_pc            : std_logic_vector(11 downto 0);
     signal saved_ccr_reg         : std_logic_vector(3 downto 0);
     signal saved_idx_reg         : std_logic;
     signal serving_irq           : std_logic;
-    signal vector_pc_reg         : std_logic_vector(11 downto 0);
     signal irq_rise              : std_logic;
     signal sw_int_start          : std_logic;
     signal irq_service_start     : std_logic;
@@ -112,13 +184,16 @@ begin
                          else "10" when state /= idle
                          else "00";
     int_idx_saved <= saved_idx_reg;
-    saved_return_pc <= saved_pc_reg;
+    -- Each output is sampled in its own phase: push_frame or complete.
+    saved_return_pc <= resume_pc;
     saved_ccr <= saved_ccr_reg;
     int_load_pc <= '1' when reset = '0' and state = complete else '0';
-    int_load_pc_value <= vector_pc_reg;
+    int_load_pc_value <= resume_pc;
     sw_int_consume <= '1' when reset = '0' and state = complete
                       and serving_irq = '0' else '0';
-    drain_resume_pc <= drain_resume_pc_reg;
+    -- The same frontier tracks accepted packets and recovery during drain.
+    -- drain_active keeps the original one-cycle qualification for IRQ service.
+    drain_resume_pc <= resume_pc;
 
     process (clk)
     begin
@@ -145,35 +220,14 @@ begin
     begin
         if rising_edge(clk) then
             if reset = '1' then
-                admission_frontier_pc <= (others => '0');
-                drain_resume_pc_reg <= (others => '0');
                 drain_active <= '0';
             else
-                if boot_pc_load = '1' then
-                    admission_frontier_pc <= boot_pc;
-                elsif older_recovery_valid = '1' then
-                    admission_frontier_pc <= older_recovery_pc;
-                elsif packet_fire = '1' then
-                    admission_frontier_pc <= candidate_next_pc;
-                end if;
-
                 -- A software INT can redirect the PC while an IRQ is draining.
                 -- Restart drain from the new admission frontier after vector fetch.
                 if sw_int_start = '1' or irq_service_start = '1' or irq_pending_int = '0' then
                     drain_active <= '0';
                 elsif irq_drain_int = '1' then
                     drain_active <= '1';
-                    if older_recovery_valid = '1' then
-                        drain_resume_pc_reg <= older_recovery_pc;
-                    elsif packet_fire = '1' then
-                        drain_resume_pc_reg <= candidate_next_pc;
-                    elsif drain_active = '0' then
-                        if boot_pc_load = '1' then
-                            drain_resume_pc_reg <= boot_pc;
-                        else
-                            drain_resume_pc_reg <= admission_frontier_pc;
-                        end if;
-                    end if;
                 end if;
             end if;
         end if;
@@ -184,26 +238,30 @@ begin
         if rising_edge(clk) then
             if reset = '1' then
                 state <= idle;
-                saved_pc_reg <= (others => '0');
+                resume_pc <= (others => '0');
                 saved_ccr_reg <= (others => '0');
                 saved_idx_reg <= '0';
                 serving_irq <= '0';
-                vector_pc_reg <= (others => '0');
             else
                 case state is
                     when idle =>
                         if sw_int_start = '1' then
-                            saved_pc_reg <= sw_int_seq_pc;
+                            resume_pc <= sw_int_seq_pc;
                             saved_ccr_reg <= current_ccr;
                             saved_idx_reg <= sw_int_idx;
                             serving_irq <= '0';
                             state <= push_frame;
                         elsif irq_service_start = '1' then
-                            saved_pc_reg <= drain_resume_pc_reg;
                             saved_ccr_reg <= current_ccr;
                             saved_idx_reg <= '0';
                             serving_irq <= '1';
                             state <= push_frame;
+                        elsif boot_pc_load = '1' then
+                            resume_pc <= boot_pc;
+                        elsif older_recovery_valid = '1' then
+                            resume_pc <= older_recovery_pc;
+                        elsif packet_fire = '1' then
+                            resume_pc <= candidate_next_pc;
                         end if;
                     when push_frame =>
                         if int_write_accepted = '1' then
@@ -215,10 +273,15 @@ begin
                         end if;
                     when wait_vec =>
                         if int_resp_valid = '1' then
-                            vector_pc_reg <= int_resp_data(11 downto 0);
+                            -- The stack write has completed. The vector is now
+                            -- the next PC, even if a second IRQ is pending.
+                            resume_pc <= int_resp_data(11 downto 0);
                             state <= complete;
                         end if;
                     when complete =>
+                        if older_recovery_valid = '1' then
+                            resume_pc <= older_recovery_pc;
+                        end if;
                         state <= idle;
                         serving_irq <= '0';
                 end case;

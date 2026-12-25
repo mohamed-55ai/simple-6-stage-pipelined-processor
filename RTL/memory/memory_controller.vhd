@@ -3,6 +3,7 @@ use ieee.std_logic_1164.all;
 use work.isa_pkg.all;
 
 entity memory_controller is
+  generic (g_check_conflict : boolean := true);
   port (
     clk, reset, run_enable, boot_req : in std_logic;
     boot_accepted, bootresp_valid : out std_logic;
@@ -39,7 +40,7 @@ begin
     if reset = '0' then
       if run_enable = '0' then
         rd <= boot_req;
-      elsif data_read_req = '1' and data_write_req = '1' then
+      elsif g_check_conflict and data_read_req = '1' and data_write_req = '1' then
         null; -- reject the conflicting pair
       elsif int_active = '1' or data_read_req = '1' or data_write_req = '1' then
         if int_active = '1' then owner <= INT; else owner <= DATA; end if;

@@ -1,5 +1,5 @@
 # After run_all_available.do, run this file from the repo root in ModelSim GUI.
-vsim -voptargs=+acc -lib build/regression/work tb_processor
+vsim -voptargs=+acc -lib work tb_processor
 foreach signal {clk reset intr pc sp flags in_port out_port} {
     add wave -radix hexadecimal sim:/tb_processor/$signal
 }

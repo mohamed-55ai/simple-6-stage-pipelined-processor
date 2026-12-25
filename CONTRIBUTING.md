@@ -16,7 +16,7 @@ Use descriptive branch names such as `feature/alu`, `feature/assembler`, `fix/lo
 
 ```sh
 git status
-git add src/alu.vhd tb/alu_tb.vhd
+git add RTL/execution/alu.vhd tb/tb_alu_forward.vhd
 git commit -m "Implement ALU arithmetic operations"
 git push -u origin feature/alu
 ```
@@ -25,7 +25,7 @@ The paths above are examples. Stage only your intended files. Open a pull reques
 
 ## Hardware conventions
 
-- Keep synthesizable hardware in `src/` and testbenches in `tb/`.
+- Keep synthesizable hardware in `RTL/` and testbenches in `tb/`.
 - Document clock, reset, widths, latency and handshake behavior for each module.
 - Define combinational outputs in every path to avoid unintended latches.
 - Check forwarding, stalls and flush behavior whenever pipeline control changes.

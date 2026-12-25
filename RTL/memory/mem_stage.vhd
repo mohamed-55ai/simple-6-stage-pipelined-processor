@@ -4,7 +4,8 @@ use ieee.std_logic_1164.all;
 entity mem_stage is
     generic (
         g_owner_data_code  : std_logic_vector(1 downto 0) := "10";
-        g_owner_int_code   : std_logic_vector(1 downto 0) := "11"
+        g_owner_int_code   : std_logic_vector(1 downto 0) := "11";
+        g_lockstep_ram : boolean := false
     );
     port (
         clk                    : in  std_logic;
@@ -192,17 +193,8 @@ begin
                     and mem_stall_int = '0' and is_int = '0' else '0';
     wb_valid_int <= mem_done_int;
 
-    process (io_read, ex2_mem_input_data, mem_load_data_int, mem_valid, older_kill)
-    begin
-        ld_data_int <= (others => '0');
-        if mem_valid = '1' and older_kill = '0' then
-            if io_read = '1' then
-                ld_data_int <= ex2_mem_input_data;
-            else
-                ld_data_int <= mem_load_data_int;
-            end if;
-        end if;
-    end process;
+    -- WB validity suppresses this value for empty or killed MEM entries.
+    ld_data_int <= ex2_mem_input_data when io_read = '1' else mem_load_data_int;
 
     u_output : entity work.output_interface(rtl)
         port map (
@@ -225,21 +217,62 @@ begin
             SP_Current => sp_value, SP_Mem_addr => sp_mem_addr_int
         );
 
-    u_data_access : entity work.data_access_control(rtl)
-        port map (
-            clk => clk, reset => reset, mem_valid => mem_valid,
-            mem_advance => mem_advance, older_kill => older_kill,
-            int_active => int_active_int, is_mem_read => is_mem_read,
-            is_mem_write => is_mem_write, data_addr => selected_mem_addr,
-            data_wdata => selected_mem_wdata, sp_we => sp_we,
-            data_read_accepted => data_read_accepted,
-            write_accepted => write_accepted,
-            data_resp_valid => data_resp_valid_int, data_resp_addr => resp_addr,
-            data_resp_data => resp_data, data_read_req => data_read_req_int,
-            data_write_req => data_write_req_int, mem_data_stall => mem_data_stall_int,
-            mem_load_data => mem_load_data_int,
-            pipe_sp_commit => pipe_sp_commit_int
-        );
+    -- Standalone clients may hold the slot after completion or
+    -- return responses out of order. Keep the buffered protocol there.
+    buffered : if not g_lockstep_ram generate
+        u_data_access : entity work.data_access_control(rtl)
+            port map (
+                clk => clk, reset => reset, mem_valid => mem_valid,
+                mem_advance => mem_advance, older_kill => older_kill,
+                int_active => int_active_int, is_mem_read => is_mem_read,
+                is_mem_write => is_mem_write, data_addr => selected_mem_addr,
+                data_wdata => selected_mem_wdata, sp_we => sp_we,
+                data_read_accepted => data_read_accepted,
+                write_accepted => write_accepted,
+                data_resp_valid => data_resp_valid_int, data_resp_addr => resp_addr,
+                data_resp_data => resp_data, data_read_req => data_read_req_int,
+                data_write_req => data_write_req_int, mem_data_stall => mem_data_stall_int,
+                mem_load_data => mem_load_data_int,
+                pipe_sp_commit => pipe_sp_commit_int
+            );
+
+    end generate;
+
+    -- The core has one synchronous RAM and stalls all stages together.
+    -- A DATA response belongs to the held slot, which advances on that
+    -- same edge. The RAM owner tag is the only pending state required.
+    lockstep : if g_lockstep_ram generate
+        signal live, read_wait, write_wait : std_logic;
+    begin
+        live <= mem_valid and not older_kill and not int_active_int and not reset;
+        read_wait <= live and is_mem_read and not data_resp_valid_int;
+        write_wait <= live and is_mem_write and not write_accepted;
+        data_read_req_int <= read_wait;
+        data_write_req_int <= live and is_mem_write;
+        mem_data_stall_int <= read_wait or write_wait;
+        mem_load_data_int <= resp_data;
+        pipe_sp_commit_int <= live and sp_we and
+            ((is_mem_read and data_resp_valid_int) or (is_mem_write and write_accepted));
+
+        -- synthesis translate_off
+        check_slot : process(clk)
+        begin
+            if rising_edge(clk) and reset = '0' then
+                assert not (mem_valid = '1' and is_mem_read = '1' and is_mem_write = '1')
+                    report "Simultaneous MEM read and write control" severity failure;
+                if data_resp_valid_int = '1' then
+                    assert mem_valid = '1' and is_mem_read = '1' and
+                           resp_addr = selected_mem_addr
+                        report "RAM response lost its MEM slot" severity failure;
+                end if;
+                if live = '1' and (data_resp_valid_int = '1' or write_accepted = '1') then
+                    assert mem_advance = '1'
+                        report "Completed RAM transaction held in MEM" severity failure;
+                end if;
+            end if;
+        end process;
+        -- synthesis translate_on
+    end generate;
 
     u_frame_vector : entity work.frame_vector_path(rtl)
         port map (
