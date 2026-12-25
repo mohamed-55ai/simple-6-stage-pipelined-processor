@@ -4,7 +4,7 @@
 
 CMPS 301 — Computer Architecture, Cairo University, Fall 2026
 
-[Microarchitecture](RTL/README.md) · [Instruction set](assembler/README.md) · [Simulation](docs/SIMULATION.md) · [FPGA results](docs/reports/README.md) · [Course brief](Architecture_Project_F26.pdf)
+[Microarchitecture](RTL/README.md) · [Instruction set](assembler/README.md) · [Simulation](docs/SIMULATION.md) · [FPGA results](docs/reports/README.md) · [Phase 1 design changes](docs/design-decisions.md)
 
 The processor executes 29 instructions using eight 32-bit registers and a single 4,096-word RAM. Fetch and data access share one port. Forwarding keeps dependent arithmetic moving, while the controller stalls instructions that need a pending load.
 

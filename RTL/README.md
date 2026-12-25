@@ -1,6 +1,6 @@
 # Inside the six-stage pipeline
 
-[Project home](../README.md) · [Instruction encoding](../assembler/README.md) · [Run a waveform](../docs/SIMULATION.md) · [Validation record](../docs/reports/README.md)
+[Project home](../README.md) · [Phase 1 changes](../docs/design-decisions.md) · [Instruction encoding](../assembler/README.md) · [Run a waveform](../docs/SIMULATION.md) · [Validation record](../docs/reports/README.md)
 
 This guide follows the integrated `processor_core` in [processor.vhd](processor.vhd) at revision `2a7d997`. The synthesis wrapper is `processor`. The testbench uses the core directly so it can observe register values, status and commit signals.
 
