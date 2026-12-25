@@ -1,7 +1,7 @@
 library ieee;
 use ieee.std_logic_1164.all;
 
--- Sample IN in EX1 and freeze it while EX1 is held.
+-- Member 4 Option B: sample IN in EX1 and freeze it while EX1 is held.
 entity input_interface is
   port (
     clk, reset, ex1_valid, io_read, ex1_older_kill, ex1_advance : in std_logic;

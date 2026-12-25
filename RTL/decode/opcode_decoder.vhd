@@ -2,7 +2,7 @@ library ieee;
 use ieee.std_logic_1164.all;
 use work.isa_pkg.all;
 
--- Combinational control decode.  Implements docs/control-table.md.
+-- Combinational control decode.  Implements support/CONTROL_TABLE.md.
 -- valid=0 -> all-zero (bubble-safe) controls regardless of stale opcode.
 -- Reserved 0x1D..0x1F behave exactly like NOP (Is_Reserved only flags them).
 entity opcode_decoder is

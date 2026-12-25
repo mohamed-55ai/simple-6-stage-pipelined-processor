@@ -9,7 +9,7 @@ architecture test of tb_ram_tracker is
   signal f_addr, d_addr, addr, reply_addr : addr_t := x"000";
   signal wd, ram_in, ram_out, reply : word_t := x"00000000";
 begin
-  ram : entity work.unified_ram generic map (SIM_HEX => "programs/fetch_fixture.hex", INIT_MIF => "programs/fetch_fixture.mif")
+  ram : entity work.unified_ram generic map (SIM_HEX => "programs/fetch_fixture.hex", INIT_MIF => "programs/member1.mif")
     port map (clk, en, we, addr, ram_in, ram_out);
   control : entity work.memory_controller port map (
     clk, reset, run_en, boot_req, ba, bv, f_req, kill, f_addr, fa, fv,

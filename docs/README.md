@@ -16,4 +16,4 @@
 
 1. [Run a supplied program](SIMULATION.md) and inspect the architectural signals.
 2. [Run the regression](../tb/README.md) to check the ALU, register file, fetch, memory and integrated processor.
-3. [Compile the FPGA project](reports/README.md) and compare the [Flow Summary](reports/flow-summary.png), [fitter output](reports/processor.fit.summary) and [timing summary](reports/processor.sta.summary).
+3. [Compile the FPGA project](reports/README.md) and compare resource usage with the [Quartus 16.1 Flow Summary](reports/flow-summary.png). Check timing separately in TimeQuest.

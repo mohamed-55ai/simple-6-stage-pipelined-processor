@@ -182,9 +182,10 @@ TwoOperand
 # ** Note: DONE 54 IN 2 SP 00000FFF F 4
 
 regression
+# ** Warning: RTL/decode/register_file.vhd(47): (vcom-1200) Function "read_pair" return type index bounds do not match RETURN value index bounds.
 # ** Note: PASS tb_ram_tracker
 # ** Note: PASS tb_fetch
-# ** Warning: Design size of 11736 statements exceeds ModelSim-Intel FPGA Starter Edition recommended capacity.
+# ** Warning: Design size of 11734 statements exceeds ModelSim-Intel FPGA Starter Edition recommended capacity.
 # ** Note: tb_ex2_branch completed
 # ** Note: tb_predictor completed
 # ** Note: PASS: EX1 IN sample carried through both records and selected by MEM

@@ -17,6 +17,6 @@ The [regression script](../sim/run_all_available.do) reads the [Quartus source l
 | Stack, I/O and interrupt entry | [Memory and I/O](tb_memory_io.vhd), [interrupt PC](tb_irq_pc.vhd) |
 | Register writes and SWAP | [Register file](tb_register_file.vhd), [SWAP](tb_swap_area.vhd) |
 
-For a focused fetch check, run `vsim -c -do "do sim/fetch.do"`. It uses [fetch_fixture.hex](../programs/fetch_fixture.hex) and [fetch_fixture.mif](../programs/fetch_fixture.mif). These images deliberately exercise boot, word assembly and redirects. The integrated processor uses [integration.asm](../programs/integration.asm).
+For a focused fetch check, run `vsim -c -do "do sim/fetch.do"`. It uses [fetch_fixture.hex](../programs/fetch_fixture.hex) and [member1.mif](../programs/member1.mif). These images deliberately exercise boot, word assembly and redirects. The integrated processor uses [integration.asm](../programs/integration.asm).
 
-The optional PowerShell command `./quartus/check_fetch.ps1` runs Quartus analysis on individual fetch and memory units with `quartus_map` on PATH. Use the [full build](../docs/reports/README.md) for device utilization and timing.
+The optional PowerShell command `./quartus/check_member1.ps1` runs Quartus analysis on individual fetch and memory units with `quartus_map` on PATH. Use the [full build](../docs/reports/README.md) for device utilization and timing.

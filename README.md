@@ -80,13 +80,15 @@ The first command checks the assembler, reference model, memory images and saved
 
 ## FPGA implementation
 
-The measured design uses the [iterative shifter](RTL/execution/alu.vhd) to trade extra cycles on some shifts for lower logic usage. The table reports the static processor with the supplied project settings.
+The team's **Quartus Prime Lite 16.1.0 Build 196** compilation of the static processor on `new_processor_2` used **683 ALMs** and **857 registers**.
 
-| Device | ALMs | Registers | M10Ks | DSPs | Clock constraint |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Cyclone V 5CSEMA5F31C6 | **711** | 857 | 16 | 0 | 50 MHz |
+| Device | ALMs | Registers | Block memory bits | DSP blocks |
+| --- | ---: | ---: | ---: | ---: |
+| Cyclone V 5CSEMA5F31C6 | **683 / 32,070** | 857 | 131,072 | 0 |
 
-Quartus Prime Lite 20.1.1 compiled the design with default optimization and reported minimum setup and hold slack of **+6.701 ns** and **+0.122 ns**. The course specifies Lite 16.1.0.196. That version was unavailable for this run, so the course result still needs verification. [Flow Summary](docs/reports/flow-summary.png) · [Build details](docs/reports/README.md)
+[![Quartus 16.1 Flow Summary showing 683 ALMs and 857 registers](docs/reports/flow-summary.png)](docs/reports/flow-summary.png)
+
+The [project settings](quartus/processor.qsf) select AREA optimization. The [clock constraint](quartus/processor.sdc) is 20 ns (50 MHz). See the [validation record](docs/reports/README.md) for the build context and simulation results.
 
 Open [processor.qpf](quartus/processor.qpf) in Quartus or run the following with `quartus_sh` on PATH.
 

@@ -4,23 +4,20 @@
 
 ## FPGA implementation
 
-The static processor targets the Cyclone V 5CSEMA5F31C6. The submitted [project](../../quartus/processor.qsf) leaves compiler optimization and parallelism at their defaults. The course specifies Quartus Prime Lite 16.1.0.196. The available installation was Lite 20.1.1 Build 720. Measurements below apply to that installation only.
+The team captured this successful **Quartus Prime Lite 16.1.0 Build 196** compilation on 19 December 2026 for the static processor on `new_processor_2`. The repository uses the RTL and Quartus project files from [revision 300e6d7](https://github.com/mohamed-55ai/simple-6-stage-pipelined-processor/tree/300e6d769f6452958e9999207a9164df903c60f0).
 
-![Flow Summary exported from the Quartus compilation database](flow-summary.png)
+![Original Quartus Flow Summary for the Cyclone V processor](flow-summary.png)
 
-The image shows the Quartus Flow Summary panel exported with `write_report_panel` and captured in a browser. The [fitter summary](processor.fit.summary) and [timing report](processor.sta.summary) are the original text outputs.
-
-| Metric | Default compilation |
+| Flow Summary field | Reported value |
 | --- | ---: |
-| Logic utilization | 711 / 32,070 ALMs |
+| Target | Cyclone V 5CSEMA5F31C6 |
+| Logic utilization | **683 / 32,070 ALMs** |
 | Registers | 857 |
-| Block memory | 131,072 bits in 16 M10Ks |
+| Block memory | 131,072 bits |
 | DSP blocks | 0 |
-| Clock period | 20.000 ns |
-| Minimum setup slack | +6.701 ns |
-| Minimum hold slack | +0.122 ns |
+| Pins | 67 |
 
-Full compilation generated `processor.sof` with zero errors and 19 warnings. Critical warning 169085 covers the 67 unassigned pin locations. Timing applies to the constrained clock. Confirm board pin assignments and external I/O timing before programming hardware.
+The [QSF](../../quartus/processor.qsf) selects AREA optimization and the [SDC](../../quartus/processor.sdc) sets a 20 ns clock period. The screenshot records resource usage. It does not show compiler optimization settings or timing slack. Check **Flow Non-Default Global Settings** and **TimeQuest Timing Analyzer** when comparing builds.
 
 ### Reproduce the build
 
@@ -36,8 +33,8 @@ The [build script](../../verification/measure_area.py) copies the sources and tr
 
 - All 15 Python tests passed. The [trace test](../../verification/tests/test_example_traces.py) compares final registers, flags, SP, input count and the ordered OUT sequence with the reference model.
 - All 12 top-level ModelSim runs completed with zero errors. Coverage includes 110,592 forwarding cases, 6,720 ALU vectors, 50 interrupt timings and 80 reset timings.
-- A separate fetch comparison checked 5,144 packets against revision `36a5283`. A pipeline self-consistency run checked 161 stress cases against the default compilation snapshot.
-- ModelSim Starter Edition reported a design-size advisory for the combined component harness. See the [transcript excerpts](modelsim.txt).
+- A separate fetch comparison checked 5,144 packets against revision `36a5283`. A pipeline comparison checked 161 stress cases against the earlier submission build.
+- ModelSim reported a return-index warning in `read_pair` and a Starter Edition design-size advisory for the combined component harness. See the [transcript excerpts](modelsim.txt).
 
 ## Example traces
 

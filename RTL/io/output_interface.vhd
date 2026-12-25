@@ -1,7 +1,7 @@
 library ieee;
 use ieee.std_logic_1164.all;
 
--- MEM OUT side effect; out_done makes a held instruction one-shot.
+-- Member 4 MEM OUT side effect; out_done makes a held instruction one-shot.
 entity output_interface is
   port (
     clk, reset, mem_valid, io_write, older_kill, mem_advance : in std_logic;
