@@ -1,4 +1,4 @@
-> Historical plan for the partial merge at d25d527. See [current integration results](docs/INTEGRATION.md) for the combined design.
+> Historical plan for the partial merge at d25d527. See [current integration results](../INTEGRATION.md) for the combined design.
 
 # Member 2 + Member 3 + Member 4 Integration and Merge Plan
 

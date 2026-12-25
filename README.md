@@ -1,70 +1,108 @@
-# Computer Architecture Project F26
+# 32-bit Von Neumann processor
 
-CMPS 301, Cairo University, Fall 2026. Team project to implement a 32-bit, six-stage pipelined processor in VHDL.
+**Six-stage pipeline · VHDL · Intel Cyclone V**
 
-## Project status
+CMPS 301 — Computer Architecture, Cairo University, Fall 2026
 
-The latest verified static build uses **587 ALMs**, 653 registers, 3 DSP blocks and 16 M10Ks (131,072 block-memory bits). See the [late register read results](docs/LATE_RF_RESULTS.md) for the current implementation and test coverage.
+[Microarchitecture](RTL/README.md) · [Instruction set](assembler/README.md) · [Simulation](docs/SIMULATION.md) · [FPGA results](docs/reports/README.md) · [Course brief](Architecture_Project_F26.pdf)
 
-The [cumulative area reduction report](docs/AREA_REDUCTION_676_TO_641.md) records the 676-to-641 progression and the later 641-to-637 forwarded-B reuse, with full regression metrics. The [direct W2 shift-count report](docs/SHIFT_W2_ISOLATION.md) records the preceding 655-to-641-ALM win and directed boundary checks. The [676-to-655 area reduction report](docs/AREA_REDUCTION_676_TO_655.md) records the preceding accepted sequence. The [RTL area audit](docs/RTL_AREA_AUDIT.md) records earlier ranked candidates and the targeted data-path review. See also the [Quartus settings comparison](docs/FITTER_SETTINGS.md), [shift and forwarding results](docs/SHIFT_MUX_RESULTS.md), [opcode and decoder trials](docs/OPCODE_RESULTS.md), [interrupt and fetch comparison](docs/IRQ_FETCH_RESULTS.md), [ALU and forwarding comparison](docs/ALU_FORWARDING.md), [MLAB and DSP results](docs/MLAB_DSP_RESULTS.md) and [pipeline address trials](docs/PIPELINE_AREA.md).
+The processor executes 29 instructions using eight 32-bit registers and a single 4,096-word RAM. Fetch and data access share one port. Forwarding keeps dependent arithmetic moving, while the controller stalls instructions that need a pending load.
 
-See the [area and timing comparison](docs/AREA_RESULTS.md) for the optimization trials and their verification results. To repeat the full regression and Quartus build in a fresh directory, run `python verification/measure_area.py trial_name`. Add `--jobs 0` for project defaults. Choose a new name for each run.
+[![Six pipeline stages with PC recovery, operand forwarding and shared instruction and data memory](docs/assets/datapath.png)](RTL/README.md)
 
-The static-prediction processor integrates all six stages in [RTL/processor.vhd](RTL/processor.vhd). The [integration notes](docs/INTEGRATION.md) describe interface choices, tests and remaining checks.
+## Run your first program
 
-### Run from the repository root
+From the repository root, use Python 3.11 or later to generate a ModelSim macro. No third-party Python packages are required.
 
-```sh
+```powershell
+python tools/modelsim/make_sim.py programs/examples/Branch.asm
+```
+
+In ModelSim, select **Tools → Tcl → Execute Macro** and open `generated_sim/Branch/run.do`. The [branch program](programs/examples/Branch.asm) exercises conditional jumps, subroutines and software interrupts. Look for these lines in the transcript.
+
+```text
+OUTPUT 0000FFFF
+OUTPUT 00000080
+DONE 112 IN 7 SP 00000FFF F 0
+```
+
+The last line confirms seven input reads, a restored stack pointer and cleared flags. [Try the other four programs](docs/SIMULATION.md) or [assemble your own](assembler/README.md).
+
+## Architecture
+
+| Stage | What happens |
+| --- | --- |
+| [IF](RTL/if/fetch_stage.vhd) | Fetch one or two words and select the predicted next PC. |
+| [ID](RTL/decode/id_stage.vhd) | Decode register fields and decide when the instruction can issue. |
+| [EX1](RTL/execution/ex1_stage.vhd) | Select forwarded operands, execute ALU operations and sample input. |
+| [EX2](RTL/execution/ex2_stage.vhd) | Resolve jumps, update condition flags and compute effective addresses. |
+| [MEM](RTL/memory/mem_stage.vhd) | Arbitrate access to data, stack frames and interrupt vectors. |
+| [WB](RTL/wb/wb_stage.vhd) | Commit register writes and handle returns and halt. |
+
+**Shared RAM.** Reads and writes use the rising edge. Each read carries an owner tag so fetch can distinguish an instruction from a data or interrupt response.
+
+**Control flow.** The static predictor follows the sequential path for JZ, JN and JC. JMP and CALL use the encoded target. On recovery, older instructions take priority over younger redirects.
+
+**Interrupts.** Four words at the bottom of memory select reset, external IRQ, INT 0 and INT 1 targets. Interrupt entry saves the resume PC and flags in one stack word. RTI restores both.
+
+[Follow a load from fetch to writeback](RTL/README.md#follow-a-load-through-the-core) · [Inspect the integrated core](RTL/processor.vhd)
+
+## Instruction set
+
+| Family | Mnemonics |
+| --- | --- |
+| Control and flags | `NOP` `HLT` `SETC` |
+| I/O and registers | `IN` `OUT` `MOV` `SWAP` `LDM` |
+| Arithmetic and logic | `NOT` `INC` `ADD` `SUB` `AND` `IADD` `CMP` `SHR` `SHL` |
+| Memory and stack | `LDD` `STD` `PUSH` `POP` |
+| Jumps and calls | `JZ` `JN` `JC` `JMP` `CALL` `RET` |
+| Interrupts | `INT` `RTI` |
+
+See the [encoding guide](assembler/README.md#first-word) for bit fields, instruction lengths and worked examples.
+
+## Verification
+
+```powershell
 python -m unittest discover -s verification/tests
 vsim -c -do "do sim/run_all_available.do"
 ```
 
-The ModelSim script reads the RTL file order from quartus/processor.qsf. It compiles VHDL-93 RTL and VHDL-2008 testbenches. Look for both tb_processor and tb_logic_program PASS messages. For waveform inspection, use `do sim/processor_wave.do` in the ModelSim GUI after compilation.
+The [GitHub Actions workflow](.github/workflows/verify.yml) runs the Python checks and generates all five macros. ModelSim and Quartus run locally.
 
-Regenerate the integration images after editing assembly.
+The first command checks the assembler, reference model, memory images and saved traces. The second runs the VHDL benches with ModelSim on PATH. Look for `PASS tb_processor`, `PASS tb_logic_program` and zero errors.
 
-```sh
-python assembler/assembler.py programs/integration.asm -o programs/integration.hex --mif programs/integration.mif
-python assembler/assembler.py programs/logic.asm -o programs/logic.hex
+| Check | Coverage |
+| --- | --- |
+| [Integration](tb/tb_processor.vhd) | Baseline execution, 50 interrupt timings and 80 reset timings |
+| [Forwarding](tb/tb_alu_forward.vhd) | 110,592 operand selection cases |
+| [ALU equivalence](tb/tb_alu_equivalence.vhd) | 6,720 vectors |
+| [Example traces](verification/tests/test_example_traces.py) | Five saved ModelSim runs compared with the ISA model |
+
+## FPGA implementation
+
+The measured design uses the [iterative shifter](RTL/execution/alu.vhd) to trade extra cycles on some shifts for lower logic usage. Results below apply to the committed hardware at `2a7d997` on `new_processor_2`.
+
+| Device | ALMs | Registers | M10Ks | DSPs | Clock constraint |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Cyclone V 5CSEMA5F31C6 | **680** | 857 | 16 | 0 | 50 MHz |
+
+Quartus Prime Lite 20.1.1 reported minimum setup and hold slack of **+6.944 ns** and **+0.119 ns**. This run used AREA optimization and one compiler worker. An earlier run recorded 684 ALMs. [Compare the build settings and reports](docs/reports/README.md).
+
+Open [processor.qpf](quartus/processor.qpf) in Quartus or run the following with `quartus_sh` on PATH.
+
+```powershell
+cd quartus
+quartus_sh --flow compile processor
+cd ..
 ```
 
-## Requirements
+To reproduce the 680-ALM configuration, set `NUM_PARALLEL_PROCESSORS` to `1` in a copy of [processor.qsf](quartus/processor.qsf). Check the summaries under `build/processor/`. Board deployment requires pin assignments for all 67 pins and external I/O timing constraints.
 
-- Von Neumann architecture with one shared 4096 x 32-bit synchronous memory.
-- Eight 32-bit general-purpose registers, PC, SP and condition flags.
-- Pipeline: Fetch, Decode, Execute 1, Execute 2, Memory, Write Back.
-- Data forwarding, stalls, structural hazard handling and static branch prediction.
-- Assembler, simulation programs, waveform scripts and Quartus compilation.
-- M10K RAM inference and a nonzero Total block memory bits result.
+## Repository guide
 
-The authoritative specification is [Architecture_Project_F26.pdf](Architecture_Project_F26.pdf). The English overview is in `docs/Architecture_Project_F26_English_Summary.docx`.
-
-## Repository layout
-
-| Path | Purpose |
+| Area | Start here |
 | --- | --- |
-| `RTL/` | Canonical synthesizable VHDL components, grouped by shared package, pipeline stage, and owner |
-| `src/` | Legacy placeholder area; new RTL belongs under `RTL/` |
-| `tb/` | VHDL testbenches |
-| `assembler/` | Assembly to machine-code conversion |
-| `programs/` | Assembly tests and required memory initialization files |
-| `sim/` | Simulation setup and .do scripts |
-| `quartus/` | Quartus project source files and constraints |
-| `docs/` | ISA design, diagrams, reports and English summary |
-
-## Required toolchain
-
-Quartus Prime Lite 16.1 (16.1.0.196), Cyclone V support, device `5CSEMA5F31C6`, default compiler settings.
-
-## Team workflow
-
-Keep `main` for integrated work. Create a short-lived branch for each task and open a pull request for another teammate to review. Read [CONTRIBUTING.md](CONTRIBUTING.md) before making changes.
-
-Agree on the instruction encoding, component interfaces, memory timing and reset behavior before implementing dependent modules. Record decisions and open specification questions in [docs/design-decisions.md](docs/design-decisions.md).
-
-## Milestones
-
-- Phase 1, week 11: instruction formats, processor diagram, control design, pipeline registers and hazard solutions.
-- Phase 2, week 13: integrated VHDL processor, assembler, simulation setup, reports and Quartus evidence.
-
-Both submissions are through Google Classroom, with discussion/demo during the regular lab. A complete working processor is required; standalone modules do not earn credit for a nonworking processor.
+| Hardware | [RTL tour](RTL/README.md) · [Core](RTL/processor.vhd) · [ISA definitions](RTL/Common/isa_pkg.vhd) |
+| Software | [Assembler](assembler/README.md) · [Programs](programs/) · [Macro generator](tools/modelsim/make_sim.py) |
+| Testing | [Testbenches](tb/) · [Simulation scripts](sim/) · [Reference model](verification/reference_model.py) |
+| Engineering | [Quartus project](quartus/) · [Design history](docs/README.md) · [Contributing](CONTRIBUTING.md) |

@@ -1,0 +1,28 @@
+name: Processor checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Check assembler, reference model and recorded traces
+        run: python -m unittest discover -s verification/tests -v
+      - name: Generate all five ModelSim macros
+        run: |
+          for source in programs/examples/*.asm; do
+            python tools/modelsim/make_sim.py "$source"
+          done
