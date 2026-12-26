@@ -1,0 +1,313 @@
+TBBmalloc: skip allocation functions replacement in ucrtbase.dll: unknown prologue for function _msize
+Info: *******************************************************************
+Info: Running Quartus Prime Shell
+    Info: Version 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
+    Info: Copyright (C) 2025  Altera Corporation. All rights reserved.
+    Info: Your use of Altera Corporation's design tools, logic functions 
+    Info: and other software and tools, and any partner logic 
+    Info: functions, and any output files from any of the foregoing 
+    Info: (including device programming or simulation files), and any 
+    Info: associated documentation or information are expressly subject 
+    Info: to the terms and conditions of the Altera Program License 
+    Info: Subscription Agreement, the Altera Quartus Prime License Agreement,
+    Info: the Altera IP License Agreement, or other applicable license
+    Info: agreement, including, without limitation, that your use is for
+    Info: the sole purpose of programming logic devices manufactured by
+    Info: Altera and sold by Altera or its authorized distributors.  Please
+    Info: refer to the Altera Software License Subscription Agreements 
+    Info: on the Quartus Prime software download page.
+    Info: Processing started: Fri Dec 18 11:40:02 2026
+Info: Command: quartus_sh --flow compile processor
+Info: Quartus(args): compile processor
+Info: Project Name = C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/quartus/processor
+Info: Revision Name = processor
+Info: *******************************************************************
+Info: Running Quartus Prime Analysis & Synthesis
+    Info: Version 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
+    Info: Processing started: Fri Dec 18 11:40:04 2026
+Info: Command: quartus_map --read_settings_files=on --write_settings_files=off processor -c processor
+Warning (18236): Number of processors has not been specified which may cause overloading on shared machines.  Set the global assignment NUM_PARALLEL_PROCESSORS in your QSF to an appropriate value for best performance.
+Info (20030): Parallel compilation is enabled and will use 6 of the 6 processors detected
+Info (12021): Found 2 design units, including 0 entities, in source file /arch_project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/rtl/common/isa_pkg.vhd
+    Info (12022): Found design unit 1: isa_pkg File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/Common/isa_pkg.vhd Line: 5
+    Info (12022): Found design unit 2: isa_pkg-body File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/Common/isa_pkg.vhd Line: 372
+Info (12021): Found 4 design units, including 2 entities, in source file /arch_project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/rtl/execution/alu.vhd
+    Info (12022): Found design unit 1: alu_control-rtl File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/execution/alu.vhd Line: 12
+    Info (12022): Found design unit 2: alu-rtl File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/execution/alu.vhd Line: 57
+    Info (12023): Found entity 1: alu_control File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/execution/alu.vhd Line: 5
+    Info (12023): Found entity 2: alu File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/execution/alu.vhd Line: 44
+Info (12021): Found 2 design units, including 1 entities, in source file /arch_project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/rtl/execution/forwarding_unit.vhd
+    Info (12022): Found design unit 1: forwarding_unit-rtl File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/execution/forwarding_unit.vhd Line: 38
+    Info (12023): Found entity 1: forwarding_unit File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/execution/forwarding_unit.vhd Line: 6
+Info (12021): Found 2 design units, including 1 entities, in source file /arch_project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/rtl/execution/ccr.vhd
+    Info (12022): Found design unit 1: ccr-rtl File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/execution/ccr.vhd Line: 26
+    Info (12023): Found entity 1: ccr File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/execution/ccr.vhd Line: 8
+Info (12021): Found 4 design units, including 2 entities, in source file /arch_project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/rtl/predict/branch_predictor.vhd
+    Info (12022): Found design unit 1: static_predictor-rtl File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/predict/branch_predictor.vhd Line: 18
+    Info (12022): Found design unit 2: dynamic_predictor-rtl File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/predict/branch_predictor.vhd Line: 69
+    Info (12023): Found entity 1: static_predictor File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/predict/branch_predictor.vhd Line: 6
+    Info (12023): Found entity 2: dynamic_predictor File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/predict/branch_predictor.vhd Line: 46
+Info (12021): Found 2 design units, including 1 entities, in source file /arch_project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/rtl/io/input_interface.vhd
+    Info (12022): Found design unit 1: input_interface-rtl File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/io/input_interface.vhd Line: 13
+    Info (12023): Found entity 1: input_interface File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/io/input_interface.vhd Line: 5
+Info (12021): Found 2 design units, including 1 entities, in source file /arch_project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/rtl/io/output_interface.vhd
+    Info (12022): Found design unit 1: output_interface-rtl File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/io/output_interface.vhd Line: 13
+    Info (12023): Found entity 1: output_interface File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/io/output_interface.vhd Line: 5
+Info (12021): Found 4 design units, including 2 entities, in source file /arch_project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/rtl/execution/ex1_stage.vhd
+    Info (12022): Found design unit 1: swap_temp-rtl File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/execution/ex1_stage.vhd Line: 18
+    Info (12022): Found design unit 2: ex1_stage-structural File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/execution/ex1_stage.vhd Line: 91
+    Info (12023): Found entity 1: swap_temp File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/execution/ex1_stage.vhd Line: 4
+    Info (12023): Found entity 2: ex1_stage File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/execution/ex1_stage.vhd Line: 45
+Info (12021): Found 6 design units, including 3 entities, in source file /arch_project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/rtl/execution/ex2_stage.vhd
+    Info (12022): Found design unit 1: effective_address-rtl File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/execution/ex2_stage.vhd Line: 14
+    Info (12022): Found design unit 2: branch_resolution-rtl File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/execution/ex2_stage.vhd Line: 44
+    Info (12022): Found design unit 3: ex2_stage-structural File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/execution/ex2_stage.vhd Line: 111
+    Info (12023): Found entity 1: effective_address File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/execution/ex2_stage.vhd Line: 6
+    Info (12023): Found entity 2: branch_resolution File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/execution/ex2_stage.vhd Line: 26
+    Info (12023): Found entity 3: ex2_stage File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/execution/ex2_stage.vhd Line: 90
+Info (12021): Found 2 design units, including 1 entities, in source file /arch_project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/rtl/decode/opcode_decoder.vhd
+    Info (12022): Found design unit 1: opcode_decoder-rtl File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/decode/opcode_decoder.vhd Line: 56
+    Info (12023): Found entity 1: opcode_decoder File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/decode/opcode_decoder.vhd Line: 8
+Info (12021): Found 2 design units, including 1 entities, in source file /arch_project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/rtl/decode/register_file.vhd
+    Info (12022): Found design unit 1: register_file-rtl File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/decode/register_file.vhd Line: 25
+    Info (12023): Found entity 1: register_file File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/decode/register_file.vhd Line: 10
+Info (12021): Found 6 design units, including 3 entities, in source file /arch_project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/rtl/decode/id_stage.vhd
+    Info (12022): Found design unit 1: operand_selectors-rtl File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/decode/id_stage.vhd Line: 25
+    Info (12022): Found design unit 2: swap_controller-rtl File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/decode/id_stage.vhd Line: 65
+    Info (12022): Found design unit 3: id_stage-rtl File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/decode/id_stage.vhd Line: 123
+    Info (12023): Found entity 1: operand_selectors File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/decode/id_stage.vhd Line: 7
+    Info (12023): Found entity 2: swap_controller File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/decode/id_stage.vhd Line: 50
+    Info (12023): Found entity 3: id_stage File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/decode/id_stage.vhd Line: 95
+Info (12021): Found 10 design units, including 5 entities, in source file /arch_project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/rtl/pipeline/pipeline_registers.vhd
+    Info (12022): Found design unit 1: if_id_register-rtl File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/pipeline/pipeline_registers.vhd Line: 13
+    Info (12022): Found design unit 2: id_ex1_register-rtl File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/pipeline/pipeline_registers.vhd Line: 48
+    Info (12022): Found design unit 3: ex1_ex2_register-rtl File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/pipeline/pipeline_registers.vhd Line: 81
+    Info (12022): Found design unit 4: ex2_mem_register-rtl File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/pipeline/pipeline_registers.vhd Line: 116
+    Info (12022): Found design unit 5: mem_wb_register-rtl File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/pipeline/pipeline_registers.vhd Line: 162
+    Info (12023): Found entity 1: if_id_register File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/pipeline/pipeline_registers.vhd Line: 5
+    Info (12023): Found entity 2: id_ex1_register File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/pipeline/pipeline_registers.vhd Line: 37
+    Info (12023): Found entity 3: ex1_ex2_register File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/pipeline/pipeline_registers.vhd Line: 73
+    Info (12023): Found entity 4: ex2_mem_register File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/pipeline/pipeline_registers.vhd Line: 108
+    Info (12023): Found entity 5: mem_wb_register File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/pipeline/pipeline_registers.vhd Line: 149
+Info (12021): Found 4 design units, including 2 entities, in source file /arch_project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/rtl/wb/wb_stage.vhd
+    Info (12022): Found design unit 1: writeback-rtl File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/wb/wb_stage.vhd Line: 25
+    Info (12022): Found design unit 2: wb_stage-rtl File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/wb/wb_stage.vhd Line: 73
+    Info (12023): Found entity 1: writeback File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/wb/wb_stage.vhd Line: 5
+    Info (12023): Found entity 2: wb_stage File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/wb/wb_stage.vhd Line: 49
+Info (12021): Found 2 design units, including 1 entities, in source file /arch_project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/rtl/memory/stack_control.vhd
+    Info (12022): Found design unit 1: stack_control-rtl File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/memory/stack_control.vhd Line: 29
+    Info (12023): Found entity 1: stack_control File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/memory/stack_control.vhd Line: 5
+Info (12021): Found 2 design units, including 1 entities, in source file /arch_project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/rtl/memory/data_access_control.vhd
+    Info (12022): Found design unit 1: data_access_control-rtl File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/memory/data_access_control.vhd Line: 30
+    Info (12023): Found entity 1: data_access_control File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/memory/data_access_control.vhd Line: 4
+Info (12021): Found 4 design units, including 2 entities, in source file /arch_project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/rtl/memory/interrupt_controller.vhd
+    Info (12022): Found design unit 1: frame_vector_path-rtl File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/memory/interrupt_controller.vhd Line: 27
+    Info (12022): Found design unit 2: interrupt_controller-rtl File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/memory/interrupt_controller.vhd Line: 128
+    Info (12023): Found entity 1: frame_vector_path File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/memory/interrupt_controller.vhd Line: 5
+    Info (12023): Found entity 2: interrupt_controller File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/memory/interrupt_controller.vhd Line: 79
+Info (12021): Found 2 design units, including 1 entities, in source file /arch_project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/rtl/memory/mem_stage.vhd
+    Info (12022): Found design unit 1: mem_stage-structural File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/memory/mem_stage.vhd Line: 97
+    Info (12023): Found entity 1: mem_stage File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/memory/mem_stage.vhd Line: 4
+Info (12021): Found 2 design units, including 1 entities, in source file /arch_project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/rtl/control/recovery_select.vhd
+    Info (12022): Found design unit 1: recovery_select-rtl File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/control/recovery_select.vhd Line: 23
+    Info (12023): Found entity 1: recovery_select File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/control/recovery_select.vhd Line: 5
+Info (12021): Found 2 design units, including 1 entities, in source file /arch_project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/rtl/control/halt_control.vhd
+    Info (12022): Found design unit 1: halt_control-rtl File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/control/halt_control.vhd Line: 19
+    Info (12023): Found entity 1: halt_control File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/control/halt_control.vhd Line: 4
+Info (12021): Found 2 design units, including 1 entities, in source file /arch_project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/rtl/control/hazard_control.vhd
+    Info (12022): Found design unit 1: hazard_control-rtl File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/control/hazard_control.vhd Line: 62
+    Info (12023): Found entity 1: hazard_control File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/control/hazard_control.vhd Line: 4
+Info (12021): Found 2 design units, including 1 entities, in source file /arch_project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/rtl/memory/unified_ram.vhd
+    Info (12022): Found design unit 1: unified_ram-rtl File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/memory/unified_ram.vhd Line: 18
+    Info (12023): Found entity 1: unified_ram File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/memory/unified_ram.vhd Line: 8
+Info (12021): Found 2 design units, including 1 entities, in source file /arch_project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/rtl/memory/memory_controller.vhd
+    Info (12022): Found design unit 1: memory_controller-rtl File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/memory/memory_controller.vhd Line: 26
+    Info (12023): Found entity 1: memory_controller File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/memory/memory_controller.vhd Line: 5
+Info (12021): Found 4 design units, including 2 entities, in source file /arch_project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/rtl/if/fetch_stage.vhd
+    Info (12022): Found design unit 1: pc_controller-rtl File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/if/fetch_stage.vhd Line: 20
+    Info (12022): Found design unit 2: fetch_unit-rtl File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/if/fetch_stage.vhd Line: 80
+    Info (12023): Found entity 1: pc_controller File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/if/fetch_stage.vhd Line: 6
+    Info (12023): Found entity 2: fetch_unit File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/if/fetch_stage.vhd Line: 66
+Info (12021): Found 4 design units, including 2 entities, in source file /arch_project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/rtl/processor.vhd
+    Info (12022): Found design unit 1: processor_core-structural File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/processor.vhd Line: 19
+    Info (12022): Found design unit 2: processor-rtl File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/processor.vhd Line: 266
+    Info (12023): Found entity 1: processor_core File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/processor.vhd Line: 6
+    Info (12023): Found entity 2: processor File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/processor.vhd Line: 261
+Info (12127): Elaborating entity "processor" for the top level hierarchy
+Warning (10296): VHDL warning at processor.vhd(268): ignored assignment of value to null range File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/processor.vhd Line: 268
+Info (12128): Elaborating entity "processor_core" for hierarchy "processor_core:core" File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/processor.vhd Line: 268
+Warning (10296): VHDL warning at processor.vhd(7): ignored assignment of value to null range File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/processor.vhd Line: 7
+Warning (10036): Verilog HDL or VHDL warning at processor.vhd(20): object "hazard_stall" assigned a value but never read File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/processor.vhd Line: 20
+Warning (10036): Verilog HDL or VHDL warning at processor.vhd(41): object "operands_ready" assigned a value but never read File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/processor.vhd Line: 41
+Warning (10296): VHDL warning at processor.vhd(61): ignored assignment of value to null range File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/processor.vhd Line: 61
+Info (12128): Elaborating entity "unified_ram" for hierarchy "processor_core:core|unified_ram:ram" File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/processor.vhd Line: 61
+Warning (10296): VHDL warning at unified_ram.vhd(9): ignored assignment of value to null range File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/memory/unified_ram.vhd Line: 9
+Info (12128): Elaborating entity "memory_controller" for hierarchy "processor_core:core|memory_controller:arbiter" File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/processor.vhd Line: 66
+Info (12128): Elaborating entity "pc_controller" for hierarchy "processor_core:core|pc_controller:counter" File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/processor.vhd Line: 73
+Info (12128): Elaborating entity "fetch_unit" for hierarchy "processor_core:core|fetch_unit:fetch" File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/processor.vhd Line: 80
+Info (12128): Elaborating entity "static_predictor" for hierarchy "processor_core:core|static_predictor:predictor" File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/processor.vhd Line: 86
+Info (12128): Elaborating entity "if_id_register" for hierarchy "processor_core:core|if_id_register:if_id" File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/processor.vhd Line: 89
+Info (12128): Elaborating entity "id_stage" for hierarchy "processor_core:core|id_stage:decode_stage" File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/processor.vhd Line: 92
+Warning (10036): Verilog HDL or VHDL warning at id_stage.vhd(136): object "is_reserved" assigned a value but never read File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/decode/id_stage.vhd Line: 136
+Info (12128): Elaborating entity "opcode_decoder" for hierarchy "processor_core:core|id_stage:decode_stage|opcode_decoder:u_dec" File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/decode/id_stage.vhd Line: 145
+Info (12128): Elaborating entity "operand_selectors" for hierarchy "processor_core:core|id_stage:decode_stage|operand_selectors:u_sel" File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/decode/id_stage.vhd Line: 164
+Info (12128): Elaborating entity "register_file" for hierarchy "processor_core:core|id_stage:decode_stage|register_file:u_rf" File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/decode/id_stage.vhd Line: 172
+Warning (10541): VHDL Signal Declaration warning at register_file.vhd(21): used implicit default value for signal "regs" because signal was never assigned a value or an explicit default value. Use of implicit default value may introduce unintended design optimizations. File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/decode/register_file.vhd Line: 21
+Info (12128): Elaborating entity "swap_controller" for hierarchy "processor_core:core|id_stage:decode_stage|swap_controller:u_swap" File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/decode/id_stage.vhd Line: 179
+Info (12128): Elaborating entity "id_ex1_register" for hierarchy "processor_core:core|id_ex1_register:id_ex1" File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/processor.vhd Line: 95
+Info (12128): Elaborating entity "halt_control" for hierarchy "processor_core:core|halt_control:halt" File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/processor.vhd Line: 96
+Info (12128): Elaborating entity "recovery_select" for hierarchy "processor_core:core|recovery_select:recover" File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/processor.vhd Line: 98
+Info (12128): Elaborating entity "hazard_control" for hierarchy "processor_core:core|hazard_control:hazards" File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/processor.vhd Line: 106
+Info (12128): Elaborating entity "input_interface" for hierarchy "processor_core:core|input_interface:sample_input" File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/processor.vhd Line: 131
+Info (12128): Elaborating entity "ex1_stage" for hierarchy "processor_core:core|ex1_stage:execute1" File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/processor.vhd Line: 133
+Warning (10036): Verilog HDL or VHDL warning at ex1_stage.vhd(92): object "select_a_i" assigned a value but never read File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/execution/ex1_stage.vhd Line: 92
+Info (12128): Elaborating entity "forwarding_unit" for hierarchy "processor_core:core|ex1_stage:execute1|forwarding_unit:fwd" File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/execution/ex1_stage.vhd Line: 105
+Info (12128): Elaborating entity "alu_control" for hierarchy "processor_core:core|ex1_stage:execute1|alu_control:decoder" File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/execution/ex1_stage.vhd Line: 112
+Info (12128): Elaborating entity "swap_temp" for hierarchy "processor_core:core|ex1_stage:execute1|swap_temp:temp_reg" File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/execution/ex1_stage.vhd Line: 117
+Info (12128): Elaborating entity "alu" for hierarchy "processor_core:core|ex1_stage:execute1|alu:arithmetic" File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/execution/ex1_stage.vhd Line: 131
+Info (12128): Elaborating entity "ex1_ex2_register" for hierarchy "processor_core:core|ex1_ex2_register:ex1_ex2" File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/processor.vhd Line: 197
+Info (12128): Elaborating entity "ex2_stage" for hierarchy "processor_core:core|ex2_stage:execute2" File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/processor.vhd Line: 203
+Info (12128): Elaborating entity "effective_address" for hierarchy "processor_core:core|ex2_stage:execute2|effective_address:ea" File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/execution/ex2_stage.vhd Line: 113
+Info (12128): Elaborating entity "branch_resolution" for hierarchy "processor_core:core|ex2_stage:execute2|branch_resolution:br" File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/execution/ex2_stage.vhd Line: 114
+Info (12128): Elaborating entity "ccr" for hierarchy "processor_core:core|ccr:status" File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/processor.vhd Line: 206
+Info (12128): Elaborating entity "ex2_mem_register" for hierarchy "processor_core:core|ex2_mem_register:ex2_mem" File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/processor.vhd Line: 216
+Info (12128): Elaborating entity "mem_stage" for hierarchy "processor_core:core|mem_stage:memory_stage" File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/processor.vhd Line: 220
+Warning (10036): Verilog HDL or VHDL warning at mem_stage.vhd(123): object "int_frame_int" assigned a value but never read File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/memory/mem_stage.vhd Line: 123
+Warning (10036): Verilog HDL or VHDL warning at mem_stage.vhd(124): object "vector_addr_int" assigned a value but never read File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/memory/mem_stage.vhd Line: 124
+Info (12129): Elaborating entity "output_interface" using architecture "A:rtl" for hierarchy "processor_core:core|mem_stage:memory_stage|output_interface:u_output" File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/memory/mem_stage.vhd Line: 198
+Info (12129): Elaborating entity "stack_control" using architecture "A:rtl" for hierarchy "processor_core:core|mem_stage:memory_stage|stack_control:u_stack" File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/memory/mem_stage.vhd Line: 206
+Info (12129): Elaborating entity "data_access_control" using architecture "A:rtl" for hierarchy "processor_core:core|mem_stage:memory_stage|data_access_control:u_data_access" File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/memory/mem_stage.vhd Line: 219
+Info (12129): Elaborating entity "frame_vector_path" using architecture "A:rtl" for hierarchy "processor_core:core|mem_stage:memory_stage|frame_vector_path:u_frame_vector" File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/memory/mem_stage.vhd Line: 235
+Info (12129): Elaborating entity "interrupt_controller" using architecture "A:rtl" for hierarchy "processor_core:core|mem_stage:memory_stage|interrupt_controller:u_interrupts" File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/memory/mem_stage.vhd Line: 248
+Info (12128): Elaborating entity "wb_stage" for hierarchy "processor_core:core|wb_stage:write_back" File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/processor.vhd Line: 252
+Info (12128): Elaborating entity "mem_wb_register" for hierarchy "processor_core:core|wb_stage:write_back|mem_wb_register:u_reg" File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/wb/wb_stage.vhd Line: 78
+Info (12128): Elaborating entity "writeback" for hierarchy "processor_core:core|wb_stage:write_back|writeback:u_wb" File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/RTL/wb/wb_stage.vhd Line: 83
+Info (19000): Inferred 3 megafunctions from design logic
+    Info (276038): Inferred altdpram megafunction from the following logic: "processor_core:core|id_stage:decode_stage|register_file:u_rf|bank_a_rtl_0" 
+        Info (286033): Parameter WIDTH set to 32
+        Info (286033): Parameter WIDTHAD set to 3
+        Info (286033): Parameter NUMWORDS set to 8
+        Info (286033): Parameter WRADDRESS_REG set to INCLOCK
+        Info (286033): Parameter WRADDRESS_ACLR set to OFF
+        Info (286033): Parameter WRCONTROL_REG set to INCLOCK
+        Info (286033): Parameter WRCONTROL_ACLR set to OFF
+        Info (286033): Parameter RDADDRESS_REG set to UNREGISTERED
+        Info (286033): Parameter RDADDRESS_ACLR set to OFF
+        Info (286033): Parameter RDCONTROL_REG set to UNREGISTERED
+        Info (286033): Parameter RDCONTROL_ACLR set to OFF
+        Info (286033): Parameter INDATA_REG set to INCLOCK
+        Info (286033): Parameter INDATA_ACLR set to OFF
+        Info (286033): Parameter OUTDATA_REG set to UNREGISTERED
+        Info (286033): Parameter OUTDATA_ACLR set to OFF
+        Info (286033): Parameter LPM_FILE set to UNUSED
+        Info (286033): Parameter RAM_BLOCK_TYPE set to LUTRAM
+    Info (276038): Inferred altdpram megafunction from the following logic: "processor_core:core|id_stage:decode_stage|register_file:u_rf|bank_b_rtl_0" 
+        Info (286033): Parameter WIDTH set to 32
+        Info (286033): Parameter WIDTHAD set to 3
+        Info (286033): Parameter NUMWORDS set to 8
+        Info (286033): Parameter WRADDRESS_REG set to INCLOCK
+        Info (286033): Parameter WRADDRESS_ACLR set to OFF
+        Info (286033): Parameter WRCONTROL_REG set to INCLOCK
+        Info (286033): Parameter WRCONTROL_ACLR set to OFF
+        Info (286033): Parameter RDADDRESS_REG set to UNREGISTERED
+        Info (286033): Parameter RDADDRESS_ACLR set to OFF
+        Info (286033): Parameter RDCONTROL_REG set to UNREGISTERED
+        Info (286033): Parameter RDCONTROL_ACLR set to OFF
+        Info (286033): Parameter INDATA_REG set to INCLOCK
+        Info (286033): Parameter INDATA_ACLR set to OFF
+        Info (286033): Parameter OUTDATA_REG set to UNREGISTERED
+        Info (286033): Parameter OUTDATA_ACLR set to OFF
+        Info (286033): Parameter LPM_FILE set to UNUSED
+        Info (286033): Parameter RAM_BLOCK_TYPE set to LUTRAM
+    Info (276029): Inferred altsyncram megafunction from the following design logic: "processor_core:core|unified_ram:ram|ram_rtl_0" 
+        Info (286033): Parameter OPERATION_MODE set to DUAL_PORT
+        Info (286033): Parameter WIDTH_A set to 32
+        Info (286033): Parameter WIDTHAD_A set to 12
+        Info (286033): Parameter NUMWORDS_A set to 4096
+        Info (286033): Parameter WIDTH_B set to 32
+        Info (286033): Parameter WIDTHAD_B set to 12
+        Info (286033): Parameter NUMWORDS_B set to 4096
+        Info (286033): Parameter ADDRESS_ACLR_A set to NONE
+        Info (286033): Parameter OUTDATA_REG_B set to UNREGISTERED
+        Info (286033): Parameter ADDRESS_ACLR_B set to NONE
+        Info (286033): Parameter OUTDATA_ACLR_B set to NONE
+        Info (286033): Parameter ADDRESS_REG_B set to CLOCK0
+        Info (286033): Parameter INDATA_ACLR_A set to NONE
+        Info (286033): Parameter WRCONTROL_ACLR_A set to NONE
+        Info (286033): Parameter INIT_FILE set to ../programs/integration.mif
+        Info (286033): Parameter READ_DURING_WRITE_MODE_MIXED_PORTS set to OLD_DATA
+        Info (286033): Parameter RDCONTROL_REG_B set to CLOCK0
+Info (12130): Elaborated megafunction instantiation "processor_core:core|id_stage:decode_stage|register_file:u_rf|altdpram:bank_a_rtl_0"
+Info (12133): Instantiated megafunction "processor_core:core|id_stage:decode_stage|register_file:u_rf|altdpram:bank_a_rtl_0" with the following parameter:
+    Info (12134): Parameter "WIDTH" = "32"
+    Info (12134): Parameter "WIDTHAD" = "3"
+    Info (12134): Parameter "NUMWORDS" = "8"
+    Info (12134): Parameter "WRADDRESS_REG" = "INCLOCK"
+    Info (12134): Parameter "WRADDRESS_ACLR" = "OFF"
+    Info (12134): Parameter "WRCONTROL_REG" = "INCLOCK"
+    Info (12134): Parameter "WRCONTROL_ACLR" = "OFF"
+    Info (12134): Parameter "RDADDRESS_REG" = "UNREGISTERED"
+    Info (12134): Parameter "RDADDRESS_ACLR" = "OFF"
+    Info (12134): Parameter "RDCONTROL_REG" = "UNREGISTERED"
+    Info (12134): Parameter "RDCONTROL_ACLR" = "OFF"
+    Info (12134): Parameter "INDATA_REG" = "INCLOCK"
+    Info (12134): Parameter "INDATA_ACLR" = "OFF"
+    Info (12134): Parameter "OUTDATA_REG" = "UNREGISTERED"
+    Info (12134): Parameter "OUTDATA_ACLR" = "OFF"
+    Info (12134): Parameter "LPM_FILE" = "UNUSED"
+    Info (12134): Parameter "RAM_BLOCK_TYPE" = "LUTRAM"
+Info (12021): Found 1 design units, including 1 entities, in source file db/dpram_17o1.tdf
+    Info (12023): Found entity 1: dpram_17o1 File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/quartus/db/dpram_17o1.tdf Line: 26
+Info (12130): Elaborated megafunction instantiation "processor_core:core|unified_ram:ram|altsyncram:ram_rtl_0"
+Info (12133): Instantiated megafunction "processor_core:core|unified_ram:ram|altsyncram:ram_rtl_0" with the following parameter:
+    Info (12134): Parameter "OPERATION_MODE" = "DUAL_PORT"
+    Info (12134): Parameter "WIDTH_A" = "32"
+    Info (12134): Parameter "WIDTHAD_A" = "12"
+    Info (12134): Parameter "NUMWORDS_A" = "4096"
+    Info (12134): Parameter "WIDTH_B" = "32"
+    Info (12134): Parameter "WIDTHAD_B" = "12"
+    Info (12134): Parameter "NUMWORDS_B" = "4096"
+    Info (12134): Parameter "ADDRESS_ACLR_A" = "NONE"
+    Info (12134): Parameter "OUTDATA_REG_B" = "UNREGISTERED"
+    Info (12134): Parameter "ADDRESS_ACLR_B" = "NONE"
+    Info (12134): Parameter "OUTDATA_ACLR_B" = "NONE"
+    Info (12134): Parameter "ADDRESS_REG_B" = "CLOCK0"
+    Info (12134): Parameter "INDATA_ACLR_A" = "NONE"
+    Info (12134): Parameter "WRCONTROL_ACLR_A" = "NONE"
+    Info (12134): Parameter "INIT_FILE" = "../programs/integration.mif"
+    Info (12134): Parameter "READ_DURING_WRITE_MODE_MIXED_PORTS" = "OLD_DATA"
+    Info (12134): Parameter "RDCONTROL_REG_B" = "CLOCK0"
+Info (12021): Found 1 design units, including 1 entities, in source file db/altsyncram_ptt1.tdf
+    Info (12023): Found entity 1: altsyncram_ptt1 File: C:/Arch_Project/simple-6-stage-pipelined-processor/build/area/fit25_gate/source/quartus/db/altsyncram_ptt1.tdf Line: 28
+Info (286030): Timing-Driven Synthesis is running
+Info (17049): 20 registers lost all their fanouts during netlist optimizations.
+Info (16010): Generating hard_block partition "hard_block:auto_generated_inst"
+    Info (16011): Adding 0 node(s), including 0 DDIO, 0 PLL, 0 transceiver and 0 LCELL
+Info (21057): Implemented 1644 device resources after synthesis - the final resource count might be different
+    Info (21058): Implemented 35 input pins
+    Info (21059): Implemented 32 output pins
+    Info (21061): Implemented 1478 logic cells
+    Info (21064): Implemented 96 RAM segments
+    Info (21062): Implemented 3 DSP elements
+Info: Quartus Prime Analysis & Synthesis was successful. 0 errors, 12 warnings
+    Info: Peak virtual memory: 5001 megabytes
+    Info: Processing ended: Fri Dec 18 11:40:42 2026
+    Info: Elapsed time: 00:00:38
+    Info: Total CPU time (on all processors): 00:00:51
+Info: *******************************************************************
+Info: Running Quartus Prime Fitter
+    Info: Version 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
+    Info: Processing started: Fri Dec 18 11:40:44 2026
+Info: Command: quartus_fit --read_settings_files=off --write_settings_files=off processor -c processor
+Info: qfit2_default_script.tcl version: #1
+Info: Project  = processor
+Info: Revision = processor
+Warning (18236): Number of processors has not been specified which may cause overloading on shared machines.  Set the global assignment NUM_PARALLEL_PROCESSORS in your QSF to an appropriate value for best performance.
+Info (20030): Parallel compilation is enabled and will use 6 of the 6 processors detected
+Info (119006): Selected device 5CSEMA5F31C6 for design "processor"
+Info (21076): High junction temperature operating condition is not set. Assuming a default value of '85'.
+Info (21076): Low junction temperature operating condition is not set. Assuming a default value of '0'.
+Info (171003): Fitter is performing an Auto Fit compilation, which may decrease Fitter effort to reduce compilation time
+Warning (292013): Feature LogicLock is only available with a valid subscription license. You can purchase a software subscription to gain full access to this feature.
+Warning (15714): Some pins have incomplete I/O assignments. Refer to the I/O Assignment Warnings report for details
+Info (176045): Design uses memory bl

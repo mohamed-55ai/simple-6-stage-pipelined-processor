@@ -1,0 +1,233 @@
+diff --git a/RTL/processor.vhd b/RTL/processor.vhd
+index 2038c68..35368e8 100644
+--- a/RTL/processor.vhd
++++ b/RTL/processor.vhd
+@@ -19,7 +19,7 @@ end entity;
+ architecture structural of processor_core is
+   signal hazard_stall : std_logic;
+   signal candidate, fd : if_id_t;
+-  signal dx_next, dx : id_ex1_t;
++  signal dx_next, dx, dx_input : id_ex1_t;
+   signal xx_next, xx : ex1_ex2_t;
+   signal xm_next, xm : ex2_mem_t;
+   signal mw_next, mw : mem_wb_t;
+@@ -43,6 +43,7 @@ architecture structural of processor_core is
+   signal wb_data, mem_data : word_t;
+   signal ccr_value, restored : ccr_t;
+   signal alu_result, input_sample, store_value : word_t;
++  signal ex1_forwarded_a : word_t;
+   signal xx_ready, fd_busy, irq_fence : std_logic;
+ begin
+   flags <= ccr_value;
+@@ -92,7 +93,18 @@ begin
+   decode_stage : entity work.id_stage port map (
+     clk, reset, fd, flush_fd, issue, rf_we, wb_rd, wb_data, dx_next,
+     consume, open, phase, open, open, id_hlt, use_a, use_b, src_a, src_b, regs);
+-  id_ex1 : entity work.id_ex1_register port map (clk, reset, flush_dx, load_dx, dx_next, dx);
++  -- Phase 1 enters ID/EX1 on the edge that phase 0 fires in EX1. Reuse
++  -- read_data1 to retain the forwarded value through any subsequent hold.
++  swap_operand_reuse : process (dx_next, ex1_forwarded_a)
++    variable next_dx : id_ex1_t;
++  begin
++    next_dx := dx_next;
++    if dx_next.is_swap = '1' and dx_next.swap_phase = '1' then
++      next_dx.read_data1 := ex1_forwarded_a;
++    end if;
++    dx_input <= next_dx;
++  end process;
++  id_ex1 : entity work.id_ex1_register port map (clk, reset, flush_dx, load_dx, dx_input, dx);
+   halt : entity work.halt_control port map (
+     clk, reset, fd.valid, id_hlt, recovery, halt_event, stop_if, open, final_halt);
+   recover : entity work.recovery_select port map (
+@@ -131,8 +143,7 @@ begin
+   sample_input : entity work.input_interface port map (
+     clk, reset, dx.valid, dx.ctrl.io_read, flush_dx, load_xx, in_port, input_sample);
+   execute1 : entity work.ex1_stage port map (
+-    clk => clk, rst => reset, is_swap => dx.is_swap, swap_phase => dx.swap_phase,
+-    temp_capture => ex1_fire, temp_phase1_fire => ex1_fire, older_kill => flush_dx,
++    is_swap => dx.is_swap, swap_phase => dx.swap_phase,
+     src_a_id => dx.rsrc1, src_b_id => dx.rsrc2, use_a => dx.use_a, use_b => dx.use_b,
+     rf_a => dx.read_data1, rf_b => dx.read_data2,
+     ex1_valid => xx.valid, ex1_regwrite => xx.ctrl.reg_write, ex1_rd => xx.rd,
+@@ -141,7 +152,7 @@ begin
+     ex2_ready => mem_done, ex2_data => mw_next.data,
+     wb_valid => wb_forward, wb_regwrite => mw.reg_write, wb_rd => wb_rd,
+     wb_ready => '1', wb_data => wb_data, alu_op => dx.alu_op, alu_src2_imm => dx.alu_src2,
+-    en_c => dx.en_c, is_shift => dx.is_shift, w2 => dx.w2, fwd_a => open, fwd_b => open,
++    en_c => dx.en_c, is_shift => dx.is_shift, w2 => dx.w2, fwd_a => ex1_forwarded_a, fwd_b => open,
+     base => xx_next.base, store_data => store_value, alu_result => alu_result,
+     alu_flags => xx_next.alu_flags, en_c_eff => xx_next.en_c_eff, operands_ready => operands_ready);
+ 
+@@ -151,6 +162,11 @@ begin
+     if rising_edge(clk) then
+       assert ex1_fire /= '1' or operands_ready = '1'
+         report "EX1 advanced with an unavailable operand" severity failure;
++      if reset = '0' and flush_dx = '0' and load_dx = '1' and
++         dx_next.valid = '1' and dx_next.is_swap = '1' and dx_next.swap_phase = '1' then
++        assert ex1_fire = '1' and dx.is_swap = '1' and dx.swap_phase = '0'
++          report "SWAP phase 1 entered without a firing phase 0" severity failure;
++      end if;
+     end if;
+   end process;
+   -- synthesis translate_on
+diff --git a/RTL/execution/ex1_stage.vhd b/RTL/execution/ex1_stage.vhd
+index c44082b..de5f3a0 100644
+--- a/RTL/execution/ex1_stage.vhd
++++ b/RTL/execution/ex1_stage.vhd
+@@ -1,56 +1,12 @@
+ library ieee;
+ use ieee.std_logic_1164.all;
+ 
+-entity swap_temp is
+-  port (
+-    clk          : in  std_logic;
+-    rst          : in  std_logic;
+-    capture      : in  std_logic; -- live phase-0 EX1 fire
+-    phase1_use   : in  std_logic;
+-    phase1_fire  : in  std_logic;
+-    kill         : in  std_logic;
+-    original_a   : in  std_logic_vector(31 downto 0);
+-    temp_value   : out std_logic_vector(31 downto 0);
+-    temp_valid   : out std_logic
+-  );
+-end entity swap_temp;
+-
+-architecture rtl of swap_temp is
+-  signal temp_q : std_logic_vector(31 downto 0) := (others => '0');
+-  signal valid_q : std_logic := '0';
+-begin
+-  temp_value <= temp_q;
+-  temp_valid <= valid_q;
+-  process (clk)
+-  begin
+-    if rising_edge(clk) then
+-      if rst = '1' or kill = '1' then
+-        valid_q <= '0';
+-      elsif capture = '1' then
+-        temp_q <= original_a;
+-        valid_q <= '1';
+-      elsif phase1_use = '1' and phase1_fire = '1' then
+-        valid_q <= '0';
+-      end if;
+-    end if;
+-  end process;
+-end architecture rtl;
+-
+-
+-library ieee;
+-use ieee.std_logic_1164.all;
+-
+ -- Execution-1 datapath wrapper. Control/record definitions remain in M2's
+ -- package; this entity exposes the currently agreed scalar bus interface.
+ entity ex1_stage is
+   port (
+-    clk            : in  std_logic;
+-    rst            : in  std_logic;
+     is_swap        : in  std_logic;
+     swap_phase     : in  std_logic;
+-    temp_capture   : in  std_logic; -- qualified phase-0 EX1 fire
+-    temp_phase1_fire : in std_logic;
+-    older_kill     : in  std_logic;
+     src_a_id       : in  std_logic_vector(2 downto 0);
+     src_b_id       : in  std_logic_vector(2 downto 0);
+     use_a          : in  std_logic;
+@@ -92,13 +48,9 @@ architecture structural of ex1_stage is
+   signal select_a_i, select_b_i : std_logic_vector(1 downto 0);
+   signal ready_a_i, ready_b_i : std_logic;
+   signal fwd_a_i, fwd_b_i : std_logic_vector(31 downto 0);
+-  signal phase1_use_i : std_logic;
+   signal alu_b_sel : std_logic_vector(2 downto 0);
+   signal alu_b_i : std_logic_vector(31 downto 0);
+   signal alu_a_i : std_logic_vector(31 downto 0);
+-  signal temp_i : std_logic_vector(31 downto 0);
+-  signal temp_valid_i : std_logic;
+-  signal temp_capture_i : std_logic;
+   signal alu_fn_i : std_logic_vector(3 downto 0);
+   signal z_i, n_i, c_i : std_logic;
+ begin
+@@ -109,16 +61,12 @@ begin
+       wb_valid, wb_regwrite, wb_rd, wb_ready, wb_data,
+       fwd_a_i, fwd_b_i, select_a_i, select_b_i, ready_a_i, ready_b_i);
+ 
+-  decoder : entity work.alu_control port map (alu_op, alu_fn_i);
++  -- The ALU itself maps unknown operation codes to the same zero/NOP result.
++  alu_fn_i <= alu_op;
+   fwd_a <= fwd_a_i;
+   fwd_b <= fwd_b_i;
+-  temp_capture_i <= temp_capture and is_swap and (not swap_phase);
+-  phase1_use_i <= is_swap and swap_phase;
+-  temp_reg : entity work.swap_temp
+-    port map (clk, rst, temp_capture_i, phase1_use_i,
+-              temp_phase1_fire, older_kill, fwd_a_i, temp_i, temp_valid_i);
+-  -- SWAP phase 1 follows a fired phase-0 capture; invalid data is not committed.
+-  alu_a_i <= temp_i when is_swap = '1' and swap_phase = '1'
++  -- SWAP phase 1's forwarded F1 value is retained in ID/EX1.read_data1.
++  alu_a_i <= rf_a when is_swap = '1' and swap_phase = '1'
+              else fwd_a_i;
+   -- Select the ALU input directly. Store data still uses forwarded B.
+   alu_b_sel <= alu_src2_imm & select_b_i;
+@@ -134,6 +82,5 @@ begin
+   store_data <= fwd_b_i;
+   alu_flags <= c_i & n_i & z_i;
+   en_c_eff <= en_c when (is_shift = '0' or w2 /= x"00000000") else '0';
+-  operands_ready <= ready_a_i and ready_b_i and
+-    (not (is_swap and swap_phase) or temp_valid_i);
++  operands_ready <= ready_a_i and ready_b_i;
+ end architecture structural;
+diff --git a/RTL/io/input_interface.vhd b/RTL/io/input_interface.vhd
+index 1d20d23..c6df5e4 100644
+--- a/RTL/io/input_interface.vhd
++++ b/RTL/io/input_interface.vhd
+@@ -14,9 +14,9 @@ architecture rtl of input_interface is
+   signal sample_data : std_logic_vector(31 downto 0) := (others => '0');
+   signal sample_done : std_logic := '0';
+ begin
+-  input_data <= (others => '0') when reset = '1' or ex1_older_kill = '1' or
+-                ex1_valid = '0' or io_read = '0' else
+-                sample_data when sample_done = '1' else in_port;
++  -- This is an internal payload bus. EX1/EX2 valid and the MEM controls
++  -- protect every consumer, so don't gate 32 data bits with reset/kill/valid.
++  input_data <= sample_data when sample_done = '1' else in_port;
+   process (clk)
+   begin
+     if rising_edge(clk) then
+diff --git a/tb/tb_alu_equivalence.vhd b/tb/tb_alu_equivalence.vhd
+index d6b964a..6a71958 100644
+--- a/tb/tb_alu_equivalence.vhd
++++ b/tb/tb_alu_equivalence.vhd
+@@ -16,8 +16,7 @@ begin
+   dut : entity work.alu port map (a, b, shift_amount, op, result, z, n, c);
+   ex1_shift_dut : entity work.ex1_stage
+     port map (
+-      clk => '0', rst => '0', is_swap => '0', swap_phase => '0',
+-      temp_capture => '0', temp_phase1_fire => '0', older_kill => '0',
++      is_swap => '0', swap_phase => '0',
+       src_a_id => "000", src_b_id => "000", use_a => '0', use_b => '0',
+       rf_a => ex1_shift_a, rf_b => x"00000000",
+       ex1_valid => '0', ex1_regwrite => '0', ex1_rd => "000",
+diff --git a/tb/tb_member4_opt_b.vhd b/tb/tb_member4_opt_b.vhd
+index e21ab49..2e62864 100644
+--- a/tb/tb_member4_opt_b.vhd
++++ b/tb/tb_member4_opt_b.vhd
+@@ -463,15 +463,18 @@ begin
+         tick;
+         ex1_valid <= '0'; ex1_io_read <= '0'; ex1_advance <= '0';
+ 
+-        -- Same-cycle older EX2 branch kill must suppress a wrong-path IN.
++        -- A wrong-path IN may leave arbitrary data on the internal payload
++        -- bus; valid/kill must prevent it from reaching an architectural sink.
+         ex1_valid <= '1'; ex1_io_read <= '1'; ex1_older_kill <= '1';
+         in_port <= x"feedface";
+         wait for 1 ns;
+-        assert input_data = x"00000000" report "Wrong-path IN was visible during EX2 kill" severity failure;
++        assert input_data = x"feedface"
++            report "Unguarded IN payload did not follow the external sample" severity failure;
+         tick;
+         ex1_valid <= '0'; ex1_io_read <= '0'; ex1_older_kill <= '0';
+         wait for 1 ns;
+-        assert input_data = x"00000000" report "Flushed IN remained valid" severity failure;
++        assert input_data = x"feedface"
++            report "Invalid internal payload unexpectedly changed" severity failure;
+ 
+         -- OUT writes once while held and ignores a wrong-path OUT.
+         out_valid <= '1'; out_io_write <= '1'; out_advance <= '0';

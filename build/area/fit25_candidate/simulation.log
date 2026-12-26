@@ -1,0 +1,230 @@
+Reading pref.tcl
+
+# 2025.2
+
+# do sim/run_all_available.do
+# 2
+# work
+# file110a9ed0
+# Questa Altera Starter FPGA Edition-64 vcom 2025.2 Compiler 2025.05 May 31 2025
+# Start time: 11:21:35 on Dec 18,2026
+# vcom -93 -work work RTL/Common/isa_pkg.vhd RTL/execution/alu.vhd RTL/execution/forwarding_unit.vhd RTL/execution/ccr.vhd RTL/predict/branch_predictor.vhd RTL/io/input_interface.vhd RTL/io/output_interface.vhd RTL/execution/ex1_stage.vhd RTL/execution/ex2_stage.vhd RTL/decode/opcode_decoder.vhd RTL/decode/register_file.vhd RTL/decode/id_stage.vhd RTL/pipeline/pipeline_registers.vhd RTL/wb/wb_stage.vhd RTL/memory/stack_control.vhd RTL/memory/data_access_control.vhd RTL/memory/interrupt_controller.vhd RTL/memory/mem_stage.vhd RTL/control/recovery_select.vhd RTL/control/halt_control.vhd RTL/control/hazard_control.vhd RTL/memory/unified_ram.vhd RTL/memory/memory_controller.vhd RTL/if/fetch_stage.vhd RTL/processor.vhd 
+# ** Note: (vcom-220) 'C:/altera_lite/25.1std/questa_fse/win64/../modelsim.ini' is used as the ini file.
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Compiling package isa_pkg
+# -- Compiling package body isa_pkg
+# -- Loading package isa_pkg
+# -- Compiling entity alu_control
+# -- Compiling architecture rtl of alu_control
+# -- Loading package isa_pkg
+# -- Compiling entity alu
+# -- Compiling architecture rtl of alu
+# -- Compiling entity forwarding_unit
+# -- Compiling architecture rtl of forwarding_unit
+# -- Compiling entity ccr
+# -- Compiling architecture rtl of ccr
+# -- Compiling entity static_predictor
+# -- Compiling architecture rtl of static_predictor
+# -- Compiling entity dynamic_predictor
+# -- Compiling architecture rtl of dynamic_predictor
+# -- Compiling entity input_interface
+# -- Compiling architecture rtl of input_interface
+# -- Compiling entity output_interface
+# -- Compiling architecture rtl of output_interface
+# -- Compiling entity ex1_stage
+# -- Compiling architecture structural of ex1_stage
+# -- Loading entity forwarding_unit
+# -- Loading entity alu
+# -- Compiling entity effective_address
+# -- Compiling architecture rtl of effective_address
+# -- Compiling entity branch_resolution
+# -- Compiling architecture rtl of branch_resolution
+# -- Compiling entity ex2_stage
+# -- Compiling architecture structural of ex2_stage
+# -- Loading entity effective_address
+# -- Loading entity branch_resolution
+# -- Compiling entity opcode_decoder
+# -- Compiling architecture rtl of opcode_decoder
+# -- Compiling entity register_file
+# -- Compiling architecture rtl of register_file
+# -- Compiling entity operand_selectors
+# -- Compiling architecture rtl of operand_selectors
+# -- Compiling entity swap_controller
+# -- Compiling architecture rtl of swap_controller
+# -- Compiling entity id_stage
+# -- Compiling architecture rtl of id_stage
+# -- Loading entity opcode_decoder
+# -- Loading entity operand_selectors
+# -- Loading entity register_file
+# -- Loading entity swap_controller
+# -- Compiling entity if_id_register
+# -- Compiling architecture rtl of if_id_register
+# -- Compiling entity id_ex1_register
+# -- Compiling architecture rtl of id_ex1_register
+# -- Compiling entity ex1_ex2_register
+# -- Compiling architecture rtl of ex1_ex2_register
+# -- Compiling entity ex2_mem_register
+# -- Compiling architecture rtl of ex2_mem_register
+# -- Compiling entity mem_wb_register
+# -- Compiling architecture rtl of mem_wb_register
+# -- Compiling entity writeback
+# -- Compiling architecture rtl of writeback
+# -- Compiling entity wb_stage
+# -- Compiling architecture rtl of wb_stage
+# -- Loading entity mem_wb_register
+# -- Loading entity writeback
+# -- Compiling entity stack_control
+# -- Compiling architecture rtl of stack_control
+# -- Compiling entity data_access_control
+# -- Compiling architecture rtl of data_access_control
+# -- Compiling entity frame_vector_path
+# -- Compiling architecture rtl of frame_vector_path
+# -- Compiling entity interrupt_controller
+# -- Compiling architecture rtl of interrupt_controller
+# -- Compiling entity mem_stage
+# -- Compiling architecture structural of mem_stage
+# -- Loading entity output_interface
+# -- Loading entity stack_control
+# -- Loading entity data_access_control
+# -- Loading entity frame_vector_path
+# -- Loading entity interrupt_controller
+# -- Compiling entity recovery_select
+# -- Compiling architecture rtl of recovery_select
+# -- Compiling entity halt_control
+# -- Compiling architecture rtl of halt_control
+# -- Compiling entity hazard_control
+# -- Compiling architecture rtl of hazard_control
+# -- Loading package std_logic_textio
+# -- Compiling entity unified_ram
+# -- Compiling architecture rtl of unified_ram
+# -- Compiling entity memory_controller
+# -- Compiling architecture rtl of memory_controller
+# -- Compiling entity pc_controller
+# -- Compiling architecture rtl of pc_controller
+# -- Compiling entity fetch_unit
+# -- Compiling architecture rtl of fetch_unit
+# -- Compiling entity processor_core
+# -- Compiling architecture structural of processor_core
+# -- Loading entity unified_ram
+# -- Loading entity memory_controller
+# -- Loading entity pc_controller
+# -- Loading entity fetch_unit
+# -- Loading entity static_predictor
+# -- Loading entity if_id_register
+# -- Loading entity id_stage
+# -- Loading entity id_ex1_register
+# -- Loading entity halt_control
+# -- Loading entity recovery_select
+# -- Loading entity hazard_control
+# -- Loading entity input_interface
+# -- Loading entity ex1_stage
+# -- Loading entity ex1_ex2_register
+# -- Loading entity ex2_stage
+# -- Loading entity ccr
+# -- Loading entity ex2_mem_register
+# -- Loading entity mem_stage
+# -- Loading entity wb_stage
+# -- Compiling entity processor
+# -- Compiling architecture rtl of processor
+# -- Loading entity processor_core
+# End time: 11:21:35 on Dec 18,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# tb/tb_alu_forward.vhd tb/tb_ex2_branch.vhd tb/tb_predictor.vhd tb/tb_decode_rf.vhd tb/tb_writeback_halt.vhd tb/tb_member4_opt_b.vhd tb/tb_in_ex1_to_mem.vhd tb/tb_member2_3_4_regression.vhd
+# tb/tb_alu_forward.vhd tb/tb_ex2_branch.vhd tb/tb_predictor.vhd tb/tb_decode_rf.vhd tb/tb_writeback_halt.vhd tb/tb_member4_opt_b.vhd tb/tb_in_ex1_to_mem.vhd tb/tb_member2_3_4_regression.vhd tb/tb_stack_control_area.vhd
+# Questa Altera Starter FPGA Edition-64 vcom 2025.2 Compiler 2025.05 May 31 2025
+# Start time: 11:21:35 on Dec 18,2026
+# vcom -2008 -work work tb/tb_alu_forward.vhd tb/tb_ex2_branch.vhd tb/tb_predictor.vhd tb/tb_decode_rf.vhd tb/tb_writeback_halt.vhd tb/tb_member4_opt_b.vhd tb/tb_in_ex1_to_mem.vhd tb/tb_member2_3_4_regression.vhd tb/tb_stack_control_area.vhd tb/tb_ram_tracker.vhd tb/tb_fetch.vhd tb/tb_processor.vhd tb/tb_logic_program.vhd tb/tb_alu_equivalence.vhd tb/tb_register_file.vhd tb/tb_irq_pc.vhd 
+# ** Note: (vcom-220) 'C:/altera_lite/25.1std/questa_fse/win64/../modelsim.ini' is used as the ini file.
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Compiling entity tb_alu_forward
+# -- Compiling architecture test of tb_alu_forward
+# -- Loading package isa_pkg
+# -- Loading entity alu
+# -- Loading entity forwarding_unit
+# -- Compiling entity tb_ex2_branch
+# -- Compiling architecture test of tb_ex2_branch
+# -- Loading entity effective_address
+# -- Loading entity branch_resolution
+# -- Loading entity ccr
+# -- Compiling entity tb_predictor
+# -- Compiling architecture test of tb_predictor
+# -- Loading entity static_predictor
+# -- Loading entity dynamic_predictor
+# -- Compiling entity tb_decode_rf
+# -- Compiling architecture sim of tb_decode_rf
+# -- Loading entity opcode_decoder
+# -- Loading entity id_stage
+# -- Loading entity id_ex1_register
+# -- Compiling entity tb_writeback_halt
+# -- Compiling architecture sim of tb_writeback_halt
+# -- Loading entity wb_stage
+# -- Loading entity recovery_select
+# -- Loading entity halt_control
+# -- Compiling entity tb_member4_opt_b
+# -- Compiling architecture test of tb_member4_opt_b
+# -- Loading entity input_interface
+# -- Loading entity output_interface
+# -- Loading entity data_access_control
+# -- Loading entity stack_control
+# -- Loading entity frame_vector_path
+# -- Loading entity interrupt_controller
+# -- Loading entity hazard_control
+# -- Loading entity mem_stage
+# -- Compiling entity tb_in_ex1_to_mem
+# -- Compiling architecture test of tb_in_ex1_to_mem
+# -- Loading entity ex1_ex2_register
+# -- Loading entity ex2_mem_register
+# -- Compiling entity tb_member2_3_4_regression
+# -- Compiling architecture regression of tb_member2_3_4_regression
+# -- Loading entity tb_alu_forward
+# -- Loading entity tb_ex2_branch
+# -- Loading entity tb_predictor
+# -- Loading entity tb_decode_rf
+# -- Loading entity tb_writeback_halt
+# -- Loading entity tb_member4_opt_b
+# -- Loading entity tb_in_ex1_to_mem
+# -- Compiling entity tb_stack_control_area
+# -- Compiling architecture test of tb_stack_control_area
+# -- Compiling entity tb_ram_tracker
+# -- Compiling architecture test of tb_ram_tracker
+# -- Loading package std_logic_textio
+# -- Loading entity unified_ram
+# -- Loading entity memory_controller
+# -- Compiling entity tb_fetch
+# -- Compiling architecture test of tb_fetch
+# -- Loading entity pc_controller
+# -- Loading entity fetch_unit
+# -- Loading entity if_id_register
+# -- Compiling entity tb_processor
+# -- Compiling architecture test of tb_processor
+# -- Loading entity processor_core
+# -- Compiling entity tb_logic_program
+# -- Compiling architecture test of tb_logic_program
+# -- Compiling entity tb_alu_equivalence
+# -- Compiling architecture test of tb_alu_equivalence
+# -- Loading entity ex1_stage
+# -- Compiling entity tb_register_file
+# -- Compiling architecture test of tb_register_file
+# -- Loading entity register_file
+# -- Compiling entity tb_irq_pc
+# -- Compiling architecture test of tb_irq_pc
+# End time: 11:21:36 on Dec 18,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# ** Note: (vsim-220) 'C:/altera_lite/25.1std/questa_fse/win64/../modelsim.ini' is used as the ini file.
+# vsim -wlf regression/tb_ram_tracker.wlf -lib work tb_ram_tracker 
+# Start time: 11:21:36 on Dec 18,2026
+# ** Note: (vsim-3812) Design is being optimized...
+# ** Note: (vopt-220) 'C:/altera_lite/25.1std/questa_fse/win64/../modelsim.ini' is used as the ini file.
+# ** License Issue: License request for intelqsimstarter feature failed
+# ** License Issue: Invalid host. (C:/Users/ereny/questa_lic.dat)
+# ** Error: Failure to obtain a VHDL simulation license. Unable to checkout 'intelqsimstarter' license.
+# Error loading design
+Error loading design
+# End time: 11:21:41 on Dec 18,2026, Elapsed time: 0:00:05
+# Errors: 0, Warnings: 0
